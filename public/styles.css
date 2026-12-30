@@ -4699,3 +4699,18 @@ body.header-scrolled .brand-pill{opacity:.85;transform:scale(.96)}
 #undo-snack.show{transform:translate(-50%,calc(-1 * var(--vv-offset,0px)))}
 .word-roll{height:36px;vertical-align:-12px;margin:-6px 0}
 .cart-plus-one{padding:7px 15px;font-size:15px}
+
+/* v68 (Jan): homepage content raised — the large empty gap
+   under the "App Store." header is gone. PREMIUM APPS,
+   UNLOCK, Only for Android, carousel, See More Apps,
+   Categories and the app list all sit higher, with calm
+   breathing room (never cramped against the header). */
+.header-home .header-in{padding-bottom:6px}
+.home-wrap{padding-top:0}
+.light-hero{padding-top:8px}
+.home-wrap>.light-section{margin-top:34px}
+@media(min-width:760px){
+  .header-home .header-in{padding-top:22px;padding-bottom:8px}
+  .home-wrap{margin-top:8px;padding-top:24px}
+  .light-hero{padding-top:16px;padding-bottom:24px}
+  .home-wrap>.light-section{margin-top:38px}}
