@@ -713,3 +713,10 @@ a literal reading of a rule.
   pager (pan-x pan-y) keep horizontal snap only;
   vertical drags starting on them scroll the page.
   Assets v75.
+
+## v76 (2026-12-31, Jan: Buy bar fixed at bottom)
+- Detail Add to Cart / Buy Now bar no longer rides up
+  when scrolling up: the --vv-offset lift (bottom calc
+  plus translate, a double lift) is removed for the
+  Buy bar only. It stays fixed 14px from the bottom
+  (24px desktop) in both scroll directions. Assets v76.
