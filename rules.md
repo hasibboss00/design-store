@@ -232,3 +232,19 @@ a literal reading of a rule.
   UNLOCK still at once, and JS failure keeps UNLOCK (never
   stuck on LOCK). All other words/links/features/buying
   path, one button and 3D fan unchanged. Assets v39.
+
+## v40 (2026-12-30, Jan's bottom-nav scroll expand)
+- Bottom bar loads as ONLY the round Search icon in the centre;
+  Home/Category/Cart/Account are not shown. It never opens on
+  a timer — however long the visitor waits without scrolling,
+  only Search stays. On the FIRST scroll it widens calmly from
+  Search into the full Home/Category/Search/Cart/Account bar
+  (icons + labels fade in, ease-out, no bounce); tapping
+  Search also opens it. Once open it stays open — scrolling
+  back to the top never re-collapses it, and every button
+  works as before. Same on desktop where the bar shows.
+  Reduced motion opens it at once on scroll with no
+  animation; JS failure keeps the full noscript navigation.
+  This replaces the v37 load-time widening of the bar;
+  LOCK -> UNLOCK, tight hero copy, one button, 3D fan and
+  buying path unchanged. Assets v40.
