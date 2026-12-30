@@ -1344,7 +1344,14 @@ function homeHtml() {
     '<div class="lux-head"><h2>All Apps</h2>' +
     (list.length ? '<p class="section-sub">' + 'Showing ' + list.length + (list.length === 1 ? ' app' : ' apps') + '</p>' : '') + '</div>' +
     (list.length
-      ? '<div class="grid app-grid" id="home-grid">' + list.map((prod, i) => cardHtml(prod, i, 'grid')).join('') + '</div>'
+      ? /* v71 (Jan): Play Store-style slide rows — columns of
+           three app rows slide sideways, the next column
+           peeks in at the right edge. */
+        '<div class="app-pager" id="home-grid">' +
+        Array.from({ length: Math.ceil(list.length / 3) }, (_, c) =>
+          '<div class="app-pager-col">' +
+          list.slice(c * 3, c * 3 + 3).map((prod, i) => cardHtml(prod, c * 3 + i, 'grid')).join('') +
+          '</div>').join('') + '</div>'
       : '<div class="panel empty" id="home-grid"><div class="empty-icon">' + icon('search', 32) + '</div>' +
         '<h3>No apps found</h3><p>Try another name, or choose a different category.</p></div>') +
     /* v70 (Jan): small See More Apps at the right corner
@@ -1589,7 +1596,7 @@ function initHeroCarousel() {
    every card simply visible, buying path never blocked. */
 function assignGridLag() {
   if (REDUCED_MOTION) return;
-  $$('#home-grid, #products-grid').forEach((grid) => {
+  $$('#products-grid').forEach((grid) => { /* v71: home pager excluded from vertical stagger */
     const cards = $$('.app-card', grid);
     if (!cards.length) return;
     const lefts = [...new Set(cards.map((c) => Math.round(c.offsetLeft)))].sort((a, b) => a - b);
@@ -1606,7 +1613,7 @@ function assignGridLag() {
   });
 }
 function updateGridStagger(vh) {
-  $$('#home-grid .app-card, #products-grid .app-card, #flash-grid .app-card').forEach((card) => {
+  $$('#products-grid .app-card, #flash-grid .app-card').forEach((card) => {
     const lag = parseFloat(card.dataset.lag || '0');
     const prev = parseFloat(card.dataset.off || '0');
     const naturalTop = card.getBoundingClientRect().top - prev;
