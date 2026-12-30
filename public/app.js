@@ -1347,6 +1347,14 @@ function homeHtml() {
       ? '<div class="grid app-grid" id="home-grid">' + list.map((prod, i) => cardHtml(prod, i, 'grid')).join('') + '</div>'
       : '<div class="panel empty" id="home-grid"><div class="empty-icon">' + icon('search', 32) + '</div>' +
         '<h3>No apps found</h3><p>Try another name, or choose a different category.</p></div>') +
+    /* v70 (Jan): small See More Apps at the right corner
+       below the app list, above How to Buy — same
+       destination (#/products) as the hero button. */
+    (list.length
+      ? '<div class="see-more-apps-small"><a class="see-more-small btn-press" href="#/products">' +
+        '<span>See More Apps</span>' +
+        '<span class="btn-arrow-ic">' + icon('arrow-right', 15) + '</span></a></div>'
+      : '') +
     '</section>';
   const steps = [
     ['Choose an app', 'Open the app you like and check the price.'],

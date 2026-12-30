@@ -4714,3 +4714,10 @@ body.header-scrolled .brand-pill{opacity:.85;transform:scale(.96)}
   .home-wrap{margin-top:8px;padding-top:24px}
   .light-hero{padding-top:16px;padding-bottom:24px}
   .home-wrap>.light-section{margin-top:38px}}
+
+/* v70 (Jan): small See More Apps at the right corner
+   below the home app list, above How to Buy. */
+.see-more-apps-small{display:flex;justify-content:flex-end;margin-top:14px}
+.see-more-small{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#e7f4ec;color:var(--c-accent,#157f49);font-size:13.5px;font-weight:800;text-decoration:none;line-height:1}
+.see-more-small:hover{background:#d9eddf}
+.see-more-small .btn-arrow-ic{display:inline-flex}
