@@ -671,3 +671,16 @@ a literal reading of a rule.
   tap opens detail. Home pager is excluded from the
   vertical grid stagger so row text is never faded.
   Assets v71.
+
+## v72 (2026-12-31, Jan: smoother story animation)
+- Tapping an app flies its icon into the detail hero on a
+  staged smooth path: it rises to the hero row first, then
+  glides sideways into its slot while growing — it never
+  crosses over the app name. The veil stays near-opaque
+  until the icon is clear of the text zone and the detail
+  name/price rise in only after the icon settles above
+  them. Back is the mirror: slide to the destination
+  column first, then descend straight into the slot.
+  Page scale during opening removed (it shifted the
+  landing spot and made the icon jump on land).
+  Assets v72.
