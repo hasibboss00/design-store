@@ -860,9 +860,9 @@ function lightHeroHtml(flash, featured) {
   }))));
   return '<section class="light-hero">' +
     '<div class="hero-grid"><div class="hero-copy">' +
-    '<p class="hero-kicker">Premium apps, এক জায়গায়</p>' +
+    '<p class="hero-kicker">Premium apps</p>' +
     '<h1 class="unlock-word" id="unlock-word" aria-label="UNLOCK">UNLOCK</h1>' +
-    '<p class="hero-sub-bn hero-reveal-2">পছন্দের অ্যাপ বেছে নিন। পেমেন্ট নিশ্চিত হলেই Drive access পাবেন।</p>' +
+    '<p class="hero-sub-bn hero-reveal-2">Only for Android device</p>' +
     '<div class="hero-ctas hero-reveal-3">' +
     '<a class="btn btn-main btn-press" href="#shop" data-scroll-shop><span>অ্যাপ দেখুন</span>' +
       '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
