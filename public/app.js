@@ -289,6 +289,75 @@ function morphButton(btn, doneLabel) {
     setTimeout(() => { btn.disabled = false; btn.classList.remove('btn-morphing', 'btn-morph-done'); btn.innerHTML = original; }, 950);
   };
 }
+/* v56 order button (Jan reference): click -> lock at left,
+   key in middle, lock moves to middle and unlocks with the
+   key, lock moves right, "Order Placed" rises. The unlock
+   stage holds until the real order API answers: success
+   completes the sequence, failure reverts — never a false
+   "Order Placed". Double submit is blocked while running. */
+function startOrderAnim(btn) {
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.setAttribute('aria-busy', 'true');
+  if (REDUCED_MOTION) {
+    return {
+      succeed: async () => {
+        btn.classList.add('order-placed-final');
+        btn.innerHTML = icon('check', 20) + '<span>Order Placed</span>';
+        btn.removeAttribute('aria-busy');
+      },
+      fail: async () => {
+        btn.disabled = false; btn.removeAttribute('aria-busy'); btn.innerHTML = original;
+      },
+    };
+  }
+  btn.classList.add('order-anim');
+  btn.innerHTML =
+    '<span class="oa-label">Place order</span>' +
+    '<span class="oa-lock" aria-hidden="true"><svg viewBox="0 0 48 56" width="30" height="35">' +
+      '<defs><linearGradient id="oa-gold" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffd968"/><stop offset=".55" stop-color="#f5a623"/>' +
+      '<stop offset="1" stop-color="#d9820b"/></linearGradient>' +
+      '<linearGradient id="oa-steel" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#e8ecf1"/><stop offset=".5" stop-color="#aeb8c4"/>' +
+      '<stop offset="1" stop-color="#eef1f5"/></linearGradient></defs>' +
+      '<path class="oa-shackle" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" ' +
+      'stroke="url(#oa-steel)" stroke-width="6" stroke-linecap="round"/>' +
+      '<rect x="7" y="25" width="34" height="27" rx="7" fill="url(#oa-gold)"/>' +
+      '<rect x="7" y="25" width="34" height="9" rx="4.5" fill="#fff" opacity=".28"/>' +
+      '<circle cx="24" cy="36" r="4.4" fill="#5b3a05"/>' +
+      '<rect x="22.2" y="36" width="3.6" height="8" rx="1.8" fill="#5b3a05"/>' +
+    '</svg></span>' +
+    '<span class="oa-key" aria-hidden="true"><svg viewBox="0 0 64 28" width="44" height="20">' +
+      '<circle cx="13" cy="14" r="8.5" fill="none" stroke="#ffd968" stroke-width="5"/>' +
+      '<path d="M20 14 H56 M46 14 v8 M55 14 v10" fill="none" stroke="#f5a623" ' +
+      'stroke-width="5" stroke-linecap="round"/></svg></span>' +
+    '<span class="oa-placed">' + icon('check', 19) + '<span>Order Placed</span></span>';
+  const t0 = Date.now();
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const timers = [
+    setTimeout(() => btn.classList.add('oa-stage-2'), 480),
+    setTimeout(() => btn.classList.add('oa-stage-3'), 1020),
+  ];
+  return {
+    succeed: async () => {
+      const elapsed = Date.now() - t0;
+      if (elapsed < 1750) await wait(1750 - elapsed);
+      btn.classList.add('oa-stage-4');
+      await wait(560);
+      btn.classList.add('oa-stage-5');
+      btn.removeAttribute('aria-busy');
+      await wait(720);
+    },
+    fail: async () => {
+      timers.forEach(clearTimeout);
+      btn.classList.remove('order-anim', 'oa-stage-2', 'oa-stage-3', 'oa-stage-4', 'oa-stage-5');
+      btn.removeAttribute('aria-busy');
+      btn.disabled = false;
+      btn.innerHTML = original;
+    },
+  };
+}
 /* Copy -> check morph */
 async function copyWithMorph(btn, text, toastMsg) {
   try { await navigator.clipboard.writeText(text); } catch (e) { toast(text); return; }
@@ -1555,10 +1624,12 @@ function bindCheckout() {
   if (!form) return;
   form.onsubmit = async (e) => {
     e.preventDefault();
+    if (state.orderSubmitting) return;
+    state.orderSubmitting = true;
     const btn = $('#pay-now');
     const errBox = $('#checkout-error');
     errBox.innerHTML = '';
-    const morphDone = morphButton(btn, 'Order placed');
+    const orderAnim = startOrderAnim(btn);
     try {
       const data = await api('/api/orders', {
         method: 'POST',
@@ -1578,12 +1649,14 @@ function bindCheckout() {
       state.cart = []; saveLocal('ds_cart', state.cart);
       state.checkoutKey = null;
       state.lastOrder = data.order;
-      morphDone(true);
-      setTimeout(() => { location.hash = '#/order-done'; }, REDUCED_MOTION ? 0 : 420);
+      await orderAnim.succeed();
+      state.orderSubmitting = false;
+      location.hash = '#/order-done';
     } catch (err) {
+      await orderAnim.fail();
+      state.orderSubmitting = false;
       errBox.innerHTML = '<div class="error-box shake">' + esc(err.message) + '</div>';
       if (btn && !REDUCED_MOTION) { btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); }
-      morphDone(false);
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   };
