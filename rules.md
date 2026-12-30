@@ -660,3 +660,14 @@ a literal reading of a rule.
   below the home app list, above How to Buy. It goes to
   the same place as the hero See More Apps button
   (#/products). Assets v70.
+
+## v71 (2026-12-31, Jan: Play Store slide rows with peek)
+- Home All Apps is a Play Store-style horizontal pager:
+  columns of three app rows slide sideways, the next
+  column peeks in at the right edge (~44px at 390px),
+  scroll-snap proximity, hidden scrollbar, vertical page
+  scroll never blocked (touch-action pan-x pan-y). Rows
+  keep small icon, name, category · stock, price right;
+  tap opens detail. Home pager is excluded from the
+  vertical grid stagger so row text is never faded.
+  Assets v71.
