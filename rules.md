@@ -278,3 +278,29 @@ a literal reading of a rule.
   open, Search tap opens it too; reduced motion opens at once
   with no animation. v41 lock hero and everything else
   unchanged. Assets v42.
+
+## v43 (2026-12-30, Jan's big padlock hero)
+- Load animation: Jan's big glossy padlock first (real shackle
+  and body cut from workspace/muse-image/big-padlock-hero.png
+  into alpha WebP parts, background removed — no white box),
+  then the shackle flips round into a U while the body fades
+  away and the lock settles into the U slot, crossfading to
+  the font's U; NLOCK then joins to form UNLOCK. Small copy/
+  button/trust last, all still by ~2.4s. Calm ease-out, no
+  bounce/flash. This replaces the v41 glyph lock icon; tight
+  hero copy (PREMIUM APPS close above, Only for Android device
+  close below), floating Search + slow scroll expand, one
+  button, 3D fan and buying path unchanged. DOM word always
+  UNLOCK with aria-label="UNLOCK" and aria-hidden spans, so
+  screen readers read only UNLOCK, reduced motion shows
+  UNLOCK still at once, and JS failure keeps UNLOCK (never a
+  stuck padlock). Assets v43.
+
+## v44 (2026-12-30, Jan's hero trust lines removed)
+- The three trust lines under the hero button ("পেমেন্ট
+  যাচাইয়ের পর access", "Drive access আপনার অর্ডারেই",
+  "অর্ডার কোড দিয়ে খোঁজা যায়") are removed from the hero;
+  after the button the fan/next section follows directly with
+  balanced spacing. The same information stays in FAQ /
+  how-to-buy. Noscript hero never had them. Everything else
+  (v43 padlock hero included) unchanged. Assets v44.
