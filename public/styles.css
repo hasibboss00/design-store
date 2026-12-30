@@ -8,7 +8,7 @@
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth}
+html{scroll-behavior:auto;overflow-anchor:none}
 body{
   margin:0;font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);
   background:#020604;
@@ -1538,3 +1538,17 @@ tr{border-bottom:1px solid rgba(57,255,20,.12)}
   -webkit-backdrop-filter:url(#lg-search-filter) blur(1px) saturate(205%) contrast(1.06) brightness(1.11);
   backdrop-filter:url(#lg-search-filter) blur(1px) saturate(205%) contrast(1.06) brightness(1.11);
 }
+
+/* QA fixes 2026-12-30: scroll stability, overlap, tap targets */
+body.no-scroll{overflow:hidden}
+.summary-row{gap:16px}
+.summary-row>span:first-child{min-width:0;overflow-wrap:anywhere}
+.summary-row>span:last-child{flex:none;white-space:nowrap}
+.trash-btn{background:rgba(245,31,61,.14)!important;color:#ff5c73!important;box-shadow:inset 0 0 0 1px rgba(255,92,115,.45)}
+.switch{min-height:44px}
+.card-name{min-height:44px;display:flex;align-items:center}
+#toast-stack,#undo-snack{z-index:120}
+.wrap{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+@media(min-width:861px){.wrap{padding-bottom:60px}}
+
+.admin-pill{min-height:44px}

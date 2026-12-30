@@ -672,11 +672,15 @@ function footerHtml() {
     ' · Pay with bKash, Nagad or Rocket</div></footer>';
 }
 function bindChrome() {
+  $$('.bottom-nav .nav-item').forEach((a) => a.addEventListener('click', () => {
+    const target = a.getAttribute('href');
+    if (target && location.hash === target) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }));
   const btn = $('#drawer-btn');
   if (btn) {
     const drawer = $('#drawer'), scrim = $('#drawer-scrim');
-    const close = () => { drawer.classList.remove('open'); scrim.classList.remove('open'); };
-    btn.onclick = () => { drawer.classList.add('open'); scrim.classList.add('open'); };
+    const close = () => { drawer.classList.remove('open'); scrim.classList.remove('open'); document.body.classList.remove('no-scroll'); };
+    btn.onclick = () => { drawer.classList.add('open'); scrim.classList.add('open'); document.body.classList.add('no-scroll'); };
     scrim.onclick = close;
     $$('[data-drawer-link]').forEach((a) => a.addEventListener('click', close));
   }
@@ -968,8 +972,7 @@ function bindHome() {
         const finish = () => {
           const keepFocus = document.activeElement === input;
           render();
-          if (keepFocus) { const el = $('#home-search-input'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
-          const shop = $('#shop'); if (shop) shop.scrollIntoView({ block: 'start' });
+          if (keepFocus) { const el = $('#home-search-input'); if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length); } }
         };
         if (grid && !REDUCED_MOTION && input.value.trim()) { grid.outerHTML = skeletonGridHtml(4); setTimeout(finish, 200); }
         else finish();
@@ -1054,14 +1057,14 @@ function bindProducts() {
     const finish = () => {
       const keepFocus = document.activeElement === input;
       render();
-      if (keepFocus) { const el = $('#search-input'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+      if (keepFocus) { const el = $('#search-input'); el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length); }
     };
     if (grid && !REDUCED_MOTION && val.trim()) { grid.outerHTML = skeletonGridHtml(4); setTimeout(finish, 200); }
     else finish();
   };
   input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(applySearch, 350); });
   $('#search-go').onclick = () => { location.hash = productsUrl({ q: input.value, page: '' }); };
-  if (state.route.query.focus === 'search') setTimeout(() => input.focus(), 60);
+  if (state.route.query.focus === 'search') setTimeout(() => input.focus({ preventScroll: true }), 60);
   $$('[data-chip]').forEach((b) => b.onclick = () => {
     const grid = $('#products-grid');
     const go = () => { location.hash = productsUrl({ cat: b.getAttribute('data-chip'), page: '' }); };
@@ -1075,7 +1078,7 @@ function bindProducts() {
     setTimeout(() => { location.hash = productsUrl({ stock: on ? '1' : '', page: '' }); }, REDUCED_MOTION ? 0 : 180);
   };
   $('#products-sort').onchange = (e) => { location.hash = productsUrl({ sort: e.target.value, page: '' }); };
-  $$('[data-page]').forEach((b) => b.onclick = () => { location.hash = productsUrl({ page: b.getAttribute('data-page') }); window.scrollTo(0, 0); });
+  $$('[data-page]').forEach((b) => b.onclick = () => { pendingScrollTop = true; location.hash = productsUrl({ page: b.getAttribute('data-page') }); });
 }
 
 /* ---------- product detail ---------- */
@@ -1302,7 +1305,7 @@ function bindCheckout() {
     } catch (err) {
       errBox.innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
       morphDone(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   };
 }
@@ -1964,11 +1967,13 @@ function parseRoute() {
   if (parts[0] === 'wishlist') return { name: 'wishlist', params: {}, query };
   if (parts[0] === 'support') return { name: 'support', params: {}, query };
   if (parts[0] === 'admin') return { name: 'admin', params: {}, query };
-  return { name: 'home', params: {}, query };
+  return { name: 'not-found', params: {}, query };
 }
 let renderSeq = 0;
-const ROUTE_ORDER = { home: 0, products: 1, detail: 2, cart: 3, checkout: 4, 'order-done': 5, account: 6, orders: 7, downloads: 8, wishlist: 9, support: 10, admin: 11 };
+const ROUTE_ORDER = { home: 0, products: 1, detail: 2, cart: 3, checkout: 4, 'order-done': 5, account: 6, orders: 7, downloads: 8, wishlist: 9, support: 10, admin: 11, 'not-found': 12 };
 let lastRouteName = null;
+let lastRouteKey = null;
+let pendingScrollTop = false;
 async function render() {
   const seq = ++renderSeq;
   state.route = parseRoute();
@@ -1992,8 +1997,14 @@ async function render() {
     else if (r.name === 'wishlist') { html = wishlistHtml(); bind = () => { bindChrome(); bindCards(document); }; }
     else if (r.name === 'support') { html = supportHtml(); bind = () => { bindChrome(); bindAccordions(document); }; }
     else if (r.name === 'admin') { html = await adminPageHtml(); bind = bindAdminPage; }
+    else { html = pageShell('home', '<div class="panel empty" style="margin-top:26px"><div class="empty-icon">' + icon('search', 32) + '</div><h3>Page not found</h3><p>This page does not exist.</p><a class="btn btn-primary" href="#/" style="margin-top:14px">Go Home</a></div>'); bind = bindChrome; }
     if (seq !== renderSeq) return;
     app.innerHTML = html;
+    document.body.classList.remove('no-scroll');
+    const routeKey = r.name + ':' + (r.params.id || '');
+    const pageChanged = lastRouteKey !== null && lastRouteKey !== routeKey;
+    if (pageChanged || pendingScrollTop) { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); pendingScrollTop = false; }
+    lastRouteKey = routeKey;
     if (bind) bind();
     closeQuickMenu();
     initGliders();
@@ -2027,6 +2038,7 @@ async function refreshStore() {
   state.wishlist = state.wishlist.filter((id) => productById(id));
 }
 async function init() {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   // /admin path (no hash) opens the admin screen directly
   if (location.pathname === '/admin' && !location.hash) history.replaceState(null, '', '/#/admin');
   $('#app').innerHTML = bootLoaderHtml();
@@ -2041,7 +2053,7 @@ async function init() {
     if (state.route.name === 'detail' && next.name !== 'detail' && !pendingFlip) {
       captureFlip($('.detail-media'), state.route.params.id);
     }
-    window.scrollTo(0, 0); render();
+    render();
   });
   let lgResizeT; window.addEventListener('resize', () => { initGliders(); clearTimeout(lgResizeT); lgResizeT = setTimeout(initLiquidGlass, 120); });
   render();
