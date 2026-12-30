@@ -595,3 +595,19 @@ a literal reading of a rule.
   category / stock toggle / sort / page replace the
   current history entry, so back leaves the page and
   the filter state stays exactly as it was on return.
+
+## v66 (2026-12-31, Jan: Play Store-style list, distinct SFX)
+- App lists are Play Store-style vertical rows everywhere
+  (home All Apps, products/search/category, More Apps,
+  saved apps): one column, small rounded icon left, name +
+  category · stock in the middle, price right with old
+  price / discount and a small SAMPLE under it. The two
+  big cards side by side are gone. Tap still opens detail
+  with the story animation; back returns to the list.
+- SFX are now synthesized with Web Audio (no files, no
+  music/background, gentle volume), each action clearly
+  different: click = soft tick, product select = rising
+  two-note blip, add-to-cart = round pop, back = soft
+  descending sweep, order unlock = sparkle arpeggio,
+  order success = warm bell chime, error = low descending
+  buzz. Assets v66.
