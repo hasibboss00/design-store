@@ -309,6 +309,58 @@ function initGliders() {
     if (active && !$('.nav-search', active)) glidePill(nav, active, 'nav-glider');
   }
 }
+/* Liquid glass refraction: displacement map (0 at centre, ramping
+   through the outer bevel zone along the rim normal) fed to an SVG
+   feDisplacementMap backdrop filter. Chromium refracts; other
+   browsers keep the CSS blur+saturate fallback. */
+function lgDisplacementUrl(w, h, radius, bevel) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d'); const img = ctx.createImageData(w, h);
+  const sdf = (x, y) => {
+    const qx = Math.abs(x - w / 2) - (w / 2 - radius);
+    const qy = Math.abs(y - h / 2) - (h / 2 - radius);
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - radius;
+  };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const depth = -sdf(x, y);
+    let t = Math.max(0, Math.min(1, 1 - depth / bevel));
+    t = Math.pow(t, 1.5); /* bend concentrated at rim, clear centre */
+    const gx = sdf(x + 1, y) - sdf(x - 1, y), gy = sdf(x, y + 1) - sdf(x, y - 1);
+    const m = Math.hypot(gx, gy) || 1, i = (y * w + x) * 4;
+    img.data[i] = 128 + (gx / m) * t * 127;
+    img.data[i + 1] = 128 + (gy / m) * t * 127;
+    img.data[i + 2] = 128; img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c.toDataURL();
+}
+let lgSvg = null, lgSizeKey = '';
+function initLiquidGlass() {
+  const nav = $('.bottom-nav'); if (!nav) return;
+  const search = $('.nav-search', nav);
+  if (!window.CSS || !CSS.supports('backdrop-filter', 'url(#lg-nav-filter)')) return;
+  const w = Math.round(nav.offsetWidth), h = Math.round(nav.offsetHeight);
+  if (!w || !h) return;
+  const sw = search ? Math.round(search.offsetWidth) : 0;
+  const key = w + 'x' + h + 'x' + sw;
+  if (key === lgSizeKey && nav.classList.contains('lg-refract')) return;
+  lgSizeKey = key;
+  if (!lgSvg) {
+    lgSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    lgSvg.setAttribute('width', '0'); lgSvg.setAttribute('height', '0');
+    lgSvg.setAttribute('aria-hidden', 'true');
+    lgSvg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    document.body.appendChild(lgSvg);
+  }
+  const filt = (id, fw, fh, radius, bevel, scale) =>
+    '<filter id="' + id + '" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">' +
+    '<feImage href="' + lgDisplacementUrl(fw, fh, radius, bevel) + '" x="0" y="0" width="' + fw + '" height="' + fh + '" preserveAspectRatio="none" result="map"/>' +
+    '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + scale + '" xChannelSelector="R" yChannelSelector="G"/></filter>';
+  lgSvg.innerHTML = filt('lg-nav-filter', w, h, h / 2, Math.round(h * 0.22), 26) +
+    (sw ? filt('lg-search-filter', sw, sw, sw / 2, Math.round(sw * 0.24), 20) : '');
+  nav.classList.add('lg-refract');
+  if (search) search.classList.add('lg-refract');
+}
 /* Parallax header collapse (transform-only, rAF-throttled) */
 let parallaxBound = false;
 function initParallax() {
@@ -1945,6 +1997,7 @@ async function render() {
     if (bind) bind();
     closeQuickMenu();
     initGliders();
+    initLiquidGlass();
     initParallax();
     initBgLayers();
     if (!REDUCED_MOTION && lastRouteName && lastRouteName !== r.name) {
@@ -1990,7 +2043,7 @@ async function init() {
     }
     window.scrollTo(0, 0); render();
   });
-  window.addEventListener('resize', initGliders);
+  let lgResizeT; window.addEventListener('resize', () => { initGliders(); clearTimeout(lgResizeT); lgResizeT = setTimeout(initLiquidGlass, 120); });
   render();
 }
 init();
