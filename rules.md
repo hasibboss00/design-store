@@ -568,3 +568,11 @@ a literal reading of a rule.
   (history back tracked in-app); a direct landing with
   nowhere to go back to falls back to home. Detail back
   keeps the story fly-home animation. Assets v63.
+
+## v64 (2026-12-31, Jan: carousel up, green corner smaller)
+- Carousel raised close under "Only for Android device" —
+  the big empty gap between the line and the app cards is
+  gone (shorter carousel box, negative top margin).
+- Green corner wave made smaller and pushed up into the
+  top-right corner, so the raised cards never sit on the
+  green. Everything else unchanged. Assets v64.
