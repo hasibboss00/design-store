@@ -3490,3 +3490,40 @@ html:has(.home-wrap){background:var(--c-dark)}
   .hero-fallback .hero-icon{width:112px}
   .search-card{margin-top:20px}
 }
+
+/* ============================================================
+   v37 load animation (Jan's reference video, measured on a
+   240fps grid, native 30fps/81 frames): floating card + hero
+   fan already present; bottom-nav pill starts small centred
+   and widens calmly to the full bar (~0-0.8s) with icons and
+   labels fading in one by one, Search last; UNLOCK fades
+   translucent -> solid in place (~0.4-1.4s, no movement, no
+   letter stagger); small copy, button and trust row fade in
+   last (~1.2-1.8s), everything still by ~1.8s. Ease-out
+   only: no spring, bounce or flash. First home load only
+   (body.load-anim removed after 2s); scroll stays sharp.
+   ============================================================ */
+body.load-anim .bottom-nav{animation:navPillWiden .8s cubic-bezier(.5,.1,.5,.9) both}
+@keyframes navPillWiden{
+  0%{max-width:118px;pointer-events:none}
+  99%{pointer-events:none}
+  100%{max-width:min(640px,calc(100% - 24px));pointer-events:auto}}
+body.load-anim .bottom-nav .nav-item{animation:loadFade .3s cubic-bezier(.22,.61,.21,1) both}
+body.load-anim .bottom-nav .nav-item:nth-of-type(1){animation-delay:.24s}
+body.load-anim .bottom-nav .nav-item:nth-of-type(2){animation-delay:.31s}
+body.load-anim .bottom-nav .nav-item:nth-of-type(4){animation-delay:.38s}
+body.load-anim .bottom-nav .nav-item:nth-of-type(5){animation-delay:.45s}
+body.load-anim .bottom-nav .nav-item:nth-of-type(3){animation-delay:.5s} /* Search last */
+body.load-anim .unlock-word{animation:unlockSolid 1s cubic-bezier(.5,.1,.5,.9) .4s both}
+@keyframes unlockSolid{from{opacity:.1}to{opacity:1}}
+body.load-anim .hero-kicker{animation:loadFade .45s cubic-bezier(.22,.61,.21,1) 1.15s both}
+body.load-anim .hero-reveal-2{animation:loadFade .45s cubic-bezier(.22,.61,.21,1) 1.25s both}
+body.load-anim .hero-reveal-3{animation:loadFade .45s cubic-bezier(.22,.61,.21,1) 1.35s both}
+body.load-anim .trust-row{animation:loadFade .45s cubic-bezier(.22,.61,.21,1) 1.35s both}
+@keyframes loadFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+  body.load-anim .bottom-nav,body.load-anim .bottom-nav .nav-item,
+  body.load-anim .unlock-word,body.load-anim .hero-kicker,
+  body.load-anim .hero-reveal-2,body.load-anim .hero-reveal-3,
+  body.load-anim .trust-row{animation:none!important;opacity:1!important}
+}

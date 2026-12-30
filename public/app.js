@@ -943,24 +943,27 @@ function homeHtml() {
 }
 
 
-/* v35 directive 6: headline staggered reveal, once. Text stays in
-   the HTML, so it is readable if JS fails; split letters are
-   hidden from screen readers, aria-label carries the word. */
+/* v37 load animation (Jan's reference, 240fps grid): card + fan
+   already present; bottom-nav pill widens from a small centred
+   pill (~0-0.8s, items fade in, Search last); UNLOCK fades from
+   translucent to solid in place (~0.4-1.4s, no letter jump);
+   small copy/button/trust fade last, all still by ~1.8s.
+   Ease-out only, no spring/bounce/flash. Plays once on first
+   home render; class removed after so re-renders never replay.
+   Text/nav stay in the HTML, readable if JS fails. */
 let heroRevealed = false;
 function initHeroReveal() {
   const h = $('#unlock-word');
   if (!h || heroRevealed || REDUCED_MOTION) return;
   heroRevealed = true;
-  const word = h.textContent;
-  h.innerHTML = [...word].map((ch, i) =>
-    '<span class="unlock-letter" aria-hidden="true" style="animation-delay:' + (i * 30) + 'ms">' + ch + '</span>').join('');
-  document.body.classList.add('hero-revealing');
+  document.body.classList.add('load-anim');
+  setTimeout(() => document.body.classList.remove('load-anim'), 2000);
 }
 /* v35 directive 5: Three.js loads after the text, home only. */
 function initHero3d() {
   const host = $('#hero-3d');
   if (!host || REDUCED_MOTION) return;
-  const load = () => import('/hero3d.js?v=36').catch(() => {});
+  const load = () => import('/hero3d.js?v=37').catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1200 });
   else setTimeout(load, 350);
 }
