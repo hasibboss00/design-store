@@ -3564,3 +3564,34 @@ body.load-anim .trust-row{animation-delay:1.2s}
     animation:none!important;opacity:1!important;
     transform:none!important;clip-path:none!important}
 }
+
+/* ============================================================
+   v40 (Jan): bottom bar loads as ONLY the round Search icon.
+   No timer: it stays Search-only however long the visitor
+   waits, and widens from Search into the full
+   Home/Category/Search/Cart/Account bar on the FIRST scroll
+   (or a Search tap). Once open it stays open. Calm ease-out,
+   no bounce. This overrides the v37 load widening of the bar;
+   LOCK -> UNLOCK and the rest of the load rhythm unchanged.
+   Reduced motion: opens at once on scroll, no animation.
+   ============================================================ */
+.bottom-nav{transition:max-width .65s cubic-bezier(.22,.61,.21,1)}
+.bottom-nav.nav-search-only{max-width:84px}
+.bottom-nav .nav-item{min-width:0;overflow:hidden;white-space:nowrap;
+  transition:opacity .35s cubic-bezier(.22,.61,.21,1) .18s,visibility 0s linear 0s}
+.bottom-nav .nav-item-search .nav-label{
+  transition:opacity .3s cubic-bezier(.22,.61,.21,1) .25s}
+.bottom-nav.nav-search-only .nav-item:not(.nav-item-search){
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .2s ease-out 0s,visibility 0s linear .2s}
+.bottom-nav.nav-search-only .nav-item-search .nav-label{
+  opacity:0;transition:opacity .15s ease-out 0s}
+body.load-anim .bottom-nav{animation:none}
+body.load-anim .bottom-nav .nav-item{animation:none}
+@media(prefers-reduced-motion:reduce){
+  .bottom-nav,.bottom-nav .nav-item,
+  .bottom-nav .nav-item-search .nav-label{transition:none!important}
+}
+.bottom-nav .nav-item-search{overflow:visible}
+.bottom-nav .nav-search{flex:none}
+.bottom-nav .nav-search{align-self:center;margin-left:0;margin-right:0}

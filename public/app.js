@@ -663,16 +663,42 @@ function headerHtml(backHref, opts) {
       : cartBtnHtml() + profileBtnHtml()) +
     '</div></header>';
 }
+/* v40 (Jan): bottom bar loads as ONLY the round Search icon in
+   the centre. It never opens on a timer — the first real scroll
+   widens it from Search into the full
+   Home/Category/Search/Cart/Account bar, calm ease-out, and
+   once open it stays open (scrolling back up never re-collapses
+   it). Tapping Search also opens it so nobody is trapped.
+   Reduced motion: opens at once on scroll, no animation.
+   JS failure: noscript nav in index.html shows all five. */
+let bottomNavExpanded = false;
+let bottomNavScrollBound = false;
+function expandBottomNav() {
+  if (bottomNavExpanded) return;
+  bottomNavExpanded = true;
+  const nav = $('.bottom-nav');
+  if (nav) { nav.classList.remove('nav-search-only'); nav.classList.add('nav-expanded'); }
+}
+function initBottomNavExpand() {
+  if (bottomNavScrollBound) return;
+  bottomNavScrollBound = true;
+  const startY = window.scrollY || 0;
+  window.addEventListener('scroll', () => {
+    if (!bottomNavExpanded && Math.abs((window.scrollY || 0) - startY) > 4) expandBottomNav();
+  }, { passive: true });
+}
 function bottomNavHtml(active) {
   const cartCount = state.cart.length;
   const item = (href, ic, label, key) =>
-    '<a class="nav-item' + (active === key ? ' active' : '') + '" href="' + href + '">' + icon(ic, 24) + label +
+    '<a class="nav-item' + (active === key ? ' active' : '') + '" href="' + href + '">' + icon(ic, 24) +
+    '<span class="nav-label">' + label + '</span>' +
     (key === 'cart' && cartCount ? '<span class="nav-badge">' + cartCount + '</span>' : '') + '</a>';
-  return '<nav class="bottom-nav"><div class="bottom-nav-in">' +
+  return '<nav class="bottom-nav ' + (bottomNavExpanded ? 'nav-expanded' : 'nav-search-only') +
+    '" aria-label="Store"><div class="bottom-nav-in">' +
     item('#/', 'home', 'Home', 'home') +
     item('#/products', 'grid', 'Category', 'category') +
-    '<a class="nav-item' + (active === 'search' ? ' active' : '') + '" href="#/products?focus=search" aria-label="Search">' +
-      '<span class="nav-search">' + icon('search', 26) + '</span>Search</a>' +
+    '<a class="nav-item nav-item-search' + (active === 'search' ? ' active' : '') + '" href="#/products?focus=search" aria-label="Search">' +
+      '<span class="nav-search">' + icon('search', 26) + '</span><span class="nav-label">Search</span></a>' +
     item('#/cart', 'cart', 'Cart', 'cart') +
     item('#/account', 'user', 'Account', 'account') +
     '</div></nav>';
@@ -715,7 +741,9 @@ function bindMicroInteractions(root) {
 }
 function bindChrome() {
   bindMicroInteractions(document);
+  initBottomNavExpand();
   $$('.bottom-nav .nav-item').forEach((a) => a.addEventListener('click', () => {
+    if (a.classList.contains('nav-item-search')) expandBottomNav();
     if (!REDUCED_MOTION) {
       a.classList.remove('nav-jelly'); void a.offsetWidth; a.classList.add('nav-jelly');
       const sc = $('.nav-search', a);
@@ -969,7 +997,7 @@ function initHeroReveal() {
 function initHero3d() {
   const host = $('#hero-3d');
   if (!host || REDUCED_MOTION) return;
-  const load = () => import('/hero3d.js?v=39').catch(() => {});
+  const load = () => import('/hero3d.js?v=40').catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1200 });
   else setTimeout(load, 350);
 }
