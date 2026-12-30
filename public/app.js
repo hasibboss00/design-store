@@ -120,7 +120,7 @@ function displayName(p) {
   return String(raw).replace(/^Sample:\s*/i, '').trim() || 'App';
 }
 function isSample(p){return !!(p&&(p.sample||/^Sample:/i.test(p.name||'')));}
-function sampleBadge(p){return isSample(p)?'<span class="sample-label">Sample</span>':'';}
+function sampleBadge(p){return isSample(p)?'<span class="sample-label">SAMPLE</span>':'';}
 function cleanDetails(text) {
   return String(text || '').replace(/\s*Sample app — replace[^.]*\./i, '').trim();
 }
@@ -133,25 +133,25 @@ function appIconArt(p) {
   const clean = String(p.name || 'App').replace(/^Sample:\s*/i, '');
   const letter = esc((clean.match(/[A-Za-z0-9]/) || ['A'])[0].toUpperCase());
   const styles = {
-    capcut: ['#10151d', '#1a2432', '✂', '#f5f5f5'],
-    netflix: ['#160406', '#2b070b', 'N', '#e8e8e8'],
-    chatgpt: ['#0a1512', '#12241d', '◎', '#d7f5e8'],
-    spotify: ['#0a140c', '#12271a', '♫', '#d8d8d8'],
-    canva: ['#101820', '#1a2a33', 'C', '#cfe8f5'],
-    vpn: ['#0b141c', '#14242f', '⛰', '#bcd9ea'],
-    youtube: ['#180607', '#2b0d0f', '▶', '#f5f5f5'],
-    facebook: ['#0d1420', '#16233a', 'f', '#dbe7ff'],
-    instagram: ['#171019', '#241426', '◎', '#f0d9e8'],
-    bundle: ['#141414', '#1f1f1f', '✦', '#f0f0f0'],
-    logo: ['#101410', '#182018', '◆', '#e8e8e8'],
-    eid: ['#14101c', '#1e1830', '☾', '#e8d9a8'],
+    capcut: ['#e8eef4', '#f4f7fa', '✂', '#22303e'],
+    netflix: ['#f6e3e4', '#fbf0f0', 'N', '#8c1d24'],
+    chatgpt: ['#e2f0e8', '#f0f7f2', '◎', '#14532d'],
+    spotify: ['#e0f2e2', '#eff8f0', '♫', '#14632e'],
+    canva: ['#e3eef7', '#f0f6fb', 'C', '#1d4e6b'],
+    vpn: ['#e4edf5', '#f1f6fa', '⛰', '#24506e'],
+    youtube: ['#f7e4e2', '#fbf1f0', '▶', '#8c2620'],
+    facebook: ['#e4ebf7', '#f1f5fb', 'f', '#24457a'],
+    instagram: ['#f5e6ef', '#faf2f7', '◎', '#7a2d5c'],
+    bundle: ['#eceae2', '#f6f4ec', '✦', '#3d3a2e'],
+    logo: ['#e9efe6', '#f4f7f1', '◆', '#33502e'],
+    eid: ['#efe9f5', '#f7f3fb', '☾', '#4c3570'],
   };
-  const st = styles[p.art] || ['#121212', '#1c1c1c', letter, '#f5f5f5'];
+  const st = styles[p.art] || ['#eceae2', '#f6f4ec', letter, '#33302a'];
   return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(clean) + '">' +
     '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
     '<stop offset="0" stop-color="' + st[1] + '"/><stop offset="1" stop-color="' + st[0] + '"/></linearGradient></defs>' +
     '<rect width="200" height="200" fill="url(#' + id + ')"/>' +
-    '<rect x="1" y="1" width="198" height="198" rx="52" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2"/>' +
+    '<rect x="1" y="1" width="198" height="198" rx="52" fill="none" stroke="rgba(20,20,20,.08)" stroke-width="2"/>' +
     '<text x="100" y="130" text-anchor="middle" font-family="Nunito,sans-serif" font-size="84" font-weight="900" fill="' + st[3] + '">' + st[2] + '</text></svg>';
 }
 
@@ -661,6 +661,12 @@ function logoHtml() {
   return '<a class="logo" href="#/" aria-label="' + esc(name) + '">' +
     '<span class="logo-name">' + esc(name) + '<span class="logo-dot">.</span></span></a>';
 }
+
+function cartBtnHtml() {
+  const n = state.cart.length;
+  return '<a class="top-avatar top-cart" href="#/cart" aria-label="Cart">' + icon('cart', 22) +
+    (n ? '<span class="top-cart-badge">' + n + '</span>' : '') + '</a>';
+}
 function profileBtnHtml() {
   return '<a class="top-avatar" href="#/account" aria-label="Account">' + icon('user', 22) + '</a>';
 }
@@ -675,7 +681,7 @@ function headerHtml(backHref, opts) {
     (o.share
       ? '<button class="icon-btn circle-btn" id="detail-share" aria-label="Share app">' +
         '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg></button>'
-      : profileBtnHtml()) +
+      : cartBtnHtml() + profileBtnHtml()) +
     '</div></header>';
 }
 function bottomNavHtml(active) {
@@ -695,18 +701,20 @@ function bottomNavHtml(active) {
 function footerHtml() {
   const s = state.settings || {};
   const wa = (s.supportWhatsApp || '').replace(/\D/g, '');
-  return '<footer class="footer lux-footer"><div class="footer-in">' +
+  const name = esc(s.storeName || 'App Store.');
+  return '<footer class="footer light-footer"><div class="footer-in">' +
     '<div class="footer-brand">' + logoHtml() +
-    '<p>Premium apps with Drive access after payment confirmation.</p></div>' +
+    '<p>পছন্দের অ্যাপ বেছে নিন। পেমেন্ট নিশ্চিত হলেই Drive access পাবেন।</p></div>' +
     '<nav class="footer-links" aria-label="Store">' +
-    '<a href="#/products">All apps</a><a href="#/orders">My orders</a>' +
-    '<a href="#/downloads">My downloads</a><a href="#/wishlist">Wishlist</a></nav>' +
+    '<a href="#/products">সব অ্যাপ</a><a href="#/orders">আমার অর্ডার</a>' +
+    '<a href="#/downloads">আমার ডাউনলোড</a><a href="#/wishlist">সেভ করা অ্যাপ</a></nav>' +
     '<nav class="footer-links" aria-label="Help">' +
-    '<a href="#/support">Support</a><a href="#/account">Account</a>' +
-    (wa ? '<a target="_blank" rel="noopener" href="https://wa.me/' + wa + '">WhatsApp support</a>' : '') +
+    '<a href="#/support">সাপোর্ট</a><a href="#/account">অ্যাকাউন্ট</a>' +
+    (wa ? '<a target="_blank" rel="noopener" href="https://wa.me/' + wa + '">WhatsApp সাপোর্ট</a>' : '') +
     '</nav></div>' +
-    '<div class="footer-base">© ' + new Date().getFullYear() + ' ' + esc(s.storeName || 'App Store.') +
-    ' · Pay with bKash, Nagad or Rocket</div></footer>';
+    '<div class="footer-base">© ' + new Date().getFullYear() + ' ' + name +
+    ' · bKash, Nagad বা Rocket-এ পেমেন্ট করুন</div>' +
+    '<div class="footer-watermark" aria-hidden="true">' + name + '</div></footer>';
 }
 function addRipple(el, e) {
   if (!el || REDUCED_MOTION) return;
@@ -747,17 +755,19 @@ function cardHtml(p, idx, variant) {
   const v = variant || 'grid';
   const pct = discountPct(p);
   const cat = categoryById(p.categoryId);
-  const showCat = v === 'featured' || v === 'flash';
-  return '<article class="app-tile app-tile-' + v + (p.stock ? '' : ' is-out') + '" data-card-id="' + p.id + '">' +
+  return '<article class="app-tile app-card app-tile-' + v + (p.stock ? '' : ' is-out') + '" data-card-id="' + p.id + '">' +
     '<a class="app-icon-link" href="#/product/' + p.id + '" aria-label="' + esc(displayName(p)) + '">' +
-    '<span class="app-icon-wrap">' +
+    '<span class="app-card-top"><span class="app-icon-wrap">' +
     '<span class="app-icon">' + appIconArt(p) + '</span>' +
-    (v === 'featured' ? sampleBadge(p) : '') +
-    (v === 'flash' && pct ? '<span class="flash-badge">-' + pct + '%</span>' : '') +
-    '</span>' +
-    '<span class="app-name">' + esc(displayName(p)) + (v === 'featured' ? '' : sampleBadge(p)) + '</span>' +
-    (showCat && cat ? '<span class="app-cat">' + esc(chipLabel(cat.name)) + '</span>' : '') +
-    (p.stock ? '' : '<span class="app-out-label">Out of stock</span>') +
+    '</span>' + sampleBadge(p) + '</span>' +
+    '<span class="app-name">' + esc(displayName(p)) + '</span>' +
+    (cat ? '<span class="app-cat">' + esc(chipLabel(cat.name)) + '</span>' : '') +
+    '<span class="app-price-row"><span class="app-price">' + taka(p.price) + '</span>' +
+    (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
+    (pct ? '<span class="app-off">-' + pct + '%</span>' : '') + '</span>' +
+    (p.stock
+      ? (v === 'featured' ? '<span class="app-view">দেখুন ' + icon('arrow-right', 15) + '</span>' : '<span class="app-stock">স্টকে আছে</span>')
+      : '<span class="app-out-label">স্টক শেষ</span>') +
     '</a></article>';
 }
 function bindCards(root) {
@@ -767,7 +777,7 @@ function bindCards(root) {
     if (state.cart.includes(id)) { location.hash = '#/cart'; return; }
     state.cart.push(id); saveLocal('ds_cart', state.cart);
     const done = morphButton(b);
-    setTimeout(() => { done(true); toast('Added to cart'); }, REDUCED_MOTION ? 0 : 260);
+    setTimeout(() => { done(true); toast('কার্টে রাখা হয়েছে'); }, REDUCED_MOTION ? 0 : 260);
     setTimeout(render, REDUCED_MOTION ? 60 : 760);
   });
   $$('.app-tile', root).forEach((tile) => {
@@ -788,25 +798,28 @@ function bindCards(root) {
 
 /* Bangla / Banglish / English search synonyms */
 const SEARCH_SYNONYMS = [
-  ['editing','edit','video','এডিট','এডিটিং','ভিডিও','capcut','ক্যাপকাট'],
-  ['streaming','movie','film','series','মুভি','সিনেমা','netflix','নেটফ্লিক্স','youtube','ইউটিউব'],
-  ['vpn','ভিপিএন','nord','নর্ড','proxy','প্রক্সি'],
-  ['ai','এআই','chatgpt','চ্যাটজিপিটি','chat','চ্যাট'],
+  ['editing','edit','video','এডিট','এডিটিং','ভিডিও'],
+  ['streaming','movie','film','series','মুভি','সিনেমা'],
+  ['vpn','ভিপিএন','proxy','প্রক্সি'],
+  ['ai','এআই','chat','চ্যাট'],
   ['premium','প্রিমিয়াম','pro','প্রো','plus','প্লাস'],
   ['bundle','বান্ডল','pack','প্যাক','combo','কম্বো'],
-  ['music','song','গান','spotify','স্পটিফাই','audio','অডিও'],
-  ['design','ডিজাইন','canva','ক্যানভা','photo','ছবি','poster','পোস্টার'],
+  ['music','song','গান','audio','অডিও'],
+  ['design','ডিজাইন','photo','ছবি','poster','পোস্টার'],
   ['app','apps','অ্যাপ','অ্যাপস','application'],
 ];
 function productMatches(p, query) {
   const q = String(query || '').trim().toLowerCase();
   if (!q) return true;
   const cat = categoryById(p.categoryId);
-  const hay = [p.name, p.details, p.art, cat && cat.name, ...(p.includes || [])]
+  const brandBn = { capcut: 'ক্যাপকাট', netflix: 'নেটফ্লিক্স', chatgpt: 'চ্যাটজিপিটি',
+    vpn: 'ভিপিএন নর্ডভিপিএন', spotify: 'স্পটিফাই', canva: 'ক্যানভা', youtube: 'ইউটিউব' };
+  const hay = [p.name, p.details, p.art, brandBn[p.art] || '', cat && cat.name, ...(p.includes || [])]
     .join(' ').toLowerCase();
-  const terms = new Set([q, ...q.split(/\s+/)]);
+  const words = q.split(/\s+/);
+  const terms = new Set([q, ...words]);
   for (const group of SEARCH_SYNONYMS) {
-    if (group.some((w) => q.includes(w))) group.forEach((w) => terms.add(w));
+    if (group.some((w) => words.includes(w))) group.forEach((w) => terms.add(w));
   }
   return [...terms].some((t) => t && hay.includes(t));
 }
@@ -820,8 +833,8 @@ function sortProducts(list, sort) {
 }
 function sortSelectHtml(id, value) {
   const opts = [
-    ['discount', 'Discount'], ['newest', 'Newest'],
-    ['price-low', 'Price low'], ['price-high', 'Price high'],
+    ['discount', 'ছাড় আগে'], ['newest', 'নতুন আগে'],
+    ['price-low', 'দাম কম আগে'], ['price-high', 'দাম বেশি আগে'],
   ];
   return '<span class="sort-pill"><select id="' + id + '" aria-label="Sort apps">' +
     opts.map(([v, l]) => '<option value="' + v + '"' + (v === value ? ' selected' : '') + '>' + l + '</option>').join('') +
@@ -839,16 +852,16 @@ function seeAllHtml(href) {
 function toolbarHtml(prefix, query, catId, stockOnly, sort) {
   return '<div class="shop-toolbar">' +
     '<div class="search-bar"><span class="search-ic">' + icon('search', 19) + '</span>' +
-    '<input id="' + prefix + '-search-input" type="search" placeholder="Search apps" value="' +
+    '<input id="' + prefix + '-search-input" type="search" placeholder="অ্যাপ খুঁজুন — Bangla / English" value="' +
     esc(query || '') + '" aria-label="Search apps"></div>' +
     '<div class="chips-wrap"><div class="chips" id="' + prefix + '-chips">' +
-    '<button class="chip' + (catId === 'all' ? ' active' : '') + '" data-' + prefix + '-chip="all">All</button>' +
+    '<button class="chip' + (catId === 'all' ? ' active' : '') + '" data-' + prefix + '-chip="all">সব</button>' +
     state.categories.map((c) => '<button class="chip' + (catId === c.id ? ' active' : '') +
       '" data-' + prefix + '-chip="' + c.id + '">' + esc(chipLabel(c.name)) + '</button>').join('') +
     '</div><span class="chips-fade" aria-hidden="true"></span></div>' +
     '<div class="toolbar-row">' +
     '<button type="button" class="stock-toggle' + (stockOnly ? ' on' : '') + '" id="' + prefix +
-    '-stock-toggle" aria-pressed="' + !!stockOnly + '"><span class="switch-mini"></span>In stock</button>' +
+    '-stock-toggle" aria-pressed="' + !!stockOnly + '"><span class="switch-mini"></span>স্টকে আছে</button>' +
     sortSelectHtml(prefix + '-sort', sort || 'discount') +
     '</div></div>';
 }
@@ -860,257 +873,91 @@ function homeShopList() {
     (catId === 'all' || p.categoryId === catId) && productMatches(p, q));
   return sortProducts(list, state.homeSort || 'discount');
 }
-function storyTopHtml() {
-  return '<div class="story-top">' + logoHtml() +
-    '<div class="top-actions">' +
-    (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 16) + 'Admin</a>' : '') +
-    profileBtnHtml() +
-    '</div></div>';
-}
-/* Generic dark charcoal story icon (mockup): never a branded/purple tile. */
-function storyIconHtml() {
-  return '<span class="story-app-icon">' +
-    '<span class="story-glyph glyph-play-grey"><svg viewBox="0 0 100 100" aria-hidden="true">' +
-    '<path d="M38 26 L74 50 L38 74 Z" fill="#8f8f8f"/><path d="M50 22 L82 50 L50 78 L50 64 L66 50 L50 36 Z" fill="#c9c9c9" opacity=".55"/></svg></span>' +
-    '<span class="story-glyph glyph-play-white"><svg viewBox="0 0 100 100" aria-hidden="true">' +
-    '<path d="M36 24 L72 50 L36 76 Z" fill="#ffffff"/><path d="M50 20 L84 50 L50 80 L50 64 L68 50 L50 36 Z" fill="#d9d9d9"/></svg></span>' +
-    '<span class="story-glyph glyph-open-lock">' + icon('unlock', 84) + '</span>' +
-    '<span class="story-glyph glyph-green"><svg viewBox="0 0 100 100" aria-hidden="true">' +
-    '<path d="M34 26 L62 50 L34 74 Z" fill="#ffffff"/><path d="M50 22 L80 50 L50 78 L50 62 L64 50 L50 38 Z" fill="#eaffea"/></svg></span>' +
-    '</span>';
-}
-function unlockStoryHtml(featured) {
-  const behindGlyphs = ['image', 'play', 'shield', 'zap'];
-  const scenes = [
-    ['Premium apps<span class="logo-dot">.</span>', 'Locked behind a paywall.'],
-    ['Choose your app<span class="logo-dot">.</span>', 'Editing, streaming, VPN and AI tools.'],
-    ['Pay your<br>way<span class="logo-dot">.</span>', 'bKash · Nagad · Rocket'],
-    ['Payment confirmed<span class="logo-dot">.</span>', 'Your access is being unlocked.'],
-    ['Drive access<br>unlocked<span class="logo-dot">.</span>', 'Open your premium app after confirmation.'],
-  ];
-  return '<section class="unlock-story" id="unlock-story" aria-label="How App Store works">' +
-    '<div class="story-sticky">' + storyTopHtml() +
-    '<button class="story-skip" type="button" data-story-skip>Skip</button>' +
-    '<div class="story-copy-wrap">' + scenes.map(([h, sub], i) =>
-      '<div class="story-copy" data-story-copy="' + i + '">' +
-      (i === 0 ? '<h1>' : '<h2>') + h + (i === 0 ? '</h1>' : '</h2>') +
-      '<p>' + sub + '</p></div>').join('') + '</div>' +
-    '<div class="story-stage" aria-hidden="true">' +
-      '<div class="story-behind">' + behindGlyphs.map((g) =>
-        '<span class="story-behind-icon">' + icon(g, 34) + '</span>').join('') + '</div>' +
-      '<div class="story-paylabels"><span>bKash</span><span>Nagad</span><span>Rocket</span></div>' +
-      '<div class="story-folder">' +
-        '<svg viewBox="0 0 200 140" aria-hidden="true"><path d="M14 34 a10 10 0 0 1 10-10 h44 l14 14 h94 a10 10 0 0 1 10 10 v66 a10 10 0 0 1-10 10 H24 a10 10 0 0 1-10-10 Z" fill="rgba(16,16,16,.72)" stroke="rgba(255,255,255,.55)" stroke-width="2"/></svg>' +
-        '<span class="story-folder-lock">' + icon('unlock', 26) + '</span></div>' +
-      '<div class="story-traveller" id="story-traveller">' +
-        '<span class="story-ring"></span>' + storyIconHtml() +
-        '<span class="story-padlock is-locked">' + icon('lock', 20) + '</span>' +
-        '<span class="story-padlock is-open">' + icon('unlock', 20) + '</span>' +
-      '</div>' +
-      '<span class="story-access-label" id="story-access-label">access_locked</span>' +
-      '' +
+function lightHeroHtml(flash, featured) {
+  const pool = (featured.length ? featured : state.products.filter((p) => p.stock)).slice(0, 1);
+  const anySample = pool.some(isSample);
+  return '<section class="light-hero" data-reveal>' +
+    '<p class="hero-kicker">Premium apps, এক জায়গায়</p>' +
+    '<div class="unlock-wrap"><h1 class="unlock-word">UNLOCK</h1>' +
+    (pool.length ? '<div class="hero-icons" aria-label="Apps">' + pool.map((p, i) =>
+      '<a class="hero-icon hero-icon-' + i + '" href="#/product/' + p.id + '" aria-label="' + esc(displayName(p)) + '">' +
+      appIconArt(p) + '</a>').join('') +
+      (anySample ? '<span class="sample-label hero-sample">SAMPLE</span>' : '') + '</div>' : '') +
     '</div>' +
-    '<div class="story-dots" aria-label="Story scenes">' +
-      scenes.map((_, i) => '<button type="button" class="story-dot' + (i === 0 ? ' active' : '') +
-        '" data-story-dot="' + i + '" aria-label="Scene ' + (i + 1) + '"></button>').join('') + '</div>' +
-    '<div class="story-actions">' +
-      '<a class="btn btn-neon btn-press story-shop-btn" href="#shop" data-scroll-shop><span>Shop apps</span>' +
-      '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
-      '<p class="story-scroll-hint">Scroll to unlock' +
-      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></p>' +
-    '</div>' +
-    '</div></section>';
-}
-function compactHeroHtml(s) {
-  return '<section class="compact-hero">' + storyTopHtml() +
-    '<div class="compact-hero-in">' +
-    '<h1>Premium apps.<span class="accent">Drive access unlocked.</span></h1>' +
-    '<p class="hero-sub">Pay with bKash, Nagad or Rocket. We verify, then your Drive access opens.</p>' +
+    '<p class="hero-sub-bn">পছন্দের অ্যাপ বেছে নিন। পেমেন্ট নিশ্চিত হলেই Drive access পাবেন।</p>' +
     '<div class="hero-ctas">' +
-    '<a class="btn btn-neon btn-press" href="#shop" data-scroll-shop><span>' +
-      esc(s.heroCtaPrimary || 'Shop apps') + '</span><span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
-    '<a class="btn btn-outline-neon btn-press" href="#flash-sale" data-scroll-flash>View Flash Sale</a>' +
-    (s.storyEnabled !== false
-      ? '<button class="btn btn-ghost-story" type="button" data-replay-story>Replay story</button>' : '') +
-    '</div></div></section>';
+    '<a class="btn btn-black btn-press" href="#shop" data-scroll-shop><span>অ্যাপ দেখুন</span>' +
+      '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
+    (flash.length
+      ? '<a class="btn btn-white btn-press" href="#flash-sale" data-scroll-flash><span>Flash Sale</span></a>' : '') +
+    '</div>' +
+    '<ul class="trust-row">' +
+    '<li>' + icon('shield', 17) + '<span>পেমেন্ট যাচাইয়ের পর access</span></li>' +
+    '<li>' + icon('folder', 17) + '<span>Drive access আপনার অর্ডারেই</span></li>' +
+    '<li>' + icon('search', 17) + '<span>অর্ডার কোড দিয়ে খোঁজা যায়</span></li>' +
+    '</ul></section>';
 }
 function homeHtml() {
   const s = state.settings;
   const inStock = state.products.filter((p) => p.stock);
   const flash = sortProducts(inStock.filter((p) => discountPct(p) > 0), 'discount');
-  const featured = sortProducts(inStock, 'discount').slice(0, 6);
-  const showStory = s.storyEnabled !== false &&
-    (state.storyReplay || !loadLocal('ds_story_seen', false));
-  const hero = showStory ? unlockStoryHtml(featured) : compactHeroHtml(s);
-  let html = '';
+  const featured = state.products.filter((p) => p.featured).slice(0, 5);
+  let html = lightHeroHtml(flash, featured);
+  html += '<section class="search-card" id="shop" data-reveal="left">' +
+    '<h2 class="search-card-title">কোন অ্যাপটা খুঁজছেন?</h2>' +
+    toolbarHtml('home', state.homeQuery || '', state.homeCat || 'all', state.homeStockOnly, state.homeSort || 'discount') +
+    '</section>';
+  if (flash.length) {
+    html += '<section class="section light-section" id="flash-sale" data-reveal>' +
+      '<div class="lux-head"><h2>Flash Sale</h2><p class="section-sub">ছাড়ের অ্যাপগুলো আগে দেখুন</p></div>' +
+      '<div class="hrow flash-row" id="flash-grid" data-hrow>' +
+      flash.slice(0, 10).map((prod, i) => cardHtml(prod, i, 'flash')).join('') + '</div></section>';
+  }
   if (featured.length) {
-    html += '<section class="section lux-section" id="shop" data-reveal>' +
-      sectionHeadHtml(s.featuredHeading || 'Featured apps', seeAllHtml()) +
-      '<div class="grid featured-grid">' +
+    html += '<section class="section light-section" data-reveal="zoom">' +
+      '<div class="lux-head"><h2>Featured</h2><p class="section-sub">পাশে সরিয়ে আরও দেখুন</p></div>' +
+      '<div class="featured-carousel" id="featured-carousel">' +
       featured.map((prod, i) => cardHtml(prod, i, 'featured')).join('') + '</div></section>';
   }
-  if (flash.length) {
-    html += '<section class="section lux-section" id="flash-sale" data-reveal>' +
-      '<div class="lux-head flash-head"><h2><span class="flash-bolt">' + icon('zap', 22) + '</span>' +
-      esc(s.flashHeading || 'Flash Sale') + '</h2></div>' +
-      '<div class="hrow flash-row" id="flash-grid" data-hrow>' +
-      flash.slice(0, 8).map((prod, i) => cardHtml(prod, i, 'flash')).join('') + '</div></section>';
-  }
-  if (state.categories.length) {
-    html += '<section class="section lux-section" data-reveal="left">' +
-      sectionHeadHtml(s.categoriesHeading || 'Shop by category', seeAllHtml()) +
-      '<div class="cat-row lux-cat-row">' + state.categories.map((c) => {
-        return '<a class="cat-tile" data-reveal="zoom" href="#/products?cat=' + c.id + '"><span class="cat-icon">' + icon(c.icon || 'grid', 24) + '</span>' +
-          '<span>' + esc(c.name) + '</span></a>';
-      }).join('') + '</div></section>';
-  }
+  const list = homeShopList();
+  html += '<section class="section light-section" id="all-apps" data-reveal>' +
+    '<div class="lux-head"><h2>সব অ্যাপ</h2>' +
+    (list.length ? '<p class="section-sub">' + list.length + 'টি অ্যাপ দেখাচ্ছে</p>' : '') + '</div>' +
+    (list.length
+      ? '<div class="grid app-grid" id="home-grid">' + list.map((prod, i) => cardHtml(prod, i, 'grid')).join('') + '</div>'
+      : '<div class="panel empty" id="home-grid"><div class="empty-icon">' + icon('search', 32) + '</div>' +
+        '<h3>কোনো অ্যাপ পাওয়া যায়নি</h3><p>অন্য নামে খুঁজুন, বা ক্যাটাগরি বদলে দেখুন।</p></div>') +
+    '</section>';
   const steps = [
-    ['Choose and pay', 'Pick your app and pay by bKash, Nagad or Rocket Send Money.'],
-    ['We verify payment', 'Enter your sender number and TrxID. Your order stays pending until payment is confirmed.'],
-    ['Drive access opens', 'Once confirmed, your Drive button appears in My Downloads.'],
+    ['অ্যাপ বেছে নিন', 'পছন্দের অ্যাপটা খুলে দাম দেখে নিন।'],
+    ['পেমেন্ট করুন', 'bKash, Nagad বা Rocket-এ Send Money করে প্রেরকের নম্বর ও TrxID দিন।'],
+    ['Drive access পান', 'পেমেন্ট যাচাই হলেই আপনার অর্ডারে Drive access খুলে যাবে।'],
   ];
-  html += '<section class="section lux-section how-section" data-reveal>' + sectionHeadHtml(s.howHeading || 'How it works') +
-    '<ol class="how-steps">' + steps.map(([t, d], i) =>
-      '<li data-reveal="left"><span class="how-num">' + (i + 1) + '</span><div><h3>' + t + '</h3><p>' + d + '</p></div></li>').join('') +
+  html += '<section class="section light-section" data-reveal="left">' +
+    '<div class="lux-head"><h2>কীভাবে কিনবেন</h2></div>' +
+    '<ol class="how-card">' + steps.map(([t, d], i) =>
+      '<li><span class="how-num">' + (i + 1) + '</span><div><h3>' + t + '</h3><p>' + d + '</p></div></li>').join('') +
     '</ol></section>';
-  const faqs = Array.isArray(s.faqItems) ? s.faqItems.filter((f) => f && f.q && f.a) : [];
-  if (faqs.length) {
-    html += '<section class="section lux-section" data-reveal="left">' + sectionHeadHtml(s.faqHeading || 'Questions, answered') +
-      '<div class="faq-list">' + faqs.map((f, i) =>
-        accordionHtml(f.q, '<p class="details-text" style="margin:0">' + esc(f.a) + '</p>', i === 0)).join('') +
-      '</div></section>';
-  }
-  if (!state.products.length) {
-    html += '<div class="panel empty" style="margin-top:26px"><div class="empty-icon">' + icon('package', 32) + '</div>' +
-      '<h3>No apps yet</h3><p>New premium apps are coming soon.</p></div>';
-  }
-  return hero + '<main class="wrap home-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('home');
-}
-
-/* Unlock Journey: scroll progress drives one travelling app icon.
-   Native scroll, transform/opacity only, reversible. */
-let storyScrollHandler = null;
-function markStorySeen() { saveLocal('ds_story_seen', true); }
-function initUnlockStory() {
-  const section = $('#unlock-story');
-  if (storyScrollHandler) {
-    window.removeEventListener('scroll', storyScrollHandler);
-    storyScrollHandler = null;
-  }
-  if (!section) return;
-  const copies = $$('[data-story-copy]', section);
-  const dots = $$('[data-story-dot]', section);
-  const traveller = $('#story-traveller', section);
-  const behind = $('.story-behind', section);
-  const paycard = $('.story-paylabels', section);
-  const folder = $('.story-folder', section);
-  const locked = $('.story-padlock.is-locked', section);
-  const opened = $('.story-padlock.is-open', section);
-  const label = $('#story-access-label', section);
-  const ring = $('.story-ring', section);
-  const hint = $('.story-scroll-hint', section);
-  const shopBtn = $('.story-shop-btn', section);
-  const trust = $('#story-trust', section);
-  const skip = $('[data-story-skip]', section);
-  const glyphGrey = $('.glyph-play-grey', section);
-  const glyphWhite = $('.glyph-play-white', section);
-  const glyphLock = $('.glyph-open-lock', section);
-  const glyphGreen = $('.glyph-green', section);
-  const appIcon = $('.story-app-icon', section);
-  const clamp01 = (v) => Math.min(1, Math.max(0, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
-  /* Mockup scenes: 1 locked charcoal, 2 chosen (white glyph, behind icons),
-     3 pay card tilted, 4 green open lock, 5 green icon over folder. */
-  const KEYS = [
-    { y: 0, scale: 1, rot: 0, behind: 0, card: 0, folder: 0, open: 0, ring: .8, grey: 1, white: 0, lock: 0, green: 0, badge: 1, label: 1, trust: 0, shop: 1 },
-    { y: 0, scale: 1.04, rot: 0, behind: 1, card: 0, folder: 0, open: 0, ring: .9, grey: 0, white: 1, lock: 0, green: 0, badge: 0, label: 0, trust: 0, shop: 0 },
-    { y: -28, scale: .94, rot: 0, behind: 0, card: 1, folder: 0, open: 0, ring: .35, grey: 0, white: 1, lock: 0, green: 0, badge: 0, label: 0, trust: 1, shop: 0 },
-    { y: 0, scale: 1.02, rot: 0, behind: 0, card: 0, folder: 0, open: 1, ring: .9, grey: 0, white: 0, lock: 1, green: 0, badge: 0, label: 1, trust: 0, shop: 0 },
-    { y: 54, scale: .60, rot: 0, behind: 0, card: 0, folder: 1, open: 1, ring: 0, grey: 0, white: 0, lock: 0, green: 1, badge: 0, label: 0, trust: 0, shop: 1 },
+  const faqs = [
+    ['পেমেন্টের পর access কখন পাবেন?', 'পেমেন্ট যাচাই শেষ হলেই। ততক্ষণ অর্ডার Pending verification থাকবে এবং Drive বাটন দেখা যাবে না।'],
+    ['কীভাবে পেমেন্ট করবেন?', 'চেকআউটে দেখানো নম্বরে bKash, Nagad বা Rocket দিয়ে Send Money করুন, তারপর প্রেরকের নম্বর ও TrxID দিন।'],
+    ['অন্য ফোন থেকে অর্ডার খুঁজবেন কীভাবে?', 'My Orders-এ গিয়ে অর্ডার কোড ও অর্ডারের ফোন নম্বর দিলেই অর্ডার পেয়ে যাবেন।'],
   ];
-  const apply = (p) => {
-    const f = clamp01(p) * 4;
-    const i = Math.min(3, Math.floor(f));
-    const t = f - i;
-    const a = KEYS[i], b = KEYS[i + 1];
-    const v = {};
-    for (const k of Object.keys(a)) v[k] = lerp(a[k], b[k], t);
-    copies.forEach((el, idx) => {
-      const d = f - idx;
-      el.style.opacity = String(clamp01(1 - Math.abs(d) * 1.55));
-      el.style.transform = 'translateY(' + (-d * 26).toFixed(1) + 'px)';
-      el.style.pointerEvents = Math.abs(d) < .5 ? 'auto' : 'none';
-    });
-    dots.forEach((el, idx) => el.classList.toggle('active', idx === Math.round(f)));
-    section.dataset.scene = String(Math.round(f));
-    if (traveller) traveller.style.transform =
-      'translate(-50%, calc(-50% + ' + v.y.toFixed(1) + 'px)) rotate(' + v.rot.toFixed(2) + 'deg) scale(' + v.scale.toFixed(3) + ')';
-    if (behind) {
-      behind.style.opacity = String(v.behind);
-      behind.style.transform = 'translate(-50%,-50%) scale(' + (0.94 + v.behind * 0.06).toFixed(3) + ')';
-    }
-    if (paycard) {
-      paycard.style.opacity = String(v.card);
-      paycard.style.transform = 'translate(-50%,118px) scale(' + (0.96 + v.card * 0.04).toFixed(3) + ')';
-    }
-    if (folder) {
-      folder.style.opacity = String(v.folder);
-      folder.style.transform = 'translate(-50%, 20%) scale(' + (0.92 + v.folder * 0.08).toFixed(3) + ')';
-    }
-    if (locked) locked.style.opacity = String(v.badge * (1 - v.open));
-    if (opened) opened.style.opacity = '0';
-    if (ring) ring.style.opacity = String(v.ring);
-    if (glyphGrey) glyphGrey.style.opacity = String(v.grey);
-    if (glyphWhite) glyphWhite.style.opacity = String(v.white);
-    if (glyphLock) glyphLock.style.opacity = String(v.lock);
-    if (glyphGreen) glyphGreen.style.opacity = String(v.green);
-    if (appIcon) appIcon.classList.toggle('is-green', v.green > .5);
-    if (label) {
-      label.textContent = f > 2.5 ? 'access_granted' : 'access_locked';
-      label.style.opacity = String(v.label);
-      label.classList.toggle('granted', f > 2.5);
-    }
-    if (trust) trust.style.opacity = String(v.trust);
-    if (hint) hint.style.opacity = String(clamp01(1 - f * 1.8));
-    if (shopBtn) {
-      shopBtn.style.opacity = String(v.shop);
-      shopBtn.style.pointerEvents = v.shop > .5 ? 'auto' : 'none';
-      shopBtn.style.transform = 'translateY(' + ((1 - v.shop) * 10).toFixed(1) + 'px)';
-    }
-    if (skip) { skip.style.opacity = f > 3.6 ? '0' : '1'; skip.style.pointerEvents = f > 3.6 ? 'none' : 'auto'; }
-    if (p > .96) markStorySeen();
-  };
-  if (REDUCED_MOTION) { section.classList.add('story-reduced'); apply(0); }
-  else {
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      if (!document.body.contains(section)) return;
-      const total = section.offsetHeight - window.innerHeight;
-      const p = total > 0 ? (window.scrollY - section.offsetTop) / total : 0;
-      apply(p);
-    };
-    storyScrollHandler = () => {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    };
-    window.addEventListener('scroll', storyScrollHandler, { passive: true });
-    update();
-  }
-  dots.forEach((dot) => dot.onclick = () => {
-    const idx = Number(dot.getAttribute('data-story-dot')) || 0;
-    const total = section.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: section.offsetTop + total * idx / 4,
-      behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
-  });
-  if (skip) skip.onclick = () => {
-    markStorySeen();
-    const shop = $('#shop');
-    if (shop) shop.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
-  };
+  html += '<section class="section light-section" data-reveal>' +
+    '<div class="lux-head"><h2>সাধারণ প্রশ্ন</h2></div>' +
+    '<div class="faq-list">' + faqs.map(([q, a], i) =>
+      accordionHtml(q, '<p class="details-text" style="margin:0">' + esc(a) + '</p>', i === 0)).join('') +
+    '</div></section>';
+  html += '<section class="final-cta" data-reveal="zoom"><div class="final-cta-card">' +
+    '<h2>আপনার অ্যাপটা বেছে নিন</h2>' +
+    '<p>পেমেন্ট নিশ্চিত হলেই Drive access আপনার অর্ডারে খুলে যাবে।</p>' +
+    '<a class="btn btn-black btn-press" href="#all-apps" data-scroll-all><span>অ্যাপ দেখুন</span>' +
+    '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
+    '</div></section>';
+  return headerHtml() + '<main class="wrap home-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('home');
 }
 
 function bindHome() {
-  initUnlockStory();
   bindChrome(); bindCards(document); bindAccordions(document);
   const homeSort = $('#home-sort');
   if (homeSort) homeSort.onchange = () => { state.homeSort = homeSort.value; render(); };
@@ -1118,9 +965,7 @@ function bindHome() {
   if (stockToggle) stockToggle.onclick = () => { state.homeStockOnly = !state.homeStockOnly; render(); };
   $$('[data-home-chip]').forEach((b) => b.onclick = () => {
     state.homeCat = b.getAttribute('data-home-chip');
-    const grid = $('#home-grid');
-    if (grid && !REDUCED_MOTION) { grid.outerHTML = skeletonGridHtml(4); setTimeout(render, 200); }
-    else render();
+    render();
   });
   const input = $('#home-search-input');
   if (input) {
@@ -1129,35 +974,59 @@ function bindHome() {
       clearTimeout(timer);
       timer = setTimeout(() => {
         state.homeQuery = input.value;
-        const grid = $('#home-grid');
-        const finish = () => {
-          const keepFocus = document.activeElement === input;
-          render();
-          if (keepFocus) { const el = $('#home-search-input'); if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length); } }
-        };
-        if (grid && !REDUCED_MOTION && input.value.trim()) { grid.outerHTML = skeletonGridHtml(4); setTimeout(finish, 200); }
-        else finish();
-      }, 350);
+        const keepFocus = document.activeElement === input;
+        render();
+        if (keepFocus) { const el = $('#home-search-input'); if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length); } }
+      }, 300);
     });
   }
-  $$('[data-scroll-shop]').forEach((a) => a.onclick = (e) => {
-    e.preventDefault();
-    markStorySeen();
-    const shop = $('#shop');
-    if (shop) shop.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+  const scrollToId = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+  };
+  $$('[data-scroll-shop]').forEach((a) => a.onclick = (e) => { e.preventDefault(); scrollToId('shop'); });
+  $$('[data-scroll-flash]').forEach((a) => a.onclick = (e) => { e.preventDefault(); scrollToId('flash-sale'); });
+  $$('[data-scroll-all]').forEach((a) => a.onclick = (e) => { e.preventDefault(); scrollToId('all-apps'); });
+  /* Bottom-nav Search opens this same search on home. */
+  $$('.bottom-nav .nav-item').forEach((a) => {
+    if ((a.getAttribute('href') || '').includes('focus=search')) {
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        scrollToId('shop');
+        setTimeout(() => { const el = $('#home-search-input'); if (el) el.focus({ preventScroll: true }); }, REDUCED_MOTION ? 0 : 380);
+      });
+    }
   });
-  $$('[data-scroll-flash]').forEach((a) => a.onclick = (e) => {
-    e.preventDefault();
-    markStorySeen();
-    const flash = $('#flash-sale');
-    if (flash) flash.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
-    else location.hash = '#/products';
-  });
-  $$('[data-replay-story]').forEach((b) => b.onclick = () => {
-    state.storyReplay = true;
-    pendingScrollTop = true;
-    render();
-  });
+  /* Featured carousel: centre card full size, neighbours smaller. */
+  const car = $('#featured-carousel');
+  if (car) {
+    const cards = $$('.app-card', car);
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const mid = car.scrollLeft + car.clientWidth / 2;
+      cards.forEach((c) => {
+        const centre = c.offsetLeft + c.offsetWidth / 2;
+        const d = Math.min(1, Math.abs(mid - centre) / (c.offsetWidth || 1));
+        c.style.transform = 'scale(' + (1 - d * 0.09).toFixed(3) + ')';
+        c.style.opacity = String(1 - d * 0.28);
+      });
+    };
+    const midCard = cards[Math.floor(cards.length / 2)];
+    if (midCard && cards.length > 2) {
+      const centre = () => { car.scrollLeft = midCard.offsetLeft - (car.clientWidth - midCard.offsetWidth) / 2; };
+      centre();
+      let touched = false;
+      ['pointerdown', 'touchstart', 'wheel'].forEach((ev) =>
+        car.addEventListener(ev, () => { touched = true; }, { passive: true, once: true }));
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!touched) centre(); });
+      setTimeout(() => { if (!touched) centre(); }, 450);
+    }
+    car.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  }
 }
 
 /* ---------- products ---------- */
@@ -1244,10 +1113,15 @@ function detailHtml(p) {
   const related = state.products.filter((x) => x.id !== p.id && x.categoryId === p.categoryId).slice(0, 4);
   const fallbackRelated = related.length ? related : state.products.filter((x) => x.id !== p.id).slice(0, 4);
   const cat = categoryById(p.categoryId);
+  const includeLabels = {
+    'Premium App Access': 'প্রিমিয়াম অ্যাপের access',
+    'Drive Access After Payment Confirmation': 'পেমেন্ট নিশ্চিতের পর Drive access',
+    'Support If You Face Any Problem': 'সমস্যা হলে সাপোর্ট',
+  };
   const includeSubs = {
-    'Premium App Access': 'Full premium features unlocked',
-    'Drive Access After Payment Confirmation': 'Opens in My Downloads once verified',
-    'Support If You Face Any Problem': ((state.settings&&state.settings.supportWhatsApp)?'Help on WhatsApp if anything goes wrong':'Help if anything goes wrong'),
+    'Premium App Access': 'প্রিমিয়াম সুবিধাগুলো ব্যবহার করতে পারবেন',
+    'Drive Access After Payment Confirmation': 'যাচাই হলেই আপনার ডাউনলোডে খুলে যাবে',
+    'Support If You Face Any Problem': ((state.settings&&state.settings.supportWhatsApp)?'সমস্যা হলে WhatsApp-এ জানাবেন':'সমস্যা হলে সাপোর্টে জানাবেন'),
   };
   let html = '<section class="detail-hero rise">' +
     '<div class="detail-hero-icon">' + appIconArt(p) + '</div></section>' +
@@ -1255,42 +1129,42 @@ function detailHtml(p) {
     (cat ? '<p class="detail-cat-pill"><span class="name-dot"></span>' + esc(chipLabel(cat.name)) + '</p>' : '') +
     '<div class="detail-price"><span class="price">' + taka(p.price) + '</span>' +
     (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
-    (pct ? '<span class="pill-off">SAVE ' + pct + '%</span>' : '') +
-    (p.stock ? '' : '<span class="stock-out">Out of stock</span>') + '</div>' +
-    '<p class="detail-pay-note">Pay once · Drive access after payment confirmation</p>' +
+    (pct ? '<span class="pill-off">' + pct + '% ছাড়</span>' : '') +
+    (p.stock ? '' : '<span class="stock-out">স্টক শেষ</span>') + '</div>' +
+    '<p class="detail-pay-note">একবার পেমেন্ট করুন · নিশ্চিত হলেই Drive access পাবেন</p>' +
     '<button class="detail-save' + (wished ? ' on' : '') + '" data-wish="' + p.id + '">' +
-    icon('heart', 16) + (wished ? 'Saved to wishlist' : 'Save to wishlist') + '</button>';
+    icon('heart', 16) + (wished ? 'সেভ করা আছে' : 'সেভ করে রাখুন') + '</button>';
 
   if (p.includes && p.includes.length) {
-    html += '<section class="detail-section"><h2>What\'s Included</h2><ul class="includes-list">' +
+    html += '<section class="detail-section"><h2>যা যা পাবেন</h2><ul class="includes-list">' +
       p.includes.map((item) => '<li><span class="check-ring">' + icon('check', 14) + '</span>' +
-        '<span><b>' + esc(item) + '</b>' +
+        '<span><b>' + esc(includeLabels[item] || item) + '</b>' +
         (includeSubs[item] ? '<small>' + esc(includeSubs[item]) + '</small>' : '') +
         '</span></li>').join('') + '</ul></section>';
   }
   if (p.details) {
-    html += '<section class="detail-section"><h2>Description</h2>' +
+    html += '<section class="detail-section"><h2>বিস্তারিত</h2>' +
       '<p class="details-text">' + esc(cleanDetails(p.details)) + '</p>' +
       '<div class="info-chips">' +
       (cat ? '<span>' + icon('grid', 16) + esc(chipLabel(cat.name)) + '</span>' : '') +
       '<span>' + icon('wallet', 16) + 'bKash · Nagad · Rocket</span>' +
       '<span>' + icon('folder', 16) + 'Drive access</span></div></section>';
   }
-  html += '<section class="detail-section"><h2>How you get access</h2><ul class="includes-list">' +
-    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>Pay your way</b><small>bKash, Nagad or Rocket Send Money</small></span></li>' +
-    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>We verify payment</b><small>Your order stays Pending verification until confirmed</small></span></li>' +
-    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>Drive access opens</b><small>The Drive button appears in My Downloads</small></span></li>' +
+  html += '<section class="detail-section"><h2>access পাবেন যেভাবে</h2><ul class="includes-list">' +
+    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>পেমেন্ট করুন</b><small>bKash, Nagad বা Rocket-এ Send Money করুন</small></span></li>' +
+    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>আমরা যাচাই করব</b><small>নিশ্চিত না হওয়া পর্যন্ত অর্ডার Pending verification থাকবে</small></span></li>' +
+    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>Drive access খুলবে</b><small>আপনার ডাউনলোডে Drive বাটন দেখা যাবে</small></span></li>' +
     '</ul></section>';
 
   if (fallbackRelated.length) {
-    html += '<section class="section"><div class="lux-head"><h2>You may also like</h2></div>' +
+    html += '<section class="section"><div class="lux-head"><h2>আরও অ্যাপ দেখুন</h2></div>' +
       '<div class="grid">' + fallbackRelated.map((prod, i) => cardHtml(prod, i, 'grid')).join('') + '</div></section>';
   }
   const buyBar = '<div class="sticky-buy"><div class="sticky-buy-in">' +
     (p.stock
-      ? '<button class="btn btn-ghost btn-press btn-add-morph" id="detail-add">' + icon('cart', 19) + '<span>Add to Cart</span></button>' +
-        '<button class="btn btn-primary btn-press" id="detail-buy"><span>Buy Now</span></button>'
-      : '<button class="btn btn-ghost" disabled>Out of Stock</button>') +
+      ? '<button class="btn btn-ghost btn-press btn-add-morph" id="detail-add">' + icon('cart', 19) + '<span>কার্টে রাখুন</span></button>' +
+        '<button class="btn btn-primary btn-press" id="detail-buy"><span>এখনই কিনুন</span></button>'
+      : '<button class="btn btn-ghost" disabled>স্টক শেষ</button>') +
     '</div></div>';
   return headerHtml('#/products', { share: true }) +
     '<main class="wrap detail-wrap">' + html + footerHtml() + '</main>' + buyBar + bottomNavHtml('');
@@ -1301,14 +1175,14 @@ function bindDetail(p) {
   if (shareBtn) shareBtn.onclick = async () => {
     const url = location.origin + location.pathname + '#/product/' + p.id;
     if (navigator.share) { try { await navigator.share({ title: displayName(p), url }); } catch (e) {} }
-    else { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); } }
+    else { try { await navigator.clipboard.writeText(url); toast('লিংক কপি হয়েছে'); } catch (e) { toast(url); } }
   };
   $$('[data-wish]').forEach((b) => b.onclick = () => toggleWish(b.getAttribute('data-wish'), b));
   const add = $('#detail-add'), buy = $('#detail-buy');
   if (add) add.onclick = () => {
     if (!state.cart.includes(p.id)) { state.cart.push(p.id); saveLocal('ds_cart', state.cart); }
-    const done = morphButton(add, 'Added');
-    setTimeout(() => { done(true); toast('Added to cart'); }, REDUCED_MOTION ? 0 : 300);
+    const done = morphButton(add, 'রাখা হয়েছে');
+    setTimeout(() => { done(true); toast('কার্টে রাখা হয়েছে'); }, REDUCED_MOTION ? 0 : 300);
     setTimeout(render, REDUCED_MOTION ? 80 : 1050);
   };
   if (buy) buy.onclick = () => {
@@ -1408,7 +1282,7 @@ function checkoutHtml() {
   }
   const st = state.settings;
   const method = PAY_METHODS.find((m) => m.key === state.checkoutMethod) || PAY_METHODS[0];
-  const validNum=(v)=>{const d=String(v||'').replace(/\D/g,'');return d.length>=11&&!/^0+$/.test(d)&&!/x/i.test(String(v||''))?String(v).trim():'';};
+  const validNum=(v)=>{const d=String(v||'').replace(/\D/g,'');return d.length>=11&&!/^0+$/.test(d)&&!/^(\d)\1+$/.test(d)&&d!=='01234567890'&&d!=='01234567891'&&!/x/i.test(String(v||''))?String(v).trim():'';};
   const payNumber = validNum(st[method.key]);
   const anyNumber = validNum(st.bkash) || validNum(st.nagad) || validNum(st.rocket);
   const pct = subtotal > total ? Math.round((1 - total / subtotal) * 100) : 0;
@@ -1886,7 +1760,7 @@ function adminProductsHtml() {
     d.products.map((p) => {
       const cat = d.categories.find((c) => c.id === p.categoryId);
       return '<tr><td><span class="td-thumb">' + productArt(p) + '</span></td>' +
-        '<td><b style="color:var(--navy)">' + esc(p.name) + '</b><div style="color:var(--muted);font-size:12.5px">' + esc(cat ? cat.name : '') + (p.sample ? ' • Sample' : '') + '</div></td>' +
+        '<td><b style="color:var(--navy)">' + esc(p.name) + '</b><div style="color:var(--muted);font-size:12.5px">' + esc(cat ? cat.name : '') + (p.sample ? ' • Sample' : '') + (p.featured ? ' • Featured' : '') + '</div></td>' +
         '<td>' + taka(p.price) + (p.oldPrice > p.price ? '<div style="color:var(--muted);font-size:12.5px;text-decoration:line-through">' + taka(p.oldPrice) + '</div>' : '') + '</td>' +
         '<td>' + (p.stock ? '<span class="active-pill">Active</span>' : '<span class="inactive-pill">Out of stock</span>') + '</td>' +
         '<td><div class="row-actions">' +
@@ -1900,7 +1774,7 @@ function adminProductsHtml() {
 function productFormHtml(p) {
   const d = state.adminData;
   const isNew = !p;
-  p = p || { name: '', categoryId: d.categories[0] ? d.categories[0].id : '', price: '', oldPrice: '', details: '', includes: ['Premium App Access', 'Drive Access After Payment Confirmation'], driveLink: '', stock: true, art: 'generic', image: '' };
+  p = p || { name: '', categoryId: d.categories[0] ? d.categories[0].id : '', price: '', oldPrice: '', details: '', includes: ['Premium App Access', 'Drive Access After Payment Confirmation'], driveLink: '', stock: true, featured: false, art: 'generic', image: '' };
   return '<h3>' + (isNew ? 'Add App' : 'Edit App') + '</h3>' +
     '<form id="product-form"><div id="product-error"></div>' +
     '<div class="field"><label>App Name</label><input id="pf-name" value="' + esc(p.name) + '" placeholder="e.g. CapCut Pro"></div>' +
@@ -1920,6 +1794,8 @@ function productFormHtml(p) {
     '<div class="field"><label>App Includes (one per line)</label><textarea id="pf-includes" rows="3">' + esc((p.includes || []).join('\n')) + '</textarea></div>' +
     '<div class="field"><label>Google Drive Link (hidden until payment confirmation)</label>' +
     '<input id="pf-drive" value="' + esc(p.driveLink || '') + '" placeholder="https://drive.google.com/..."></div>' +
+    '<div class="switch-row"><span>Featured on home (max 5 shown)</span>' +
+    '<button type="button" class="switch' + (p.featured ? ' on' : '') + '" id="pf-featured" aria-label="Featured"></button></div>' +
     '<div class="switch-row"><span>In Stock (visible &amp; buyable)</span>' +
     '<button type="button" class="switch' + (p.stock ? ' on' : '') + '" id="pf-stock" aria-label="In stock"></button></div>' +
     '<div style="display:flex;gap:10px;margin-top:18px"><button type="button" class="btn btn-ghost" id="pf-cancel" style="flex:1">Cancel</button>' +
@@ -1928,6 +1804,9 @@ function productFormHtml(p) {
 function bindProductForm(existing) {
   let imageData = existing ? (existing.image || '') : '';
   let stock = existing ? !!existing.stock : true;
+  let featured = existing ? !!existing.featured : false;
+  const featuredBtn = $('#pf-featured');
+  if (featuredBtn) featuredBtn.onclick = () => { featured = !featured; featuredBtn.classList.toggle('on', featured); };
   const stockBtn = $('#pf-stock');
   stockBtn.onclick = () => { stock = !stock; stockBtn.classList.toggle('on', stock); };
   $('#pf-cancel').onclick = closeModal;
@@ -1969,7 +1848,7 @@ function bindProductForm(existing) {
       price: Number($('#pf-price').value), oldPrice: Number($('#pf-old-price').value) || 0,
       details: $('#pf-details').value,
       includes: $('#pf-includes').value.split('\n').map((x) => x.trim()).filter(Boolean),
-      driveLink: $('#pf-drive').value, image: imageData, stock,
+      driveLink: $('#pf-drive').value, image: imageData, stock, featured,
     };
     try {
       if (existing) await api('/api/admin/products/' + existing.id, { method: 'PUT', body });
