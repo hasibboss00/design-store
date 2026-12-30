@@ -684,3 +684,22 @@ a literal reading of a rule.
   Page scale during opening removed (it shifted the
   landing spot and made the icon jump on land).
   Assets v72.
+
+## v73 (2026-12-31, Jan: carousel never pauses at the arc)
+- Hero carousel motion is continuous: expansion now starts
+  at 1.9s, overlapping the tail of formation instead of
+  waiting for it to finish, and the ring spins from the
+  first frame, ramping 2 -> 5 deg/s across the entrance
+  into the idle turn. Formation -> arc -> expansion ->
+  idle rotation is one unbroken flow with no held frame,
+  so it never looks like the animation has ended.
+- After a drag/wheel the spin eases back in (0.6s grace,
+  full by 1.8s) instead of sitting still for 2.5s.
+  Drag/swipe/wheel, click-to-detail, reduced motion
+  (settled, still) unchanged. Assets v73.
+
+## v74 (2026-12-31, Jan: delete Choose Your App section)
+- The home 'Choose Your App' final-CTA section is deleted
+  entirely, box included (heading, Drive-access line and
+  View Apps button). FAQ now flows straight into the
+  footer. Assets v74.
