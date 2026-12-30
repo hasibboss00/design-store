@@ -703,3 +703,13 @@ a literal reading of a rule.
   entirely, box included (heading, Drive-access line and
   View Apps button). FAQ now flows straight into the
   footer. Assets v74.
+
+## v75 (2026-12-31, Jan: slow scroll moves the page)
+- Page-level scroll-snap removed: the v34 y-proximity
+  snap with section snap-align pulled a slow drag back
+  to the section start, so the page only moved on a
+  fast flick. Home page scroll is now fully native at
+  any speed. Carousel (touch-action pan-y) and app
+  pager (pan-x pan-y) keep horizontal snap only;
+  vertical drags starting on them scroll the page.
+  Assets v75.
