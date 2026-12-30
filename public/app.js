@@ -728,7 +728,6 @@ function homeHtml() {
     '<div class="home-top">' + logoHtml() +
     '<div class="top-actions">' +
     (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 17) + 'Admin</a>' : '') +
-    '<a class="top-circle" href="#/products?focus=search" aria-label="Search">' + icon('search', 23) + '</a>' +
     '<a class="top-avatar" href="#/account" aria-label="Account">' + icon('user', 24) + icon('chevron-down', 15) + '</a>' +
     '</div></div>' +
     '<div class="home-hero-in"><div class="hero-text">' +
