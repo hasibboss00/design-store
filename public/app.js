@@ -535,20 +535,23 @@ function openQuickMenu(btn, p, event) {
   scrim.onclick = closeQuickMenu;
   $$('[data-qa]', menu).forEach((b) => b.onclick = async () => {
     const act = b.getAttribute('data-qa');
-    closeQuickMenu();
+    if (act !== 'share') closeQuickMenu();
     if (act === 'view') location.hash = '#/product/' + p.id;
     else if (act === 'cart') {
       if (state.cart.includes(p.id)) location.hash = '#/cart';
       else { state.cart.push(p.id); saveLocal('ds_cart', state.cart); toast('Added to cart'); render(); }
     } else if (act === 'wish') toggleWish(p.id);
     else if (act === 'share') {
+      const shareBtn = menu.querySelector('[data-qa="share"]');
+      if (shareBtn && !REDUCED_MOTION) { shareBtn.classList.add('share-split'); await new Promise((r) => setTimeout(r, 260)); }
+      closeQuickMenu();
       const url = location.origin + location.pathname + '#/product/' + p.id;
       if (navigator.share) { try { await navigator.share({ title: p.name, url }); } catch (e) {} }
       else { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); } }
     }
   });
 }
-function toggleWish(id) {
+function toggleWish(id, btn) {
   const idx = state.wishlist.indexOf(id);
   if (idx >= 0) {
     state.wishlist.splice(idx, 1);
@@ -563,7 +566,16 @@ function toggleWish(id) {
     state.wishlist.push(id);
     saveLocal('ds_wishlist', state.wishlist);
     toast('Saved to wishlist');
-    render();
+    if (btn && !REDUCED_MOTION) {
+      btn.classList.add('on', 'heart-burst');
+      for (let i = 0; i < 6; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'burst-dot';
+        dot.style.setProperty('--a', (i * 60) + 'deg');
+        btn.appendChild(dot);
+      }
+      setTimeout(render, 420);
+    } else render();
   }
 }
 /* Accordion reveal */
@@ -764,8 +776,32 @@ function footerHtml() {
     '<div class="footer-base">© ' + new Date().getFullYear() + ' ' + esc(s.storeName || 'App Store.') +
     ' · Pay with bKash, Nagad or Rocket</div></footer>';
 }
+function addRipple(el, e) {
+  if (!el || REDUCED_MOTION) return;
+  const r = el.getBoundingClientRect();
+  const d = Math.max(r.width, r.height) * 1.6;
+  const rip = document.createElement('span');
+  rip.className = 'btn-ripple';
+  rip.style.width = rip.style.height = d + 'px';
+  rip.style.left = ((e && e.clientX ? e.clientX - r.left : r.width / 2) - d / 2) + 'px';
+  rip.style.top = ((e && e.clientY ? e.clientY - r.top : r.height / 2) - d / 2) + 'px';
+  el.appendChild(rip);
+  setTimeout(() => rip.remove(), 520);
+}
+function bindMicroInteractions(root) {
+  $$('.chip, .tab', root || document).forEach((el) => {
+    if (el.dataset.microBound) return; el.dataset.microBound = '1';
+    el.addEventListener('pointerdown', (e) => addRipple(el, e));
+  });
+}
 function bindChrome() {
+  bindMicroInteractions(document);
   $$('.bottom-nav .nav-item').forEach((a) => a.addEventListener('click', () => {
+    if (!REDUCED_MOTION) {
+      a.classList.remove('nav-jelly'); void a.offsetWidth; a.classList.add('nav-jelly');
+      const sc = $('.nav-search', a);
+      if (sc) { sc.classList.remove('echo-ring'); void sc.offsetWidth; sc.classList.add('echo-ring'); }
+    }
     const target = a.getAttribute('href');
     if (target && location.hash === target) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }));
@@ -812,7 +848,7 @@ function bindCards(root) {
   });
   $$('[data-wish]', root).forEach((b) => b.onclick = (e) => {
     e.preventDefault();
-    toggleWish(b.getAttribute('data-wish'));
+    toggleWish(b.getAttribute('data-wish'), b);
   });
   $$('[data-quick]', root).forEach((b) => b.onclick = (e) => {
     e.preventDefault(); e.stopPropagation();
@@ -901,8 +937,8 @@ function homeHtml() {
     '<h1>' + esc(s.heroTitle) + '<span class="accent">' + esc(s.heroAccent) + '</span></h1>' +
     '<p class="hero-sub">' + esc(s.heroSub) + '</p>' +
     '<div class="hero-ctas">' +
-    '<a class="btn btn-neon" href="#shop" data-scroll-shop>' + esc(s.heroCtaPrimary || 'Shop apps') + ' ' + icon('arrow-right', 19) + '</a>' +
-    '<a class="btn btn-outline-neon" href="' + bundlesHref + '">' + icon('eye', 20) + esc(s.heroCtaSecondary || 'View bundles') + '</a>' +
+    '<a class="btn btn-neon btn-press btn-shine btn-arrow" href="#shop" data-scroll-shop><span>' + esc(s.heroCtaPrimary || 'Shop apps') + '</span><span class="btn-arrow-ic">' + icon('arrow-right', 19) + '</span></a>' +
+    '<a class="btn btn-outline-neon btn-press btn-border-draw" href="' + bundlesHref + '">' + icon('eye', 20) + '<span>' + esc(s.heroCtaSecondary || 'View bundles') + '</span></a>' +
     '</div>' +
     '</div></div>' +
     '<div class="trust-strip home-trust">' +
@@ -983,7 +1019,7 @@ function homeHtml() {
   html += '<section class="final-cta lux-section" data-reveal="zoom">' + '<div class="final-cta-in">' +
     '<h2>' + esc(s.finalCtaHeading || 'Your next premium app is waiting') + '</h2>' +
     '<p>' + esc(s.finalCtaText || '') + '</p>' +
-    '<a class="btn btn-neon" href="#/products">' + esc(s.heroCtaPrimary || 'Shop apps') + ' ' + icon('arrow-right', 18) + '</a>' +
+    '<a class="btn btn-neon btn-press btn-shine btn-arrow" href="#/products"><span>' + esc(s.heroCtaPrimary || 'Shop apps') + '</span><span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
     '</div></section>';
 
   if (!state.products.length) {
@@ -1017,6 +1053,7 @@ function initEmblem() {
   const open = () => {
     if (!apps.length) return;
     hub.classList.add('open');
+    if (!REDUCED_MOTION) { btn.classList.remove('echo-ring'); void btn.offsetWidth; btn.classList.add('echo-ring'); }
     btn.setAttribute('aria-expanded', 'true');
     armAutoRetract();
   };
@@ -1216,8 +1253,8 @@ function detailHtml(p) {
   }
   const buyBar = '<div class="sticky-buy"><div class="sticky-buy-in">' +
     (p.stock
-      ? '<button class="btn btn-ghost" id="detail-add">' + icon('cart', 19) + 'Add to Cart</button>' +
-        '<button class="btn btn-primary" id="detail-buy">Buy Now</button>'
+      ? '<button class="btn btn-ghost btn-press btn-add-morph" id="detail-add">' + icon('cart', 19) + '<span>Add to Cart</span></button>' +
+        '<button class="btn btn-primary btn-press btn-liquid" id="detail-buy"><span>Buy Now</span></button>'
       : '<button class="btn btn-ghost" disabled>Out of Stock</button>') +
     '</div></div>';
   return headerHtml('#/products') + '<main class="wrap detail-wrap">' + html + footerHtml() + '</main>' + buyBar + bottomNavHtml('category');
@@ -1277,6 +1314,8 @@ function bindCart() {
   $$('[data-remove-cart]').forEach((b) => b.onclick = () => {
     const id = b.getAttribute('data-remove-cart');
     const idx = state.cart.indexOf(id);
+    const row = b.closest('.cart-item');
+    const doRemove = () => {
     state.cart = state.cart.filter((x) => x !== id);
     saveLocal('ds_cart', state.cart);
     render();
@@ -1285,6 +1324,12 @@ function bindCart() {
       saveLocal('ds_cart', state.cart);
       render();
     });
+    };
+    if (row && !REDUCED_MOTION) {
+      b.classList.add('deleting');
+      row.classList.add('cart-item-out');
+      setTimeout(doRemove, 190);
+    } else doRemove();
   });
 }
 
@@ -1352,7 +1397,7 @@ function checkoutHtml() {
     '<input id="co-sender" inputmode="tel" placeholder="01XXXXXXXXX"></div>' +
     '<div class="field"><label for="co-trx">Transaction ID (TrxID)</label>' +
     '<input id="co-trx" placeholder="e.g. 9HX7K2LMNP" autocapitalize="characters"></div>' +
-    '<button class="btn btn-primary btn-block" id="pay-now" style="padding:16px;font-size:16.5px">Pay Now ' + icon('arrow-right', 18) + '</button>' +
+    '<button class="btn btn-primary btn-block btn-press btn-arrow" id="pay-now" style="padding:16px;font-size:16.5px"><span>Pay Now</span><span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></button>' +
     '<p style="text-align:center;color:var(--muted);font-weight:600;font-size:13.5px;margin:14px 0 2px">After you submit, your order stays <b>Pending verification</b>. Drive access opens here once payment is confirmed.</p>' +
     '</form>';
   return pageShell('cart', html, '#/cart');
@@ -1401,7 +1446,8 @@ function bindCheckout() {
       morphDone(true);
       setTimeout(() => { location.hash = '#/order-done'; }, REDUCED_MOTION ? 0 : 420);
     } catch (err) {
-      errBox.innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
+      errBox.innerHTML = '<div class="error-box shake">' + esc(err.message) + '</div>';
+      if (btn && !REDUCED_MOTION) { btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); }
       morphDone(false);
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
@@ -1579,7 +1625,7 @@ function supportHtml() {
     '</div>';
   if (wa) {
     html += '<a class="btn btn-primary btn-block" style="margin-top:16px;padding:16px" target="_blank" rel="noopener" href="https://wa.me/' + wa + '">' +
-      icon('message-circle', 19) + 'Chat on WhatsApp</a>';
+      '<span class="bell-wiggle">' + icon('message-circle', 19) + '</span>Chat on WhatsApp</a>';
   } else {
     html += '<div class="warn-box" style="margin-top:16px">' + icon('clock', 20) +
       '<span>Support WhatsApp number is not set yet. The store owner can add it from Admin → Settings.</span></div>';
@@ -2186,6 +2232,7 @@ async function init() {
      never left stale-hidden on first screen. */
   window.addEventListener('load', syncVisualViewport, { passive: true });
   [100, 500, 1500, 3000].forEach((ms) => setTimeout(syncVisualViewport, ms));
+  setInterval(syncVisualViewport, 1000);
   // /admin path (no hash) opens the admin screen directly
   if (location.pathname === '/admin' && !location.hash) history.replaceState(null, '', '/#/admin');
   $('#app').innerHTML = bootLoaderHtml();

@@ -90,3 +90,5 @@ a literal reading of a rule.
   Flash Sale hub (click/scroll radial, auto-retract). Bare aligned app icons,
   simple flip click, plain benefit/how rows, classic liquid-glass bottom nav,
   simple logo+bar loading. Do not re-add clutter.
+
+- Button micro-interactions (2026-12-30, owner video '36 Ways to Press a Button'): only fitting classic ones — press-down, arrow slide, shine, border draw, liquid fill, add-to-cart load-to-check morph, heart like-burst, copied morph, checkout error shake, delete+undo (instant, no hold), chip ripple, nav jelly, search/emblem echo ring, share split, support bell wiggle. Skipped magnetic/tilt/pixel/peel/gooey/confetti/day-night/stepper/reactions/tooltip clutter. Reduced-motion off.

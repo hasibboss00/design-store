@@ -1988,3 +1988,82 @@ input,select,textarea{background:#101010!important;color:#fff!important;border-c
 .hacker-img{opacity:.38}
 .emblem-core{background:#050505}
 .hero .hero-art{display:none}
+
+/* Button micro-interactions (owner video, classic tasteful layer) */
+.btn{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.btn-press{transition:transform .16s ease,background .2s ease,border-color .2s ease}
+.btn-press:active{transform:translateY(2px) scale(.98)}
+.btn-arrow .btn-arrow-ic{display:inline-flex;transition:transform .22s ease}
+.btn-arrow:hover .btn-arrow-ic,.btn-arrow:active .btn-arrow-ic{transform:translateX(4px)}
+.btn-shine::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);
+  transform:skewX(-18deg);pointer-events:none}
+.btn-shine:hover::after,.btn-shine:active::after{animation:btnShine .65s ease}
+@keyframes btnShine{to{left:130%}}
+.btn-border-draw::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;
+  background:conic-gradient(from var(--bd,0deg),#39ff14 0 25%,transparent 25% 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;opacity:0;pointer-events:none}
+.btn-border-draw:hover::before,.btn-border-draw:active::before{opacity:1;animation:borderDraw .7s ease}
+@property --bd{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes borderDraw{from{--bd:0deg}to{--bd:360deg}}
+.btn-liquid{color:#000!important;background:linear-gradient(#14532d,#14532d) left bottom/100% 0% no-repeat #39ff14!important;
+  transition:background-size .45s ease,transform .16s ease,color .3s ease}
+.btn-liquid:active{background-size:100% 100%;color:#fff!important}
+.btn-add-morph.btn-morphing,.btn-morphing{pointer-events:none}
+.btn-spinner{display:inline-block;width:20px;height:20px;border-radius:50%;
+  border:2.5px solid rgba(57,255,20,.3);border-top-color:#39ff14;animation:btnSpin .7s linear infinite}
+@keyframes btnSpin{to{transform:rotate(360deg)}}
+.btn-morph-done svg{animation:checkPop .35s ease}
+@keyframes checkPop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.copy-btn{transition:transform .16s ease,background .2s ease,color .2s ease}
+.copy-btn:active{transform:scale(.95)}
+.copy-btn.copied{background:#39ff14!important;color:#000!important}
+.copy-btn.copied svg{animation:checkPop .35s ease}
+.heart-btn{position:relative;overflow:visible}
+.heart-btn.on{color:#39ff14}
+.heart-burst svg{animation:heartPop .42s ease}
+@keyframes heartPop{0%{transform:scale(1)}40%{transform:scale(1.45)}100%{transform:scale(1)}}
+.burst-dot{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;
+  background:#39ff14;pointer-events:none;animation:burstOut .42s ease-out forwards}
+@keyframes burstOut{from{transform:rotate(var(--a)) translateY(0);opacity:1}
+  to{transform:rotate(var(--a)) translateY(-22px);opacity:0}}
+.shake{animation:errorShake .4s ease}
+@keyframes errorShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}
+  40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.trash-btn{transition:transform .16s ease,color .2s ease}
+.trash-btn:active{transform:scale(.9)}
+.trash-btn.deleting{color:#ff6b7a;animation:trashWiggle .19s ease}
+@keyframes trashWiggle{0%{transform:rotate(0)}40%{transform:rotate(-14deg) scale(1.15)}100%{transform:rotate(8deg)}}
+.cart-item{transition:opacity .19s ease,transform .19s ease}
+.cart-item-out{opacity:0;transform:translateX(28px)}
+.chip,.tab{position:relative;overflow:hidden;transition:transform .18s ease,background .2s ease,color .2s ease}
+.chip:active,.tab:active{transform:scale(.94)}
+.btn-ripple{position:absolute;border-radius:50%;background:rgba(57,255,20,.35);
+  transform:scale(0);pointer-events:none;animation:rippleOut .5s ease-out forwards}
+@keyframes rippleOut{to{transform:scale(1);opacity:0}}
+.nav-item{transition:color .2s ease}
+.nav-jelly svg{animation:navJelly .38s ease}
+@keyframes navJelly{0%{transform:scale(1)}35%{transform:scale(.82,1.12)}65%{transform:scale(1.1,.92)}100%{transform:scale(1)}}
+.nav-search,.chest-emblem{position:relative}
+.echo-ring::after{content:"";position:absolute;inset:-3px;border-radius:50%;
+  border:2px solid rgba(57,255,20,.8);pointer-events:none;animation:echoPing .55s ease-out forwards}
+@keyframes echoPing{from{transform:scale(1);opacity:.9}to{transform:scale(1.55);opacity:0}}
+.chest-emblem{transition:transform .16s ease}
+.chest-emblem:active{transform:scale(.93)}
+#quick-menu button{transition:transform .16s ease,background .2s ease}
+#quick-menu button:active{transform:scale(.97)}
+.share-split svg{animation:shareSplit .26s ease}
+@keyframes shareSplit{0%{transform:scale(1)}50%{transform:scale(1.3) rotate(-10deg)}100%{transform:scale(1)}}
+.bell-wiggle{display:inline-flex;transform-origin:top center}
+.btn:active .bell-wiggle,.btn:hover .bell-wiggle{animation:bellRing .5s ease}
+@keyframes bellRing{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}55%{transform:rotate(-11deg)}80%{transform:rotate(6deg)}}
+.accordion-body{transition:grid-template-rows .32s ease,opacity .32s ease}
+.accordion-chev{transition:transform .32s ease}
+.switch,.toggle{transition:transform .16s ease}
+.switch:active,.toggle:active{transform:scale(.92)}
+@media(prefers-reduced-motion:reduce){
+  .btn-press,.btn-arrow .btn-arrow-ic,.chip,.tab,.cart-item,.accordion-body,.accordion-chev{transition:none!important}
+  .btn-shine::after,.btn-border-draw::before,.burst-dot,.btn-ripple,.echo-ring::after{display:none!important}
+  .shake,.heart-burst svg,.nav-jelly svg,.share-split svg,.bell-wiggle,.trash-btn.deleting{animation:none!important}
+}
