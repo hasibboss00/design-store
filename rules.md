@@ -217,3 +217,18 @@ a literal reading of a rule.
   All other words/links/features/buying path, v37 load
   animation, one headline/one button and 3D fan unchanged.
   Assets v38.
+
+## v39 (2026-12-30, Jan's hero spacing + LOCK -> UNLOCK)
+- "PREMIUM APPS" closer above UNLOCK, "Only for Android
+  device" closer below it: one tight group, never touching.
+- Load animation: huge LOCK first (~0-0.42s, fading solid),
+  then UN joins on the left (revealed left -> right, fast
+  ease-out so N shows early) while LOCK slides calmly right
+  into place; UNLOCK complete by ~1.0s, small copy/button/
+  trust last, all still by ~1.65s.
+  Ease-out only, no jump/bounce/flash. DOM word always
+  UNLOCK with aria-label="UNLOCK" and aria-hidden spans, so
+  screen readers never read LOCK, reduced motion shows
+  UNLOCK still at once, and JS failure keeps UNLOCK (never
+  stuck on LOCK). All other words/links/features/buying
+  path, one button and 3D fan unchanged. Assets v39.
