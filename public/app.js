@@ -1206,7 +1206,7 @@ function detailHtml(p) {
         '<button class="btn btn-primary" id="detail-buy">Buy Now</button>'
       : '<button class="btn btn-ghost" disabled>Out of Stock</button>') +
     '</div></div>';
-  return headerHtml('#/products') + '<main class="wrap" style="padding-bottom:130px">' + html + footerHtml() + '</main>' + buyBar;
+  return headerHtml('#/products') + '<main class="wrap detail-wrap">' + html + footerHtml() + '</main>' + buyBar + bottomNavHtml('category');
 }
 function bindDetail(p) {
   bindChrome(); bindCards(document); bindAccordions(document);
@@ -1589,7 +1589,7 @@ function adminLoginHtml() {
     '<form id="login-form"><div class="field"><label for="admin-password">Password</label>' +
     '<input id="admin-password" type="password" autocomplete="current-password" placeholder="Admin password"></div>' +
     '<button class="btn btn-primary btn-block" id="login-btn" style="padding:15px">Login</button></form>' +
-    '<a href="#/" style="display:block;text-align:center;margin-top:16px;color:var(--blue);font-weight:800">← Back to store</a>' +
+    '<a href="#/" style="display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;margin-top:10px;color:var(--blue);font-weight:800">← Back to store</a>' +
     '</div></div></div>';
 }
 function bindAdminLogin() {
@@ -2122,8 +2122,28 @@ async function refreshStore() {
   state.cart = state.cart.filter((id) => productById(id));
   state.wishlist = state.wishlist.filter((id) => productById(id));
 }
+/* Keep fixed bottom bars inside the *visual* viewport. On Android Chrome
+   the layout viewport extends behind the browser toolbar, so a plain
+   position:fixed;bottom:10px bar sits partly hidden until the user
+   scrolls and the toolbar collapses. visualViewport tells us how much
+   of the layout viewport is actually visible; we lift the bars by that
+   offset so the nav is always fully visible at the screen bottom. */
+function syncVisualViewport() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const hidden = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+  const keyboard = vv.height < window.innerHeight * 0.72;
+  document.documentElement.style.setProperty('--vv-offset', (keyboard ? 0 : hidden) + 'px');
+  document.body.classList.toggle('keyboard-open', keyboard);
+}
 async function init() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  syncVisualViewport();
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', syncVisualViewport, { passive: true });
+    window.visualViewport.addEventListener('scroll', syncVisualViewport, { passive: true });
+  }
+  window.addEventListener('orientationchange', () => setTimeout(syncVisualViewport, 60), { passive: true });
   // /admin path (no hash) opens the admin screen directly
   if (location.pathname === '/admin' && !location.hash) history.replaceState(null, '', '/#/admin');
   $('#app').innerHTML = bootLoaderHtml();

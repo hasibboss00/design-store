@@ -1607,3 +1607,65 @@ body.reveal-on [data-reveal].in{opacity:1;transform:none}
   .marquee-track{animation:none!important}
   #scroll-progress{display:none}
 }
+
+/* ============================================================
+   Nav + A-to-Z size audit (2026-12-30)
+   Bottom nav always fully visible: lifted by --vv-offset
+   (visualViewport) so Android Chrome toolbar never hides it.
+   ============================================================ */
+:root{--vv-offset:0px;--nav-h:71px}
+.bottom-nav{position:fixed;z-index:90;bottom:calc(10px + env(safe-area-inset-bottom));
+  transform:translate3d(0,calc(-1 * var(--vv-offset)),0);will-change:transform}
+.sticky-buy{position:fixed;z-index:89;left:12px;right:12px;max-width:640px;margin:0 auto;
+  bottom:calc(92px + env(safe-area-inset-bottom));border-radius:24px;
+  transform:translate3d(0,calc(-1 * var(--vv-offset)),0);will-change:transform;
+  padding:10px 12px;background:rgba(2,10,4,.88);
+  -webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);
+  box-shadow:0 20px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(57,255,20,.30)}
+#toast-stack,#undo-snack{transform:translate3d(0,calc(-1 * var(--vv-offset)),0)}
+body.keyboard-open .bottom-nav,body.keyboard-open .sticky-buy{visibility:hidden}
+.detail-wrap{padding-bottom:calc(212px + env(safe-area-inset-bottom))!important}
+@media(min-width:861px){.sticky-buy{bottom:24px}.detail-wrap{padding-bottom:120px!important}}
+
+/* tap targets + readable sizes */
+.logo{min-height:44px;display:inline-flex;align-items:center}
+.home-top .logo{min-height:44px}
+.search-bar input{min-height:44px;font-size:16px}
+.field input,.field select,.field textarea{min-height:50px;font-size:16px}
+.chip{min-height:44px;display:inline-flex;align-items:center}
+.footer-links a{min-height:44px;display:flex;align-items:center}
+.drawer a{min-height:48px}
+.admin-login-card a,.login-card a{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.btn{min-height:48px}
+.small-btn{min-height:44px}
+.page-btn{min-width:44px;min-height:44px}
+.tab{min-height:44px}
+.bottom-nav .nav-item{font-size:11.5px;line-height:1.15;gap:2px}
+.bottom-nav .nav-item svg{width:24px;height:24px;flex:none}
+
+/* hero fits first screen, trust strip clear of nav */
+@media(max-width:860px){
+  .hacker-hero{min-height:100svh}
+  .home-top{padding:14px 16px 2px}
+  .home-hero-in{padding:18px 18px 6px}
+  .home-hero h1{font-size:clamp(40px,11.5vw,50px);margin-top:18px;line-height:1.04}
+  .home-hero .hero-sub{font-size:16.5px;margin-top:12px}
+  .home-hero .hero-ctas{gap:11px;margin-top:20px}
+  .home-hero .hero-ctas .btn{min-height:52px;padding:13px 26px;font-size:16px}
+  .terminal-panel{margin-top:16px}
+  .home-trust{padding:16px 10px calc(100px + env(safe-area-inset-bottom))}
+  .home-trust span{font-size:12px;padding:2px 6px}
+  .page-title{font-size:30px}
+  .detail-name{font-size:26px}
+  .card-name{font-size:15.5px;line-height:1.35}
+  .price{font-size:18px}
+}
+@media(max-width:380px){
+  .home-hero h1{font-size:38px;max-width:250px}
+  .premium-pill{font-size:13.5px;padding:8px 15px}
+  .home-trust span{font-size:11px}
+  .quick-tile{font-size:12px}
+  .bottom-nav{left:8px;right:8px}
+  .bottom-nav .nav-item{font-size:10.5px}
+  .bottom-nav .nav-search{width:54px;height:54px;margin-top:-23px}
+}
