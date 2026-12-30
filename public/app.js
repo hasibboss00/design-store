@@ -893,10 +893,10 @@ function lightHeroHtml(flash, featured) {
     '<h1 class="unlock-word" id="unlock-word" aria-label="UNLOCK">' +
     '<span class="unlock-u" aria-hidden="true">' +
     '<span class="unlock-u-letter">U</span>' +
-    '<svg class="lock-body" viewBox="0 0 100 68" aria-hidden="true" focusable="false">' +
-    '<rect x="4" y="4" width="92" height="60" rx="14"></rect>' +
-    '<circle class="lock-keyhole" cx="50" cy="29" r="9"></circle>' +
-    '<path class="lock-keyhole" d="M45.5 34h9l3 16H42.5z"></path></svg></span>' +
+    '<span class="padlock">' +
+    '<img class="padlock-shackle" src="/padlock-shackle.webp" alt="" width="640" height="786">' +
+    '<img class="padlock-body" src="/padlock-body.webp" alt="" width="640" height="786">' +
+    '</span></span>' +
     '<span class="unlock-nlock" aria-hidden="true">NLOCK</span></h1>' +
     '<p class="hero-sub-bn hero-reveal-2">Only for Android device</p>' +
     '<div class="hero-ctas hero-reveal-3">' +
@@ -904,12 +904,7 @@ function lightHeroHtml(flash, featured) {
       '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
     (flash.length
       ? '<a class="text-link" href="#flash-sale" data-scroll-flash>Flash Sale দেখুন</a>' : '') +
-    '</div>' +
-    '<ul class="trust-row">' +
-    '<li>' + icon('shield', 17) + '<span>পেমেন্ট যাচাইয়ের পর access</span></li>' +
-    '<li>' + icon('folder', 17) + '<span>Drive access আপনার অর্ডারেই</span></li>' +
-    '<li>' + icon('search', 17) + '<span>অর্ডার কোড দিয়ে খোঁজা যায়</span></li>' +
-    '</ul></div>' +
+    '</div></div>' +
     '<div class="hero-3d" id="hero-3d" data-icons="' + fanData + '" aria-hidden="true">' +
       '<div class="hero-fallback">' + pool.slice(0, 3).map((p, i) =>
         '<span class="hero-icon hero-icon-' + i + '">' + appIconArt(p) + '</span>').join('') +
@@ -979,30 +974,29 @@ function homeHtml() {
 }
 
 
-/* v41 load animation (Jan): a lock icon first — the U glyph
-   itself turned over is the shackle (inverted U) above the lock
-   body — then the shackle flips round into a straight U while
-   the body fades away, then NLOCK joins it to form UNLOCK.
-   Because the shackle IS the font's U, the final U matches the
-   other letters exactly. Small copy/button/trust fade last,
-   all still by ~2.15s. Ease-out only, no bounce/flash. Plays
-   once on first home render; class removed after so re-renders
-   never replay. The DOM word is always UNLOCK (aria-label too,
-   spans aria-hidden), so reduced motion / JS failure shows
-   UNLOCK still, never a stuck lock. */
+/* v43 load animation (Jan): the big glossy padlock first —
+   its real shackle (cut from Jan's padlock image) flips round
+   into a U while the body fades away and the whole lock
+   settles into the U slot, crossfading to the font's U, then
+   NLOCK joins it to form UNLOCK. Small copy/button fade
+   last, all still by ~2.3s. Ease-out only, no bounce/flash.
+   Plays once on first home render; class removed after so
+   re-renders never replay. The DOM word is always UNLOCK
+   (aria-label too, spans aria-hidden), so reduced motion /
+   JS failure shows UNLOCK still, never a stuck padlock. */
 let heroRevealed = false;
 function initHeroReveal() {
   const h = $('#unlock-word');
   if (!h || heroRevealed || REDUCED_MOTION) return;
   heroRevealed = true;
   document.body.classList.add('load-anim');
-  setTimeout(() => document.body.classList.remove('load-anim'), 2500);
+  setTimeout(() => document.body.classList.remove('load-anim'), 2700);
 }
 /* v35 directive 5: Three.js loads after the text, home only. */
 function initHero3d() {
   const host = $('#hero-3d');
   if (!host || REDUCED_MOTION) return;
-  const load = () => import('/hero3d.js?v=42').catch(() => {});
+  const load = () => import('/hero3d.js?v=44').catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1200 });
   else setTimeout(load, 350);
 }

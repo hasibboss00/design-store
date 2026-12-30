@@ -3680,3 +3680,66 @@ body.load-anim .trust-row{animation-delay:1.7s}
   .bottom-nav,.bottom-nav .nav-item,.bottom-nav .nav-search,
   .bottom-nav .nav-item-search .nav-label{transition:none!important}
 }
+
+/* ============================================================
+   v43 (Jan's big padlock hero): the big glossy padlock first
+   (real shackle + body cut from Jan's padlock image, alpha
+   WebP, background removed so no white box), then the shackle
+   flips round into a U while the body fades away and the lock
+   settles into the U slot, crossfading to the font's U; then
+   NLOCK joins to form UNLOCK. Small copy/button/trust last,
+   all still by ~2.4s. Calm ease-out, no bounce/flash. This
+   overrides the v41 glyph-lock; tight hero copy, floating
+   Search + slow scroll expand, one button, 3D fan and the
+   buying path unchanged. Reduced motion / JS failure: plain
+   UNLOCK still, padlock never shown or stuck.
+   ============================================================ */
+.padlock{position:absolute;left:50%;bottom:-.58em;width:1.05em;
+  aspect-ratio:640/786;margin-left:-.525em;opacity:0;
+  pointer-events:none;z-index:2;
+  --pad-scale:3.3;--pad-x:1.45em;--pad-y:-.15em}
+@media(min-width:760px){
+  .padlock{--pad-scale:2.9;--pad-x:1.35em;--pad-y:-.35em}}
+.padlock img{position:absolute;inset:0;width:100%;height:100%;
+  display:block}
+.padlock-shackle{transform-origin:53.3% 20.8%}
+.padlock-body{transform-origin:53.3% 72%}
+body.load-anim .padlock{
+  transform-origin:53.3% 20.8%;
+  animation:padlockSettle 2s cubic-bezier(.45,.05,.25,1) both}
+@keyframes padlockSettle{
+  0%{opacity:0;transform:translate(var(--pad-x),var(--pad-y)) scale(calc(var(--pad-scale) * .96))}
+  12%{opacity:1;transform:translate(var(--pad-x),var(--pad-y)) scale(var(--pad-scale))}
+  55%{opacity:1;transform:translate(var(--pad-x),var(--pad-y)) scale(var(--pad-scale))}
+  85%{opacity:1;transform:translate(0,0) scale(1)}
+  95%{opacity:0;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(0,0) scale(1)}}
+body.load-anim .padlock-shackle{
+  animation:padlockShackleFlip 2s cubic-bezier(.45,.05,.25,1) both}
+@keyframes padlockShackleFlip{
+  0%,38%{transform:rotate(0deg)}
+  62%,100%{transform:rotate(180deg)}}
+body.load-anim .padlock-body{
+  animation:padlockBodyAway 2s cubic-bezier(.22,.61,.21,1) both}
+@keyframes padlockBodyAway{
+  0%,36%{opacity:1;transform:none}
+  54%,100%{opacity:0;transform:translateY(5%) scale(.96)}}
+body.load-anim .unlock-u-letter{
+  animation:uLetterIn 2s cubic-bezier(.22,.61,.21,1) both}
+@keyframes uLetterIn{
+  0%,80%{opacity:0;transform:none}
+  94%,100%{opacity:1;transform:none}}
+body.load-anim .unlock-nlock{animation-delay:1.55s}
+body.load-anim .hero-kicker{animation-delay:1.75s}
+body.load-anim .hero-reveal-2{animation-delay:1.85s}
+body.load-anim .hero-reveal-3{animation-delay:1.95s}
+body.load-anim .trust-row{animation-delay:1.95s}
+@media(prefers-reduced-motion:reduce){
+  body.load-anim .padlock,body.load-anim .padlock-shackle,
+  body.load-anim .padlock-body{animation:none!important;opacity:0!important}
+  body.load-anim .unlock-u-letter{animation:none!important;opacity:1!important}
+}
+
+/* v44 (Jan): the three trust lines under the hero button are
+   removed — button, then straight to the fan/next section.
+   FAQ / how-to-buy keep the same information. Assets v44. */
