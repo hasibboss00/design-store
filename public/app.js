@@ -688,6 +688,19 @@ function headerHtml(backHref, opts) {
    re-collapses it). Tapping Search also opens it so nobody is
    trapped. Reduced motion: opens at once on scroll, no
    animation. JS failure: noscript nav shows all five. */
+/* v50 (Human NOT PASS v49): once the page scrolls, the header
+   gets a solid background (CSS body.header-scrolled) so card
+   text/prices never show through or tangle with "App Store.".
+   At the very top it stays transparent over the hero waves. */
+let headerScrollBound = false;
+function initHeaderScrolled() {
+  const apply = () =>
+    document.body.classList.toggle('header-scrolled', (window.scrollY || 0) > 24);
+  apply();
+  if (headerScrollBound) return;
+  headerScrollBound = true;
+  window.addEventListener('scroll', apply, { passive: true });
+}
 let bottomNavExpanded = false;
 let navPillFrom = null; /* v48: active-pill slide across renders */
 let bottomNavScrollBound = false;
@@ -763,6 +776,7 @@ function bindMicroInteractions(root) {
 }
 function bindChrome() {
   bindMicroInteractions(document);
+  initHeaderScrolled();
   initBottomNavExpand();
   $$('.bottom-nav .nav-item').forEach((a) => a.addEventListener('click', () => {
     if (a.classList.contains('nav-item-search')) expandBottomNav();
@@ -921,15 +935,34 @@ function lightHeroHtml(flash, featured) {
     '<p class="hero-kicker">Premium apps</p>' +
     '<h1 class="unlock-word" id="unlock-word" aria-label="UNLOCK">' +
     '<span class="unlock-u" aria-hidden="true">' +
-    '<span class="padlock-u">' +
-    '<img class="padlock-u-shackle" src="/padlock-u-shackle.webp" alt="" width="640" height="392">' +
-    '<img class="padlock-u-body" src="/padlock-u-body.webp" alt="" width="640" height="542">' +
-    '</span></span>' +
+    '<span class="padlock-u"><svg class="padlock-svg" viewBox="0 0 78 72" aria-hidden="true" focusable="false">' +
+    '<defs>' +
+    '<linearGradient id="pad51-metal" x1="0" y1="0" x2="1" y2="0">' +
+    '<stop offset="0" stop-color="#2e343a"/><stop offset=".28" stop-color="#141619"/>' +
+    '<stop offset=".55" stop-color="#20242a"/><stop offset=".8" stop-color="#0c0e10"/>' +
+    '<stop offset="1" stop-color="#191d21"/></linearGradient>' +
+    '<linearGradient id="pad51-body-g" x1="0" y1="0" x2=".7" y2="1">' +
+    '<stop offset="0" stop-color="#454c54"/><stop offset=".35" stop-color="#1b1f24"/>' +
+    '<stop offset=".72" stop-color="#0a0c0e"/><stop offset="1" stop-color="#23282e"/></linearGradient>' +
+    '<linearGradient id="pad51-key-g" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#5ee88f"/><stop offset="1" stop-color="#12a150"/></linearGradient>' +
+    '</defs>' +
+    '<g class="pad51-shackle">' +
+    '<path class="pad51-edge" d="M10 0 V38 A29 26 0 0 0 68 38 V0"/>' +
+    '<path class="pad51-metal-path" d="M10 0 V38 A29 26 0 0 0 68 38 V0"/>' +
+    '<path class="pad51-sheen" d="M10 0 V38 A29 26 0 0 0 68 38 V0"/>' +
+    '</g>' +
+    '<g class="pad51-body">' +
+    '<rect x="-3" y="50" width="84" height="62" rx="14"/>' +
+    '<ellipse class="pad51-gloss" cx="26" cy="63" rx="24" ry="10"/>' +
+    '<circle class="pad51-key" cx="39" cy="76" r="8"/>' +
+    '<path class="pad51-key" d="M33.5 82 h11 l2.5 17 h-16 z"/>' +
+    '</g></svg></span></span>' +
     '<span class="unlock-nlock" aria-hidden="true">NLOCK</span>' +
     '<svg class="unlock-underline" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10 C30 4 70 4 98 9" pathLength="100"/></svg></h1>' +
     '<p class="hero-sub-bn hero-reveal-2">Only for Android device</p>' +
     '<div class="hero-ctas hero-reveal-3">' +
-    '<a class="btn btn-main btn-press" href="#shop" data-scroll-shop><span>অ্যাপ দেখুন</span>' +
+    '<a class="btn btn-main btn-press" href="#all-apps" data-scroll-shop><span>অ্যাপ দেখুন</span>' +
       '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
     (flash.length
       ? '<a class="text-link" href="#flash-sale" data-scroll-flash>Flash Sale দেখুন</a>' : '') +
@@ -947,10 +980,6 @@ function homeHtml() {
   const flash = sortProducts(inStock.filter((p) => discountPct(p) > 0), 'discount');
   const featured = state.products.filter((p) => p.featured).slice(0, 5);
   let html = lightHeroHtml(flash, featured);
-  html += '<section class="search-card" id="shop" data-reveal="left">' +
-    '<h2 class="search-card-title">কোন অ্যাপটা খুঁজছেন?</h2>' +
-    toolbarHtml('home', state.homeQuery || '', state.homeCat || 'all', state.homeStockOnly, state.homeSort || 'discount') +
-    '</section>';
   if (flash.length) {
     html += '<section class="section light-section" id="flash-sale" data-reveal>' +
       '<div class="lux-head"><h2>Flash Sale</h2><p class="section-sub">ছাড়ের অ্যাপগুলো আগে দেখুন</p></div>' +
@@ -1003,12 +1032,16 @@ function homeHtml() {
 }
 
 
-/* v45 load animation (Jan): his exact padlock first —
-   its shackle flips round into a U while the body fades
-   away, and that SAME shackle image (green border) stays
-   as the U of UNLOCK, never replaced by a font U; then
-   NLOCK joins it to form UNLOCK. Small copy/button fade
-   last, all still by ~2.3s. Ease-out only, no bounce/flash.
+/* v53 load animation (Human NOT PASS v51+v52 fix): glossy premium
+   padlock first, whole and centred in frame — its shackle
+   flips round into a U while the body fades away, and that
+   SAME shackle stays as the U of UNLOCK at the letters'
+   own height, stroke and baseline, never replaced; then
+   NLOCK joins it to form UNLOCK. The shackle is a tall
+   U (full cap height, same stroke/baseline as N) and it
+   flips WHILE travelling smoothly from centre to its
+   place — one continuous motion, no jump. Small copy/
+   button fade last, all still by ~2.6s. Ease-out only, no bounce/flash.
    Plays once on first home render; class removed after so
    re-renders never replay. The DOM word is always UNLOCK
    (aria-label too, spans aria-hidden), so reduced motion /
@@ -1025,9 +1058,50 @@ function initHeroReveal() {
 function initHero3d() {
   const host = $('#hero-3d');
   if (!host || REDUCED_MOTION) return;
-  const load = () => import('/hero3d.js?v=48').catch(() => {});
+  const load = () => import('/hero3d.js?v=49').catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1200 });
   else setTimeout(load, 350);
+}
+
+/* v49 (Jan's reference video): product grids arrive column by
+   column — the middle/leading column rises whole first, side
+   columns lag half-hidden below and rise into place as you
+   scroll; name/price details fade in after the card settles.
+   Scroll-position driven (reversible), transform/opacity only,
+   inside the one rAF loop below. Reduced motion / no JS:
+   every card simply visible, buying path never blocked. */
+function assignGridLag() {
+  if (REDUCED_MOTION) return;
+  $$('#home-grid, #products-grid').forEach((grid) => {
+    const cards = $$('.app-card', grid);
+    if (!cards.length) return;
+    const lefts = [...new Set(cards.map((c) => Math.round(c.offsetLeft)))].sort((a, b) => a - b);
+    const cols = lefts.length;
+    cards.forEach((c) => {
+      const col = lefts.indexOf(Math.round(c.offsetLeft));
+      c.dataset.lag = cols <= 2 ? (col * 0.45).toFixed(2)
+        : Math.min(0.45, Math.abs(col - (cols - 1) / 2) * 0.45).toFixed(2);
+    });
+  });
+  const flash = $('#flash-grid');
+  if (flash) $$('.app-card', flash).forEach((c, i) => {
+    c.dataset.lag = Math.min(0.45, Math.abs(i - 1) * 0.18).toFixed(2);
+  });
+}
+function updateGridStagger(vh) {
+  $$('#home-grid .app-card, #products-grid .app-card, #flash-grid .app-card').forEach((card) => {
+    const lag = parseFloat(card.dataset.lag || '0');
+    const prev = parseFloat(card.dataset.off || '0');
+    const naturalTop = card.getBoundingClientRect().top - prev;
+    let p = (vh * 0.96 - naturalTop) / (vh * 0.55);
+    p = Math.min(1, Math.max(0, (p - lag) / (1 - lag || 1)));
+    const e = 1 - Math.pow(1 - p, 3); /* calm ease-out, no bounce */
+    const off = (1 - e) * 120;
+    card.dataset.off = off.toFixed(1);
+    card.style.transform = off > 0.1 ? 'translateY(' + off.toFixed(1) + 'px)' : '';
+    const d = Math.min(1, Math.max(0, (e - 0.45) / 0.55));
+    card.style.setProperty('--card-detail-o', d.toFixed(3));
+  });
 }
 /* v35 directive 7: scroll-linked motion in ONE rAF loop.
    Backdrop dark->light by scroll position (reversible), three
@@ -1048,6 +1122,7 @@ function initScrollLinked() {
     if (bg) bg.style.transform = 'translateY(' + (window.scrollY * 0.12).toFixed(1) + 'px)';
     const fg = $('#hero-3d');
     if (fg && window.scrollY < vh) fg.style.transform = 'translateY(' + (window.scrollY * -0.06).toFixed(1) + 'px)';
+    updateGridStagger(vh);
     const pin = $('#featured-pin'), car = $('#featured-carousel');
     if (pin && car) {
       const r = pin.getBoundingClientRect();
@@ -1061,6 +1136,7 @@ function initScrollLinked() {
   window.addEventListener('scroll', () => {
     if (!ticking) { ticking = true; requestAnimationFrame(update); }
   }, { passive: true });
+  window.addEventListener('resize', () => { assignGridLag(); update(); }, { passive: true });
   update();
 }
 /* v35 directive 2: G-key grid overlay, development only. */
@@ -1080,7 +1156,7 @@ function initGridOverlay() {
 }
 function bindHome() {
   bindChrome(); bindCards(document); bindAccordions(document);
-  initHeroReveal(); initHero3d(); initScrollLinked(); initGridOverlay();
+  initHeroReveal(); initHero3d(); assignGridLag(); initScrollLinked(); initGridOverlay();
   const homeSort = $('#home-sort');
   if (homeSort) homeSort.onchange = () => { state.homeSort = homeSort.value; render(); };
   const stockToggle = $('#home-stock-toggle');
@@ -1106,19 +1182,12 @@ function bindHome() {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
   };
-  $$('[data-scroll-shop]').forEach((a) => a.onclick = (e) => { e.preventDefault(); scrollToId('shop'); });
+  $$('[data-scroll-shop]').forEach((a) => a.onclick = (e) => { e.preventDefault(); scrollToId(document.getElementById('flash-sale') ? 'flash-sale' : 'all-apps'); });
   $$('[data-scroll-flash]').forEach((a) => a.onclick = (e) => { e.preventDefault(); scrollToId('flash-sale'); });
   $$('[data-scroll-all]').forEach((a) => a.onclick = (e) => { e.preventDefault(); scrollToId('all-apps'); });
-  /* Bottom-nav Search opens this same search on home. */
-  $$('.bottom-nav .nav-item').forEach((a) => {
-    if ((a.getAttribute('href') || '').includes('focus=search')) {
-      a.addEventListener('click', (e) => {
-        e.preventDefault();
-        scrollToId('shop');
-        setTimeout(() => { const el = $('#home-search-input'); if (el) el.focus({ preventScroll: true }); }, REDUCED_MOTION ? 0 : 380);
-      });
-    }
-  });
+  /* v52: bottom-nav Search goes to the products search page
+     (#/products?focus=search, input auto-focused there);
+     Category goes to #/products. Home has no search section. */
   /* Featured carousel: centre card full size, neighbours smaller. */
   const car = $('#featured-carousel');
   if (car) {
@@ -1185,7 +1254,7 @@ function productsUrl(patch) {
   return '#/products' + (qs ? '?' + qs : '');
 }
 function bindProducts() {
-  bindChrome(); bindCards(document);
+  bindChrome(); bindCards(document); assignGridLag(); initScrollLinked();
   const input = $('#products-search-input');
   let timer = null;
   const applySearch = () => {

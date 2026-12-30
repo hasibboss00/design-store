@@ -3851,3 +3851,165 @@ body.load-anim .unlock-underline{
 .bottom-nav .nav-item.active .nav-search{color:#fff!important}
 @media(prefers-reduced-motion:reduce){
   .bottom-nav .nav-glider{transition:none!important}}
+
+/* ============================================================
+   v49 (Jan's reference video): grid cards rise column by
+   column on scroll — middle/leading column whole first,
+   side columns half-hidden then rising into place; details
+   (name/category/price/stock) fade in after the card settles.
+   Transform/opacity set per-frame from the one rAF loop;
+   sharp at every frame, no blur/flash/bounce.
+   ============================================================ */
+#home-grid .app-card,#products-grid .app-card,#flash-grid .app-card{will-change:transform}
+#home-grid .app-name,#home-grid .app-cat,#home-grid .app-price-row,#home-grid .app-stock,#home-grid .app-out-label,
+#products-grid .app-name,#products-grid .app-cat,#products-grid .app-price-row,#products-grid .app-stock,#products-grid .app-out-label,
+#flash-grid .app-name,#flash-grid .app-cat,#flash-grid .app-price-row,#flash-grid .app-stock,#flash-grid .app-out-label{
+  opacity:var(--card-detail-o,1)}
+@media(prefers-reduced-motion:reduce){
+  #home-grid .app-card,#products-grid .app-card,#flash-grid .app-card{transform:none!important;will-change:auto}
+  #home-grid .app-name,#home-grid .app-cat,#home-grid .app-price-row,#home-grid .app-stock,#home-grid .app-out-label,
+  #products-grid .app-name,#products-grid .app-cat,#products-grid .app-price-row,#products-grid .app-stock,#products-grid .app-out-label,
+  #flash-grid .app-name,#flash-grid .app-cat,#flash-grid .app-price-row,#flash-grid .app-stock,#flash-grid .app-out-label{opacity:1!important}
+}
+
+/* ============================================================
+   v50 (Human NOT PASS v49): scrolled header is solid.
+   At the top the header stays transparent over the green
+   hero waves; once scrolled (body.header-scrolled, set in
+   app.js past 24px) it turns opaque off-white with a hairline
+   and soft shadow, so card names/prices passing underneath
+   never show through or tangle with "App Store." — mobile
+   and desktop. Desktop home header is sticky so the same
+   solid bar applies there. Reduced motion: no fade.
+   ============================================================ */
+.header{transition:background-color .25s ease-out,box-shadow .25s ease-out,border-color .25s ease-out}
+body.header-scrolled .header{background:#fbfbf8!important;
+  border-bottom:1px solid rgba(232,229,221,.9)!important;
+  box-shadow:0 8px 24px rgba(28,28,28,.08)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(min-width:760px){
+  .header-home{position:sticky!important;top:0;z-index:40}
+  body.header-scrolled .header-home .logo-name{color:var(--c-text)!important}
+  body.header-scrolled .header-home .brand-pill{background:#fff!important;color:#3d3d38!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .header{transition:none!important}}
+
+/* ============================================================
+   v51 (Jan NOT PASS fix): premium glossy padlock, whole and
+   centred in frame (never cut at 390px); its shackle flips
+   into the U and that SAME shackle stays as UNLOCK's U at
+   the letters' own cap height (.72em), stroke (.16em) and
+   baseline — no stuck-on look, green edge hairline only.
+   Inline SVG (no image download), glossy metal/body/keyhole.
+   Waves, underline, pill, Search-only, grid, solid header,
+   one button, fan, SAMPLE unchanged. Assets v51.
+   ============================================================ */
+.unlock-u{width:.80em;height:.72em;vertical-align:baseline}
+.padlock-u{position:absolute;inset:0;display:block;pointer-events:none;
+  transform-origin:50% 50%;
+  --pad-scale:2.8;--pad-x:calc(50vw - 20px - .40em);--pad-y:-.55em}
+@media(min-width:760px){
+  .padlock-u{--pad-scale:2.0;--pad-x:calc(50vw - 96px - .40em);--pad-y:-.45em}}
+@media(min-width:1248px){
+  .padlock-u{--pad-x:calc(552px - .40em)}}
+.padlock-svg{display:block;width:100%;height:100%;overflow:visible}
+.pad51-shackle{transform-box:view-box;transform-origin:50px 36px}
+.pad51-shackle path{fill:none;stroke-linecap:butt}
+.pad51-edge{stroke:#1faa55;stroke-width:21;opacity:.45}
+.pad51-metal-path{stroke:url(#pad51-metal);stroke-width:20}
+.pad51-sheen{display:none}
+.pad51-body{opacity:0;transform-box:view-box;transform-origin:50px 98px}
+.pad51-body rect{fill:url(#pad51-body-g);stroke:rgba(46,204,113,.4);stroke-width:1.2}
+.pad51-gloss{fill:rgba(255,255,255,.15)}
+.pad51-key{fill:url(#pad51-key-g)}
+body.load-anim .padlock-u{animation:pad51Settle 2.2s cubic-bezier(.45,.05,.25,1) both}
+@keyframes pad51Settle{
+  0%{opacity:0;transform:translate(var(--pad-x),var(--pad-y)) scale(calc(var(--pad-scale)*.96));
+     filter:drop-shadow(0 20px 24px rgba(10,20,14,.28))}
+  9%{opacity:1;transform:translate(var(--pad-x),var(--pad-y)) scale(var(--pad-scale));
+     filter:drop-shadow(0 20px 24px rgba(10,20,14,.28))}
+  52%{opacity:1;transform:translate(var(--pad-x),var(--pad-y)) scale(var(--pad-scale));
+     filter:drop-shadow(0 20px 24px rgba(10,20,14,.28))}
+  88%,100%{opacity:1;transform:translate(0,0) scale(1);
+     filter:drop-shadow(0 0 0 rgba(10,20,14,0))}}
+body.load-anim .pad51-shackle{animation:pad51Flip 2.2s cubic-bezier(.45,.05,.25,1) both}
+@keyframes pad51Flip{
+  0%,40%{transform:rotate(180deg)}
+  64%,100%{transform:rotate(0deg)}}
+body.load-anim .pad51-body{animation:pad51BodyAway 2.2s cubic-bezier(.22,.61,.21,1) both}
+@keyframes pad51BodyAway{
+  0%,42%{opacity:1;transform:none}
+  62%,100%{opacity:0;transform:translateY(6px) scale(.97)}}
+body.load-anim .unlock-nlock{animation-delay:1.72s}
+body.load-anim .hero-kicker{animation-delay:1.88s}
+body.load-anim .hero-reveal-2{animation-delay:1.98s}
+body.load-anim .hero-reveal-3{animation-delay:2.08s}
+body.load-anim .unlock-underline{animation-delay:1.92s}
+@media(prefers-reduced-motion:reduce){
+  body.load-anim .padlock-u,body.load-anim .pad51-shackle,
+  body.load-anim .pad51-body{animation:none!important}
+  body.load-anim .padlock-u{opacity:1!important;transform:none!important;filter:none!important}
+  body.load-anim .pad51-shackle{transform:none!important}
+  body.load-anim .pad51-body{opacity:0!important}}
+
+/* ============================================================
+   v52 (Jan): home search section deleted (title, search box,
+   category pills, stock toggle, sort dropdown) — bottom-nav
+   Search opens the products search page, Category the
+   products page. Background: bottom-left and bottom-right
+   green waves removed; top green corner stays, pale fan
+   glow kept calm. Padlock U, underline, pill, Search-only,
+   grid, solid header unchanged. Assets v52.
+   ============================================================ */
+.home-wrap::before{
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201000%20900%27%20preserveAspectRatio%3D%27none%27%3E%3Cellipse%20cx%3D%27500%27%20cy%3D%27815%27%20rx%3D%27430%27%20ry%3D%2772%27%20fill%3D%27%23d9f4e1%27%20opacity%3D%27.85%27/%3E%3Cpath%20d%3D%27M540%200%20C700%20130%20845%20305%201000%20350%20L1000%200%20Z%27%20fill%3D%27%23b9e8c8%27%20opacity%3D%27.65%27/%3E%3Cpath%20d%3D%27M650%200%20C780%2085%20875%20205%201000%20245%20L1000%200%20Z%27%20fill%3D%27%23169f4d%27%20opacity%3D%27.82%27/%3E%3C/svg%3E") top center/100% 100% no-repeat}
+
+/* ============================================================
+   v53 (Human NOT PASS v51+v52): the U was flat — the SVG
+   viewBox (100x72) did not match its box (.80x.72em), so it
+   letterboxed to ~.60em tall, floating above the baseline.
+   Now viewBox 78x72 in a .78x.70em box:
+   shackle path M10 0 V38 A29 26 0 0 0 68 38 V0, stroke
+   16 (.16em) — outer top y=0, outer bottom y=72, so the
+   SAME shackle stands the full cap height (.70em) on the
+   baseline, same height/stroke/line as NLOCK. It flips
+   WHILE travelling from screen centre to its place in one
+   continuous ease — no jump to the left. Padlock whole and
+   centred, search section gone, bottom waves gone, top
+   green corner, grid, solid header, pill, Search-only,
+   underline, one button, fan, SAMPLE unchanged. Assets v53.
+   ============================================================ */
+.unlock-u{width:.78em;height:.70em;margin-right:.01em;vertical-align:baseline}
+.padlock-u{--pad-scale:2.9;--pad-x:calc(50vw - 20px - .39em);--pad-y:-.5em}
+@media(min-width:760px){
+  .padlock-u{--pad-scale:2.1;--pad-x:calc(50vw - 96px - .39em);--pad-y:-.45em}}
+@media(min-width:1248px){
+  .padlock-u{--pad-x:calc(552px - .39em)}}
+.pad51-shackle{transform-origin:39px 36px}
+.pad51-edge{stroke-width:17;opacity:.35}
+.pad51-metal-path{stroke-width:16}
+.pad51-body{transform-origin:39px 81px}
+body.load-anim .padlock-u{animation:pad53Settle 2.4s cubic-bezier(.45,.05,.25,1) both}
+@keyframes pad53Settle{
+  0%{opacity:0;transform:translate(var(--pad-x),var(--pad-y)) scale(calc(var(--pad-scale)*.96));
+     filter:drop-shadow(0 20px 24px rgba(10,20,14,.28))}
+  7%{opacity:1;transform:translate(var(--pad-x),var(--pad-y)) scale(var(--pad-scale));
+     filter:drop-shadow(0 20px 24px rgba(10,20,14,.28))}
+  34%{opacity:1;transform:translate(var(--pad-x),var(--pad-y)) scale(var(--pad-scale));
+     filter:drop-shadow(0 20px 24px rgba(10,20,14,.28))}
+  84%,100%{opacity:1;transform:translate(0,0) scale(1);
+     filter:drop-shadow(0 0 0 rgba(10,20,14,0))}}
+body.load-anim .pad51-shackle{animation:pad53Flip 2.4s cubic-bezier(.45,.05,.25,1) both}
+@keyframes pad53Flip{
+  0%,32%{transform:rotate(180deg)}
+  80%,100%{transform:rotate(0deg)}}
+body.load-anim .pad51-body{animation:pad53BodyAway 2.4s cubic-bezier(.22,.61,.21,1) both}
+@keyframes pad53BodyAway{
+  0%,34%{opacity:1;transform:none}
+  56%,100%{opacity:0;transform:translateY(8px) scale(.96)}}
+body.load-anim .unlock-nlock{animation-delay:1.85s}
+body.load-anim .hero-kicker{animation-delay:2s}
+body.load-anim .hero-reveal-2{animation-delay:2.08s}
+body.load-anim .hero-reveal-3{animation-delay:2.16s}
+body.load-anim .unlock-underline{animation-delay:2.05s}
