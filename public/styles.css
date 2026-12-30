@@ -4744,3 +4744,14 @@ body.header-scrolled .brand-pill{opacity:.85;transform:scale(.96)}
   .app-pager-col{flex-basis:calc(100% - 64px)}}
 .app-pager .app-row-link{gap:11px;padding:11px 13px 11px 11px}
 .app-pager .app-icon-wrap,.app-pager .app-icon{width:52px}
+
+/* v75 (Jan): slow scroll must move the page naturally.
+   The v34 page-level scroll-snap (y proximity, sections
+   snap-align start) pulled a slow drag back to the
+   section start, so only a fast flick escaped — page
+   scroll is now fully native, no snap anywhere on the
+   page. Carousel/pager keep horizontal snap only and
+   touch-action pan-y / pan-x pan-y, so vertical drags
+   starting on them scroll the page. */
+html:has(.home-wrap){scroll-snap-type:none}
+.home-wrap>section,.home-wrap>.light-footer{scroll-snap-align:none}
