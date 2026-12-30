@@ -64,22 +64,22 @@ function bagLogo(size) {
 function heroBagArt() {
   return '<svg viewBox="0 0 320 260" aria-hidden="true">' +
     '<defs>' +
-    '<linearGradient id="hb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3f6e"/><stop offset=".5" stop-color="#101f42"/><stop offset="1" stop-color="#050d22"/></linearGradient>' +
-    '<linearGradient id="hbSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a1733"/><stop offset="1" stop-color="#1d3468"/></linearGradient>' +
-    '<linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38b6ff"/><stop offset="1" stop-color="#0b5cff"/></linearGradient>' +
+    '<linearGradient id="hb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset=".5" stop-color="#052e12"/><stop offset="1" stop-color="#010a03"/></linearGradient>' +
+    '<linearGradient id="hbSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#03170a"/><stop offset="1" stop-color="#166534"/></linearGradient>' +
+    '<linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7dff57"/><stop offset="1" stop-color="#39ff14"/></linearGradient>' +
     '<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
     '</defs>' +
-    '<ellipse cx="168" cy="232" rx="104" ry="16" fill="#02081a" opacity=".55"/>' +
+    '<ellipse cx="168" cy="232" rx="104" ry="16" fill="#000000" opacity=".55"/>' +
     '<path d="M30 168 C90 224 250 226 302 128 L312 146 C252 246 84 246 20 188 Z" fill="url(#ribbon)" opacity=".95"/>' +
-    '<path d="M118 78 v-14 a34 34 0 0 1 68 0 v14" fill="none" stroke="#2f8bff" stroke-width="10" stroke-linecap="round"/>' +
-    '<path d="M196 70 v-10 a30 30 0 0 1 52 10" fill="none" stroke="#1c63e8" stroke-width="9" stroke-linecap="round"/>' +
+    '<path d="M118 78 v-14 a34 34 0 0 1 68 0 v14" fill="none" stroke="#39ff14" stroke-width="10" stroke-linecap="round"/>' +
+    '<path d="M196 70 v-10 a30 30 0 0 1 52 10" fill="none" stroke="#22c55e" stroke-width="9" stroke-linecap="round"/>' +
     '<path d="M84 74 h138 l14 140 a10 10 0 0 1-10 11 H98 a10 10 0 0 1-10-11 Z" fill="url(#hb)"/>' +
     '<path d="M222 74 l34 18 -8 122 a10 10 0 0 1-10 9 h-12 Z" fill="url(#hbSide)"/>' +
     '<path d="M84 74 h138 l3 34 H87 Z" fill="url(#gloss)"/>' +
-    '<g transform="translate(118,116) scale(3.1)" fill="none" stroke="#eaf4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<g transform="translate(118,116) scale(3.1)" fill="none" stroke="#d8ffd2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<circle cx="8" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></g>' +
-    '<path d="M286 42 l3.2 8.8L298 54l-8.8 3.2L286 66l-3.2-8.8L274 54l8.8-3.2z" fill="#bfe3ff"/>' +
-    '<circle cx="52" cy="66" r="3.4" fill="#7fd0ff"/><circle cx="298" cy="96" r="2.6" fill="#7fd0ff"/>' +
+    '<path d="M286 42 l3.2 8.8L298 54l-8.8 3.2L286 66l-3.2-8.8L274 54l8.8-3.2z" fill="#a6ff8f"/>' +
+    '<circle cx="52" cy="66" r="3.4" fill="#7dff57"/><circle cx="298" cy="96" r="2.6" fill="#7dff57"/>' +
     '</svg>';
 }
 
@@ -112,16 +112,16 @@ function productArt(p) {
     '<rect x="56" y="48" width="104" height="104" rx="30" fill="none" stroke="#fff" stroke-width="9"/><circle cx="108" cy="100" r="26" fill="none" stroke="#fff" stroke-width="9"/><circle cx="140" cy="68" r="7" fill="#fff"/>' +
     '<text x="182" y="98" font-family="Nunito,sans-serif" font-size="28" font-weight="900" fill="#fff">Instagram</text>' +
     '<text x="182" y="134" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#ffe3f1">Story</text>');
-  if (art === 'logo') return wrap(defs('#0a1f4d', '#0b3fa8', '#38b6ff') +
-    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="160" cy="92" r="52" fill="none" stroke="#7fd0ff" stroke-width="4" stroke-dasharray="6 8"/>' +
-    '<path d="M160 52l34 40-34 40-34-40z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="92" r="11" fill="#7fd0ff"/>' +
+  if (art === 'logo') return wrap(defs('#041007', '#0b3d16', '#39ff14') +
+    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="160" cy="92" r="52" fill="none" stroke="#7dff57" stroke-width="4" stroke-dasharray="6 8"/>' +
+    '<path d="M160 52l34 40-34 40-34-40z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="92" r="11" fill="#7dff57"/>' +
     '<text x="160" y="182" text-anchor="middle" font-family="Nunito,sans-serif" font-size="25" font-weight="900" fill="#fff" letter-spacing="3">LOGO PACK</text>');
   if (art === 'bundle') return wrap(defs('#0b5cff', '#5b2ee5', '#c2189e') +
     '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="34" cy="26" r="66" fill="#fff" opacity=".13"/><circle cx="300" cy="196" r="76" fill="#fff" opacity=".12"/>' +
     '<g transform="translate(122,34) scale(3.2)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></g>' +
     '<text x="160" y="168" text-anchor="middle" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#fff">MEGA BUNDLE</text>' +
     '<text x="160" y="194" text-anchor="middle" font-family="Nunito,sans-serif" font-size="15" font-weight="800" fill="#d9e8ff">Posters • Thumbnails • Stories</text>');
-  return wrap(defs('#0a1f4d', '#0b5cff', '#38b6ff') +
+  return wrap(defs('#041007', '#0b3d16', '#39ff14') +
     '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="272" cy="30" r="76" fill="#fff" opacity=".14"/>' +
     '<g transform="translate(118,48) scale(3.5)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></g>' +
     '<text x="160" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-size="21" font-weight="900" fill="#fff">Premium Design</text>');
@@ -222,7 +222,7 @@ function undoToast(msg, onUndo) {
   el.innerHTML = '<span class="undo-msg">' + esc(msg) + '</span>' +
     '<button class="undo-btn" id="undo-btn"><svg class="undo-ring" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">' +
     '<circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2.6"/>' +
-    '<circle class="undo-ring-bar" cx="12" cy="12" r="9" fill="none" stroke="#38b6ff" stroke-width="2.6" stroke-linecap="round" ' +
+    '<circle class="undo-ring-bar" cx="12" cy="12" r="9" fill="none" stroke="#39ff14" stroke-width="2.6" stroke-linecap="round" ' +
     'stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0"/></svg>Undo</button>';
   document.body.appendChild(el);
   requestAnimationFrame(() => {
@@ -266,12 +266,24 @@ function skeletonGridHtml(n) {
     '<div class="skel-card"><div class="skel skel-media"></div><div class="skel-body">' +
     '<div class="skel skel-line short"></div><div class="skel skel-line"></div><div class="skel skel-line price"></div></div></div>').join('') + '</div>';
 }
-function skeletonHomeHtml() {
-  return '<main class="wrap"><div class="skel skel-hero"></div>' +
-    '<div class="skel skel-line" style="width:170px;height:24px;margin:30px 0 14px"></div>' +
-    '<div class="cat-row">' + Array.from({ length: 5 }, () => '<div class="skel skel-tile"></div>').join('') + '</div>' +
-    '<div class="skel skel-line" style="width:150px;height:24px;margin:30px 0 14px"></div>' +
-    skeletonGridHtml(4) + '</main>';
+/* Hacker terminal boot loader (first load / reload) */
+function bootLoaderHtml() {
+  const cols = ['0100101101010010110100101101010010', '1011010010110100101101001011010010',
+    '0010110100101101001011010010110100', '1101001011010010110100101101001011',
+    '0101101001011010010110100101101001', '1010010110100101101001011010010110',
+    '0011010010110100101101001011010010', '1100101101001011010010110100101101'];
+  return '<div class="boot-loader" role="status" aria-label="Loading Design Store">' +
+    '<div class="boot-rain" aria-hidden="true">' +
+    cols.map((t, i) => '<span class="boot-rain-col" style="--i:' + i + '">' + t + '</span>').join('') + '</div>' +
+    '<div class="boot-core">' +
+    '<div class="boot-emblem" aria-hidden="true"><span class="boot-ring"></span><span class="boot-prompt">&gt;_</span></div>' +
+    '<p class="boot-logo">Design Store<span>.</span></p>' +
+    '<div class="boot-terminal" aria-hidden="true">' +
+    '<p class="boot-term-head"><i></i><i></i><i></i><b>root@design-store:~</b></p>' +
+    '<p class="boot-line"><em>$</em> loading premium files<span class="boot-cursor"></span></p>' +
+    '<p class="boot-line dim">[ status: decrypting_ ]</p>' +
+    '<div class="boot-bar"><span></span></div>' +
+    '</div></div></div>';
 }
 /* Tap-pill glide: elastic highlight that stretches to the new selection */
 function glidePill(container, activeEl, pillClass) {
@@ -1246,7 +1258,7 @@ function orderDoneHtml() {
   const o = state.lastOrder;
   if (!o) { location.hash = '#/orders'; return pageShell('account', ''); }
   const html = stepsHtml(3) +
-    '<div class="panel success-hero rise"><div class="success-ring">' + icon('check', 40) + '</div>' +
+    '<div class="panel success-hero rise"><p class="term-label">&gt; order_received_</p><div class="success-ring">' + icon('check', 40) + '</div>' +
     '<h1 style="color:var(--navy);margin:0 0 8px;font-size:24px">Order Received!</h1>' +
     '<p style="color:var(--muted);font-weight:600;margin:0 0 18px">Your payment is being verified. Once confirmed, your Drive access will open in <b>My Downloads</b>.</p>' +
     '<div class="order-code">' + esc(o.code) +
@@ -1285,14 +1297,14 @@ function orderCardHtml(o) {
       '<span style="font-weight:800;color:var(--muted)">' + taka(it.price) + '</span></div>'
     ).join('') + '</div>';
   if (o.status === 'confirmed') {
-    html += o.items.filter((it) => it.driveLink).map((it) =>
+    html += '<p class="term-label granted">[ ACCESS GRANTED ]</p>' + o.items.filter((it) => it.driveLink).map((it) =>
       '<a class="btn drive-btn" href="' + esc(it.driveLink) + '" target="_blank" rel="noopener">' +
       icon('download', 19) + 'Open Drive Access' + (o.items.length > 1 ? ' — ' + esc(it.name.replace(/^Sample:\s*/, '')) : '') + '</a>'
     ).join('');
   } else if (o.status === 'pending') {
     html += '<p style="color:var(--muted);font-weight:600;font-size:13.5px;margin:13px 0 0">Drive access will appear here after payment confirmation.</p>';
   } else {
-    html += '<p style="color:#b30f2e;font-weight:700;font-size:13.5px;margin:13px 0 0">This order was rejected. Please contact support if you already paid.</p>';
+    html += '<p style="color:#ff6b7a;font-weight:700;font-size:13.5px;margin:13px 0 0">This order was rejected. Please contact support if you already paid.</p>';
   }
   return html + '</div>';
 }
@@ -1502,14 +1514,14 @@ function salesChartSvg(series, days) {
   const area = pad + ',' + (h - 28) + ' ' + points + ' ' + x(data.length - 1).toFixed(1) + ',' + (h - 28);
   const labelIdx = [0, Math.floor(data.length / 2), data.length - 1];
   return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto" role="img" aria-label="Sales chart">' +
-    '<defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5cff" stop-opacity=".28"/><stop offset="1" stop-color="#0b5cff" stop-opacity="0"/></linearGradient></defs>' +
+    '<defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#39ff14" stop-opacity=".28"/><stop offset="1" stop-color="#39ff14" stop-opacity="0"/></linearGradient></defs>' +
     [0.25, 0.55, 0.85].map((f) => '<line x1="' + pad + '" x2="' + (w - pad) + '" y1="' + (h - 28 - f * (h - 58)) + '" y2="' + (h - 28 - f * (h - 58)) + '" stroke="#e3ebf7" stroke-width="1.5"/>').join('') +
     '<polygon points="' + area + '" fill="url(#chartFill)"/>' +
-    '<polyline points="' + points + '" fill="none" stroke="#0b5cff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-    data.map((d, i) => d.sales > 0 ? '<circle cx="' + x(i) + '" cy="' + y(d.sales) + '" r="4.5" fill="#fff" stroke="#0b5cff" stroke-width="3"><title>' + d.date + ': ' + taka(d.sales) + '</title></circle>' : '').join('') +
-    labelIdx.map((i) => '<text x="' + x(i) + '" y="' + (h - 6) + '" text-anchor="middle" font-family="Nunito,sans-serif" font-size="13" font-weight="700" fill="#64748f">' +
+    '<polyline points="' + points + '" fill="none" stroke="#39ff14" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    data.map((d, i) => d.sales > 0 ? '<circle cx="' + x(i) + '" cy="' + y(d.sales) + '" r="4.5" fill="#fff" stroke="#39ff14" stroke-width="3"><title>' + d.date + ': ' + taka(d.sales) + '</title></circle>' : '').join('') +
+    labelIdx.map((i) => '<text x="' + x(i) + '" y="' + (h - 6) + '" text-anchor="middle" font-family="Nunito,sans-serif" font-size="13" font-weight="700" fill="#7fae88">' +
       new Date(data[i].date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</text>').join('') +
-    '<text x="' + pad + '" y="18" font-family="Nunito,sans-serif" font-size="13" font-weight="800" fill="#64748f">Max ' + taka(max) + ' / day</text></svg>';
+    '<text x="' + pad + '" y="18" font-family="Nunito,sans-serif" font-size="13" font-weight="800" fill="#7fae88">Max ' + taka(max) + ' / day</text></svg>';
 }
 function adminDashboardHtml() {
   const d = state.adminData, st = d.stats;
@@ -1964,9 +1976,9 @@ async function refreshStore() {
 async function init() {
   // /admin path (no hash) opens the admin screen directly
   if (location.pathname === '/admin' && !location.hash) history.replaceState(null, '', '/#/admin');
-  $('#app').innerHTML = skeletonHomeHtml();
+  $('#app').innerHTML = bootLoaderHtml();
   try {
-    await Promise.all([refreshStore(), new Promise((res) => setTimeout(res, REDUCED_MOTION ? 0 : 420))]);
+    await refreshStore();
   } catch (e) {
     $('#app').innerHTML = '<div class="wrap"><div class="panel empty" style="margin-top:40px"><h3>Store is starting…</h3><p>Please wait a moment and refresh.</p><button class="btn btn-primary" onclick="location.reload()" style="margin-top:14px">Refresh</button></div></div>';
     return;
