@@ -861,7 +861,9 @@ function lightHeroHtml(flash, featured) {
   return '<section class="light-hero">' +
     '<div class="hero-grid"><div class="hero-copy">' +
     '<p class="hero-kicker">Premium apps</p>' +
-    '<h1 class="unlock-word" id="unlock-word" aria-label="UNLOCK">UNLOCK</h1>' +
+    '<h1 class="unlock-word" id="unlock-word" aria-label="UNLOCK">' +
+    '<span class="unlock-un" aria-hidden="true">UN</span>' +
+    '<span class="unlock-lock" aria-hidden="true">LOCK</span></h1>' +
     '<p class="hero-sub-bn hero-reveal-2">Only for Android device</p>' +
     '<div class="hero-ctas hero-reveal-3">' +
     '<a class="btn btn-main btn-press" href="#shop" data-scroll-shop><span>অ্যাপ দেখুন</span>' +
@@ -945,17 +947,21 @@ function homeHtml() {
 
 /* v37 load animation (Jan's reference, 240fps grid): card + fan
    already present; bottom-nav pill widens from a small centred
-   pill (~0-0.8s, items fade in, Search last); UNLOCK fades from
-   translucent to solid in place (~0.4-1.4s, no letter jump);
-   small copy/button/trust fade last, all still by ~1.8s.
+   pill (~0-0.8s, items fade in, Search last); small
+   copy/button/trust fade last, all still by ~1.8s.
+   v39: headline starts as LOCK, then UN joins on the left and
+   LOCK slides calmly right into place — UNLOCK by ~1.0s.
    Ease-out only, no spring/bounce/flash. Plays once on first
    home render; class removed after so re-renders never replay.
-   Text/nav stay in the HTML, readable if JS fails. */
+   The DOM word is always UNLOCK (aria-label too, spans
+   aria-hidden), so reduced motion / JS failure shows UNLOCK. */
 let heroRevealed = false;
 function initHeroReveal() {
   const h = $('#unlock-word');
   if (!h || heroRevealed || REDUCED_MOTION) return;
   heroRevealed = true;
+  const un = h.querySelector('.unlock-un');
+  if (un && un.offsetWidth) h.style.setProperty('--un-w', un.offsetWidth + 'px');
   document.body.classList.add('load-anim');
   setTimeout(() => document.body.classList.remove('load-anim'), 2000);
 }
@@ -963,7 +969,7 @@ function initHeroReveal() {
 function initHero3d() {
   const host = $('#hero-3d');
   if (!host || REDUCED_MOTION) return;
-  const load = () => import('/hero3d.js?v=37').catch(() => {});
+  const load = () => import('/hero3d.js?v=39').catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1200 });
   else setTimeout(load, 350);
 }
