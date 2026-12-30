@@ -3126,8 +3126,8 @@ body.reveal-on [data-reveal].in{opacity:1;transform:none}
   gap:8px;margin:0 0 4px -6px;z-index:2}
 .hero-icon{width:clamp(78px,19vw,124px);transform:rotate(-4deg);
   box-shadow:0 16px 34px rgba(20,20,20,.20);border-radius:24%}
-.hero-icon svg > rect:first-of-type{fill:#171a20}
-.hero-icon svg text{fill:#fff;font-size:108px}
+.hero-icon svg:not(.brand-logo) > rect:first-of-type{fill:#171a20}
+.hero-icon svg:not(.brand-logo) text{fill:#fff;font-size:108px}
 .hero-sample{position:static}
 .hero-sub-bn{margin-top:22px}
 @media(max-width:560px){
@@ -3439,8 +3439,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{
 body:has(.home-wrap){background:transparent!important}
 html:has(.home-wrap){background:var(--c-dark)}
 .hero-fallback .hero-icon{background:#eef3ec;box-shadow:0 14px 30px rgba(28,28,28,.12)}
-.hero-fallback .hero-icon svg>rect:first-of-type{fill:#eef3ec}
-.hero-fallback .hero-icon svg text{fill:#22303e;font-size:84px}
+.hero-fallback .hero-icon svg:not(.brand-logo)>rect:first-of-type{fill:#eef3ec}
+.hero-fallback .hero-icon svg:not(.brand-logo) text{fill:#22303e;font-size:84px}
 @media(max-width:759px){html:has(.home-wrap){background:var(--c-card)}}
 /* v35 fixes 2: title row static above card, readable on dark */
 @media(min-width:760px){
@@ -4013,3 +4013,31 @@ body.load-anim .hero-kicker{animation-delay:2s}
 body.load-anim .hero-reveal-2{animation-delay:2.08s}
 body.load-anim .hero-reveal-3{animation-delay:2.16s}
 body.load-anim .unlock-underline{animation-delay:2.05s}
+
+/* v54 (Jan: old logos remained + refresh flash): brand tiles
+   render true everywhere from the first frame. Neutralise the
+   old hero-fallback recolour rules that forced generic tiles. */
+.hero-fallback .hero-icon svg.brand-logo>rect:first-of-type,
+.hero-icon svg.brand-logo>rect:first-of-type{fill:initial}
+.hero-fallback .hero-icon svg.brand-logo text,
+.hero-icon svg.brand-logo text{fill:#fff}
+.app-icon svg.brand-logo,.hero-icon svg.brand-logo,
+.detail-hero-icon svg.brand-logo,.cart-thumb svg.brand-logo,
+.order-thumb svg.brand-logo,.td-thumb svg.brand-logo{
+  display:block;width:100%;height:100%}
+.app-icon img,.detail-hero-icon img,.cart-thumb img,
+.order-thumb img,.hero-icon img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* v55 (Jan: bottom bar locked after opening): once expanded
+   the bar never lifts or moves on tab change / page change.
+   Its bottom is fixed without the visual-viewport offset
+   (that offset lifted it when the phone toolbar/keyboard
+   state changed on tab clicks); no entrance animation
+   replays on re-render; only the active pill slides.
+   Load behaviour unchanged: Search-only first, first scroll
+   opens it slowly and smoothly. */
+.bottom-nav.nav-expanded{
+  bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;
+  transform:none!important;animation:none!important}
+@media(max-width:380px){
+  .bottom-nav.nav-expanded{left:8px;right:8px}}

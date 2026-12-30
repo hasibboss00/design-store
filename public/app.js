@@ -55,66 +55,6 @@ function icon(name, size) {
   const s = size || 22;
   return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.grid) + '</svg>';
 }
-/* ---------- product preview art (CSS/SVG, no external images) ---------- */
-let artSeq = 0;
-function productArt(p) {
-  if (p.image) return '<img src="' + p.image + '" alt="' + esc(p.name) + '" loading="lazy">';
-  const id = 'ag' + (++artSeq);
-  const art = p.art || 'generic';
-  const defs = (c1, c2, c3) => '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset=".55" stop-color="' + c2 + '"/><stop offset="1" stop-color="' + (c3 || c2) + '"/></linearGradient></defs>';
-  const wrap = (inner) => '<svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(p.name) + '">' + inner + '</svg>';
-  if (art === 'youtube') return wrap(defs('#3d0505', '#8f0d18', '#1a0202') +
-    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="278" cy="24" r="86" fill="#ff2233" opacity=".22"/><circle cx="26" cy="196" r="70" fill="#ff2233" opacity=".16"/>' +
-    '<rect x="96" y="34" width="104" height="72" rx="18" fill="#ff1f2e"/><path d="M138 52l34 18-34 18z" fill="#fff"/>' +
-    '<text x="160" y="146" text-anchor="middle" font-family="Nunito,sans-serif" font-size="37" font-weight="900" fill="#fff">YouTube</text>' +
-    '<text x="160" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-size="31" font-weight="900" fill="#ff4655">Premium</text>');
-  if (art === 'facebook') return wrap(defs('#0b5cff', '#063a9e', '#041f57') +
-    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="292" cy="196" r="92" fill="#38b6ff" opacity=".25"/>' +
-    '<circle cx="104" cy="105" r="56" fill="#1877f2"/><text x="104" y="140" text-anchor="middle" font-family="Nunito,sans-serif" font-size="86" font-weight="900" fill="#fff">f</text>' +
-    '<text x="182" y="98" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#fff">Facebook</text>' +
-    '<text x="182" y="132" font-family="Nunito,sans-serif" font-size="24" font-weight="800" fill="#bcd9ff">Premium</text>');
-  if (art === 'eid') return wrap(defs('#7b1fa2', '#4a0e6e', '#24043d') +
-    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="272" cy="42" r="24" fill="#ffd54f" opacity=".9"/><circle cx="262" cy="36" r="21" fill="#5e1785"/>' +
-    '<text x="34" y="84" font-family="Nunito,sans-serif" font-size="46" font-weight="900" fill="#fff">PREMIUM</text>' +
-    '<text x="34" y="128" font-family="Nunito,sans-serif" font-size="40" font-weight="900" fill="#f3d9ff">APP</text>' +
-    '<path d="M150 210v-38a34 34 0 0 1 68 0v38zM176 138v-16m0 0-7 9m7-9 7 9" fill="#17032b" stroke="#17032b" stroke-width="5"/>' +
-    '<path d="M238 210v-58h14v58zM228 210v-44h12v44zM96 210v-30a20 20 0 0 1 40 0v30z" fill="#17032b"/>');
-  if (art === 'instagram') return wrap(defs('#feda75', '#d62976', '#4f5bd5') +
-    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="300" cy="20" r="70" fill="#fff" opacity=".14"/>' +
-    '<rect x="56" y="48" width="104" height="104" rx="30" fill="none" stroke="#fff" stroke-width="9"/><circle cx="108" cy="100" r="26" fill="none" stroke="#fff" stroke-width="9"/><circle cx="140" cy="68" r="7" fill="#fff"/>' +
-    '<text x="182" y="98" font-family="Nunito,sans-serif" font-size="28" font-weight="900" fill="#fff">Instagram</text>' +
-    '<text x="182" y="134" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#ffe3f1">Premium</text>');
-  if (art === 'logo') return wrap(defs('#041007', '#0b3d16', '#f0f0f0') +
-    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="160" cy="92" r="52" fill="none" stroke="#7dff57" stroke-width="4" stroke-dasharray="6 8"/>' +
-    '<path d="M160 52l34 40-34 40-34-40z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="92" r="11" fill="#7dff57"/>' +
-    '<text x="160" y="182" text-anchor="middle" font-family="Nunito,sans-serif" font-size="25" font-weight="900" fill="#fff" letter-spacing="3">PREMIUM APP</text>');
-  const appArt = (c1, c2, glyph, name, sub, glyphFill) => wrap(defs(c1, c2, '#020604') +
-    '<rect width="320" height="210" fill="url(#' + id + ')"/>' +
-    '<circle cx="286" cy="18" r="82" fill="#39ff14" opacity=".14"/><circle cx="22" cy="198" r="64" fill="#fff" opacity=".08"/>' +
-    '<rect x="118" y="26" width="84" height="84" rx="24" fill="rgba(0,0,0,.42)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>' +
-    '<text x="160" y="88" text-anchor="middle" font-family="Nunito,sans-serif" font-size="52" font-weight="900" fill="' + (glyphFill || '#fff') + '">' + glyph + '</text>' +
-    '<text x="160" y="152" text-anchor="middle" font-family="Nunito,sans-serif" font-size="30" font-weight="900" fill="#fff">' + name + '</text>' +
-    '<text x="160" y="182" text-anchor="middle" font-family="Nunito,sans-serif" font-size="19" font-weight="800" fill="#b8ffc0">' + sub + '</text>');
-  if (art === 'capcut') return appArt('#0b1220', '#1e3a5f', '✂', 'CapCut', 'Pro');
-  if (art === 'netflix') return appArt('#1a0205', '#5c060d', 'N', 'Netflix', 'Premium', '#ff2e3e');
-  if (art === 'chatgpt') return appArt('#04231c', '#0b5c46', '◎', 'ChatGPT', 'Plus', '#7dffd4');
-  if (art === 'spotify') return appArt('#03170a', '#0d5c26', '♫', 'Spotify', 'Premium', '#39ff6a');
-  if (art === 'canva') return appArt('#1b0b3d', '#5b2ee5', 'C', 'Canva', 'Pro', '#a8e6ff');
-  if (art === 'vpn') return appArt('#04182e', '#0b4a7a', '⛰', 'NordVPN', 'Premium', '#8fd0ff');
-  if (art === 'bundle') return wrap(defs('#0b5cff', '#5b2ee5', '#c2189e') +
-    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="34" cy="26" r="66" fill="#fff" opacity=".13"/><circle cx="300" cy="196" r="76" fill="#fff" opacity=".12"/>' +
-    '<g transform="translate(122,34) scale(3.2)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></g>' +
-    '<text x="160" y="168" text-anchor="middle" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#fff">APP BUNDLE</text>' +
-    '<text x="160" y="194" text-anchor="middle" font-family="Nunito,sans-serif" font-size="15" font-weight="800" fill="#d9e8ff">Premium apps together</text>');
-  return wrap(defs('#041007', '#0b3d16', '#f0f0f0') +
-    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="272" cy="30" r="76" fill="#fff" opacity=".14"/>' +
-    '<g transform="translate(118,48) scale(3.5)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></g>' +
-    '<text x="160" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-size="21" font-weight="900" fill="#fff">Premium App</text>');
-}
-
-
-/* ---------- bare floating app icon art (Decrypt-to-Open) ---------- */
-/* Customer-facing name: clean, never snake_case, never "Sample:" */
 function displayName(p) {
   const raw = typeof p === 'string' ? p : (p && p.name) || 'App';
   return String(raw).replace(/^Sample:\s*/i, '').trim() || 'App';
@@ -127,32 +67,102 @@ function cleanDetails(text) {
 function chipLabel(name) {
   return String(name || '').replace(/\s+Apps$/i, '').trim();
 }
+let artSeq = 0;
+/* ---------- brand logos (v54: real, recognisable marks) ----------
+   One logo system everywhere: hero fan + fallback, cards,
+   detail, cart, orders, search, admin thumbs. Admin-uploaded
+   image (p.image) always wins. Art is inferred from the name
+   when the stored art key is missing/old, so no old generic
+   letter tile can flash or remain. Inline SVG = first frame
+   already shows the new logo, nothing loads in later. */
+function brandKey(p) {
+  const art = String((p && p.art) || '').toLowerCase();
+  const known = ['capcut','netflix','chatgpt','vpn','spotify','canva','youtube','facebook','instagram','bundle','eid'];
+  if (known.includes(art)) return art;
+  const n = String((p && p.name) || '').toLowerCase();
+  if (/capcut/.test(n)) return 'capcut';
+  if (/netflix/.test(n)) return 'netflix';
+  if (/chatgpt|openai/.test(n)) return 'chatgpt';
+  if (/nord|vpn/.test(n)) return 'vpn';
+  if (/spotify/.test(n)) return 'spotify';
+  if (/canva/.test(n)) return 'canva';
+  if (/youtube/.test(n)) return 'youtube';
+  if (/facebook/.test(n)) return 'facebook';
+  if (/instagram/.test(n)) return 'instagram';
+  if (/bundle/.test(n)) return 'bundle';
+  return art || 'generic';
+}
+/* Inner drawing for a 200x200 brand tile. */
+function brandInner(key, id, letter) {
+  const bg = (fill) => '<rect width="200" height="200" fill="' + fill + '"/>';
+  if (key === 'capcut') return bg('#000') +
+    '<path d="M52 40h34l62 78v42h-34L52 82z" fill="#fff"/>' +
+    '<path d="M148 40h-34L52 118v42h34l62-78z" fill="#fff" opacity=".92"/>' +
+    '<path d="M52 40h34l18 23-17 21zM148 160h-34l-18-23 17-21z" fill="#000"/>';
+  if (key === 'netflix') return bg('#000') +
+    '<path d="M62 38h26v124H62z" fill="#b00610"/>' +
+    '<path d="M112 38h26v124h-26z" fill="#e50914"/>' +
+    '<path d="M62 38l76 124h-26L62 62z" fill="#e50914"/>' +
+    '<path d="M62 38l50 82v42L62 80z" fill="#f6121d" opacity=".55"/>';
+  if (key === 'chatgpt') {
+    let seg = '';
+    for (let i = 0; i < 6; i++) {
+      seg += '<g transform="rotate(' + (i * 60) + ' 100 100)">' +
+        '<path d="M100 34 L138 56 V96" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    }
+    return bg('#0d0d0d') + seg;
+  }
+  if (key === 'vpn') return bg('#16215c') +
+    '<path d="M28 142 L84 58 L112 102 L128 76 L174 142z" fill="#fff"/>' +
+    '<path d="M84 58 L112 102 L128 76 L174 142 H112z" fill="#4a7dff"/>' +
+    '<path d="M28 142 L84 58 L96 76 L58 142z" fill="#dbe6ff"/>';
+  if (key === 'spotify') return bg('#000') +
+    '<circle cx="100" cy="100" r="64" fill="#1ed760"/>' +
+    '<path d="M62 84c26-8 54-6 78 6M66 104c22-6 45-4 64 6M70 122c18-5 36-3 52 5" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round"/>';
+  if (key === 'canva') return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#00c4cc"/><stop offset=".55" stop-color="#5a32fa"/><stop offset="1" stop-color="#7d2ae8"/></linearGradient></defs>' +
+    bg('url(#' + id + ')') +
+    '<text x="100" y="142" text-anchor="middle" font-family="Georgia,\'Times New Roman\',serif" font-style="italic" font-size="118" font-weight="700" fill="#fff">C</text>';
+  if (key === 'youtube') return bg('#fff') +
+    '<rect x="34" y="56" width="132" height="90" rx="24" fill="#ff0033"/>' +
+    '<path d="M88 80l44 21-44 21z" fill="#fff"/>';
+  if (key === 'facebook') return bg('#1877f2') +
+    '<text x="100" y="168" text-anchor="middle" font-family="Nunito,sans-serif" font-size="150" font-weight="900" fill="#fff">f</text>';
+  if (key === 'instagram') return '<defs><linearGradient id="' + id + '" x1="0" y1="1" x2="1" y2="0">' +
+    '<stop offset="0" stop-color="#feda75"/><stop offset=".45" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs>' +
+    bg('url(#' + id + ')') +
+    '<rect x="48" y="48" width="104" height="104" rx="30" fill="none" stroke="#fff" stroke-width="10"/>' +
+    '<circle cx="100" cy="100" r="26" fill="none" stroke="#fff" stroke-width="10"/>' +
+    '<circle cx="134" cy="66" r="8" fill="#fff"/>';
+  if (key === 'bundle') return bg('#101418') +
+    '<g><rect x="34" y="34" width="60" height="60" rx="16" fill="#000" stroke="#2a2f36"/><path d="M52 48h10v32H52zM70 48h10v32H70zM52 48l28 32h-10L52 56z" fill="#e50914"/></g>' +
+    '<g><rect x="106" y="34" width="60" height="60" rx="16" fill="#000" stroke="#2a2f36"/><circle cx="136" cy="64" r="19" fill="#1ed760"/><path d="M124 58c8-3 17-2 24 2M126 66c7-2 14-1 20 2" stroke="#000" stroke-width="4" fill="none" stroke-linecap="round"/></g>' +
+    '<g><rect x="34" y="106" width="60" height="60" rx="16" fill="#fff"/><rect x="46" y="124" width="36" height="25" rx="7" fill="#ff0033"/><path d="M60 130l13 6-13 6z" fill="#fff"/></g>' +
+    '<g><rect x="106" y="106" width="60" height="60" rx="16" fill="#5a32fa"/><text x="136" y="152" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="40" font-weight="700" fill="#fff">C</text></g>';
+  if (key === 'eid') return bg('#3d1466') +
+    '<circle cx="104" cy="96" r="52" fill="#ffd54f"/><circle cx="128" cy="82" r="46" fill="#3d1466"/>' +
+    '<path d="M150 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffd54f"/>';
+  return bg('#14181d') +
+    '<text x="100" y="136" text-anchor="middle" font-family="Nunito,sans-serif" font-size="92" font-weight="900" fill="#fff">' + letter + '</text>' +
+    '<circle cx="146" cy="142" r="10" fill="#178a50"/>';
+}
 function appIconArt(p) {
-  if (p.image) return '<img src="' + p.image + '" alt="" loading="lazy">';
-  const id = 'ag' + (++artSeq);
-  const clean = String(p.name || 'App').replace(/^Sample:\s*/i, '');
+  if (p.image) return '<img src="' + p.image + '" alt="" loading="lazy" decoding="async">';
+  const clean = displayName(p);
   const letter = esc((clean.match(/[A-Za-z0-9]/) || ['A'])[0].toUpperCase());
-  const styles = {
-    capcut: ['#e8eef4', '#f4f7fa', '✂', '#22303e'],
-    netflix: ['#f6e3e4', '#fbf0f0', 'N', '#8c1d24'],
-    chatgpt: ['#e2f0e8', '#f0f7f2', '◎', '#14532d'],
-    spotify: ['#e0f2e2', '#eff8f0', '♫', '#14632e'],
-    canva: ['#e3eef7', '#f0f6fb', 'C', '#1d4e6b'],
-    vpn: ['#e4edf5', '#f1f6fa', '⛰', '#24506e'],
-    youtube: ['#f7e4e2', '#fbf1f0', '▶', '#8c2620'],
-    facebook: ['#e4ebf7', '#f1f5fb', 'f', '#24457a'],
-    instagram: ['#f5e6ef', '#faf2f7', '◎', '#7a2d5c'],
-    bundle: ['#eceae2', '#f6f4ec', '✦', '#3d3a2e'],
-    logo: ['#e9efe6', '#f4f7f1', '◆', '#33502e'],
-    eid: ['#efe9f5', '#f7f3fb', '☾', '#4c3570'],
-  };
-  const st = styles[p.art] || ['#eceae2', '#f6f4ec', letter, '#33302a'];
-  return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(clean) + '">' +
-    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
-    '<stop offset="0" stop-color="' + st[1] + '"/><stop offset="1" stop-color="' + st[0] + '"/></linearGradient></defs>' +
-    '<rect width="200" height="200" fill="url(#' + id + ')"/>' +
-    '<rect x="1" y="1" width="198" height="198" rx="52" fill="none" stroke="rgba(20,20,20,.08)" stroke-width="2"/>' +
-    '<text x="100" y="130" text-anchor="middle" font-family="Nunito,sans-serif" font-size="84" font-weight="900" fill="' + st[3] + '">' + st[2] + '</text></svg>';
+  const id = 'bg' + (++artSeq);
+  return '<svg class="brand-logo" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(clean) + '">' +
+    brandInner(brandKey(p), id, letter) + '</svg>';
+}
+/* Wide preview (admin thumbs): same brand tile, centred. */
+function productArt(p) {
+  if (p.image) return '<img src="' + p.image + '" alt="' + esc(displayName(p)) + '" loading="lazy" decoding="async">';
+  const clean = displayName(p);
+  const letter = esc((clean.match(/[A-Za-z0-9]/) || ['A'])[0].toUpperCase());
+  const id = 'bg' + (++artSeq);
+  return '<svg class="brand-logo" viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(clean) + '">' +
+    '<rect width="320" height="210" fill="#101418"/>' +
+    '<g transform="translate(85,30) scale(.75)">' + brandInner(brandKey(p), id, letter) + '</g></svg>';
 }
 
 /* ---------- state ---------- */
@@ -788,11 +798,7 @@ function bindChrome() {
         glidePill(navIn, a, 'nav-glider');
       }
     }
-    if (!REDUCED_MOTION) {
-      a.classList.remove('nav-jelly'); void a.offsetWidth; a.classList.add('nav-jelly');
-      const sc = $('.nav-search', a);
-      if (sc) { sc.classList.remove('echo-ring'); void sc.offsetWidth; sc.classList.add('echo-ring'); }
-    }
+    /* v55: no jelly/echo — bar locked in place, pill only slides */
     const target = a.getAttribute('href');
     if (target && location.hash === target) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }));
@@ -1058,7 +1064,7 @@ function initHeroReveal() {
 function initHero3d() {
   const host = $('#hero-3d');
   if (!host || REDUCED_MOTION) return;
-  const load = () => import('/hero3d.js?v=49').catch(() => {});
+  const load = () => import('/hero3d.js?v=55').catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1200 });
   else setTimeout(load, 350);
 }

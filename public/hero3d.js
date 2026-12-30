@@ -48,7 +48,7 @@ function textureFor(item) {
       roundedRectPath(x, pad, pad, box, box, 92);
       x.clip();
       x.fillStyle = '#f4f7f4'; x.fillRect(pad, pad, box, box);
-      try { x.filter = 'saturate(1.95) contrast(1.18)'; } catch (e) { /* older canvas */ }
+      /* brand colours true: no saturation filter (v54) */
       x.drawImage(img, (S - w) / 2, (S - h) / 2, w, h);
       x.restore();
       /* icon tile edge + glass sheen baked lightly into the face */
