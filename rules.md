@@ -352,3 +352,74 @@ a literal reading of a rule.
   black Search button unchanged, never covered; Search-only
   load and slow scroll-expand unchanged (pill hidden while
   collapsed). Reduced motion: pill moves at once. Assets v48.
+
+## v49 (2026-12-31, Jan's grid reference video)
+- Product grids (Flash Sale, সব অ্যাপ, products page) arrive
+  column by column like Jan's reference: middle/leading
+  column rises whole first, side columns lag half-hidden
+  below and rise into place on scroll; name/price details
+  fade in after the card settles. Mobile 2 columns: left
+  leads, right lags. Scroll-position driven and reversible,
+  transform/opacity only in the one rAF loop, sharp, calm
+  ease-out, no bounce/flash/blur; clicks/buying path never
+  blocked. Reduced motion / no JS: all cards visible still.
+  Padlock-U UNLOCK, waves, underline, nav pill, Search-only
+  load, SAMPLE, Flash/Featured hiding, Drive secrecy intact.
+  Assets v49.
+
+## v50 (2026-12-31, Human NOT PASS v49: solid scrolled header)
+- Header is transparent only at the very top, over the green
+  hero waves. Once scrolled past 24px (body.header-scrolled,
+  set in app.js), it turns opaque off-white (#fbfbf8) with a
+  hairline and soft shadow, so card names/prices passing
+  underneath never show through or tangle with "App Store.".
+  Scrolling back to the top restores the transparent hero
+  header. Desktop home header is sticky with the same solid
+  scrolled bar (dark logo/pill on it). Reduced motion: the
+  background change has no fade. Grid parallax, padlock-U,
+  waves, underline, nav pill and Search-only load unchanged.
+  Assets v50.
+
+## v51 (2026-12-31, Jan NOT PASS fix: premium padlock U)
+- Live complaint: padlock half-cut, U looked stuck on, no
+  premium feel. Now a glossy inline-SVG padlock (metal
+  gradient shackle, glossy body, green keyhole, soft shadow,
+  no image download) appears whole and centred in frame —
+  nothing cut at 390px. Its shackle flips into the U and
+  that same shackle stays as UNLOCK's U at the letters' own
+  cap height (.72em), stroke (.16em) and baseline; green
+  edge is a hairline only, not a visible border. NLOCK,
+  kicker, sub, button and underline join after it settles.
+  Reduced motion / no JS: UNLOCK still. Waves, pill,
+  Search-only, grid parallax, solid scrolled header, one
+  button, fan, SAMPLE, Drive secrecy unchanged. Assets v51.
+
+## v52 (2026-12-31, Jan: delete home search section + bottom waves)
+- Home "কোন অ্যাপটা খুঁজছেন?" section deleted whole: title,
+  search box, category pills, stock toggle, sort dropdown.
+  Hero button now scrolls to Flash Sale (or all apps).
+  Bottom-nav Search opens the products search page
+  (#/products?focus=search, input auto-focused, search works
+  there); Category opens #/products with its pills.
+- Background bottom-left and bottom-right green waves
+  removed; top green corner unchanged, pale fan glow kept.
+  Padlock U, underline, nav pill, Search-only load, grid
+  parallax, solid scrolled header, SAMPLE, Drive secrecy
+  unchanged. Assets v52.
+
+## v53 (2026-12-31, Human NOT PASS v51+v52: tall U, no jump)
+- U was flat (~half the letters' height, floating): the SVG
+  viewBox 100x72 letterboxed inside its .80x.72em box. Now
+  viewBox 78x72 in a .78x.70em box; shackle
+  path M10 0 V38 A29 26 0 0 0 68 38 V0 with stroke 16
+  (.16em), outer top y=0 and outer bottom y=72, so the same
+  shackle stands full cap height (.70em) on the baseline —
+  same height, stroke and line as NLOCK, no stuck-on look,
+  green edge hairline only.
+- No jump: the shackle flips WHILE travelling smoothly from
+  screen centre to its UNLOCK place (one continuous 2.4s
+  ease, travel 34%-84%, flip 32%-80%); NLOCK joins as it
+  arrives. Padlock whole/centred, search section deleted,
+  bottom green corners removed, top corner, grid parallax,
+  solid header, nav pill, Search-only, underline, SAMPLE,
+  Drive secrecy unchanged. Assets v53.
