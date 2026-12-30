@@ -1000,11 +1000,16 @@ function homeShopList() {
   return sortProducts(list, state.homeSort || 'discount');
 }
 function lightHeroHtml(flash, featured) {
-  const pool = (featured.length ? featured : state.products.filter((p) => p.stock)).slice(0, 5);
+  /* v58: every app rides the carousel — admin-added apps join
+     automatically, no code change. Featured first, then the
+     rest; ring repeats only to fill 16 slots when fewer apps. */
+  const seen = new Set();
+  const pool = [...featured, ...state.products]
+    .filter((p) => !seen.has(p.id) && seen.add(p.id));
   const anySample = pool.some(isSample);
-  const fanData = encodeURIComponent(JSON.stringify(pool.map((p) => ({
-    name: displayName(p), image: p.image || '', svg: p.image ? '' : appIconArt(p),
-  }))));
+  const slotCount = Math.max(16, pool.length);
+  const slots = pool.length
+    ? Array.from({ length: slotCount }, (_, i) => pool[i % pool.length]) : [];
   return '<section class="light-hero">' +
     '<div class="hero-grid"><div class="hero-copy">' +
     '<p class="hero-kicker">Premium apps</p>' +
@@ -1042,10 +1047,18 @@ function lightHeroHtml(flash, featured) {
     (flash.length
       ? '<a class="text-link" href="#flash-sale" data-scroll-flash>Flash Sale দেখুন</a>' : '') +
     '</div></div>' +
-    '<div class="hero-3d" id="hero-3d" data-icons="' + fanData + '" aria-hidden="true">' +
-      '<div class="hero-fallback">' + pool.slice(0, 3).map((p, i) =>
-        '<span class="hero-icon hero-icon-' + i + '">' + appIconArt(p) + '</span>').join('') +
-      '</div>' +
+    '<div class="hero-carousel" id="hero-carousel">' +
+      '<div class="hero-cylinder-scene" id="hero-cylinder-scene" role="group" ' +
+        'aria-label="Premium apps carousel. Drag to turn.">' +
+        '<div class="hero-cylinder-ring" id="hero-cylinder-ring">' +
+        slots.map((p, i) =>
+          '<a class="hero-cylinder-card" data-slot="' + i + '" href="#/product/' + p.id + '" ' +
+            'aria-label="' + esc(displayName(p)) + '">' +
+            '<span class="hero-cylinder-logo">' + appIconArt(p) + '</span>' +
+            '<span class="hero-cylinder-name">' + esc(displayName(p)) + '</span>' +
+          '</a>').join('') +
+        '</div></div>' +
+      '<button type="button" class="hero-carousel-skip" id="hero-carousel-skip">Skip</button>' +
       (anySample ? '<span class="sample-label hero-sample">SAMPLE</span>' : '') +
     '</div></div></section>';
 }
@@ -1129,13 +1142,157 @@ function initHeroReveal() {
   document.body.classList.add('load-anim');
   setTimeout(() => document.body.classList.remove('load-anim'), 2700);
 }
-/* v35 directive 5: Three.js loads after the text, home only. */
-function initHero3d() {
-  const host = $('#hero-3d');
-  if (!host || REDUCED_MOTION) return;
-  const load = () => import('/hero3d.js?v=55').catch(() => {});
-  if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1200 });
-  else setTimeout(load, 350);
+/* v58 (Jan prompt): hero app cards on the inside of a CSS-3D
+   cylinder — no WebGL/Three.js, no sky/background change.
+   Two motion values drive everything: formation (cards dealt
+   from one stack around the ring, ~2.6s) and expansion (small
+   ring seen from above/outside -> large ring from inside,
+   ~1.9s strong ease). One pure pose function carries it.
+   Adapted to the shop: app cards (not video), no loader
+   counter, page scroll is never locked; vertical wheel still
+   scrolls the page, horizontal wheel / drag / swipe turn it. */
+/* reelPose:start */
+function reelPose(angle, formation, scene) {
+  const slotAngle = scene.slotAngle;
+  const order = Math.min(Math.abs(slotAngle), 360 - Math.abs(slotAngle)) / 180;
+  const local = Math.min(1, Math.max(0, formation * 1.45 - order * 0.45));
+  const dealt = 1 - Math.pow(1 - local, 3); /* ease-out cubic */
+  const target = slotAngle + angle;
+  const start = 180 + angle;
+  let delta = ((target - start + 540) % 360) - 180;
+  if (slotAngle > 180) delta -= 360; /* deal travels around the ring */
+  const a = (start + delta * dealt) * Math.PI / 180;
+  const x = -Math.sin(a) * scene.radius;
+  const z = -Math.cos(a) * scene.radius;
+  const facing = Math.cos(a); /* 1 = far centre, -1 = nearest camera */
+  const appear = dealt <= 0 ? 0 : Math.min(1, dealt * 3) *
+    Math.min(1, Math.max(0, (facing + 0.28) / 0.5));
+  return {
+    x, z, yaw: a * 180 / Math.PI, scale: scene.scale,
+    appear, behindCamera: facing < -0.28,
+  };
+}
+/* reelPose:end */
+if (typeof window !== 'undefined') window.__reelPose = reelPose;
+let heroCarouselCleanup = null;
+function initHeroCarousel() {
+  const host = $('#hero-carousel');
+  const sceneEl = $('#hero-cylinder-scene');
+  const ring = $('#hero-cylinder-ring');
+  if (!host || !sceneEl || !ring) return;
+  if (heroCarouselCleanup) heroCarouselCleanup();
+  const cards = $$('.hero-cylinder-card', ring);
+  const skip = $('#hero-carousel-skip');
+  let formation = REDUCED_MOTION ? 1 : 0;
+  let expansion = REDUCED_MOTION ? 1 : 0;
+  let targetAngle = 0, angle = 0, velocity = 0;
+  let dragging = false, dragMoved = 0, lastX = 0, lastInteract = 0;
+  let raf = 0, startTime = performance.now(), lastTime = startTime;
+  let finished = REDUCED_MOTION;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeExpansion = (t) => t < 0.5
+    ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  function finishEntrance() {
+    formation = 1; expansion = 1; finished = true;
+    host.classList.add('is-settled');
+    if (skip) skip.hidden = true;
+  }
+  if (finished) finishEntrance();
+  function render(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+    lastTime = now;
+    if (!finished) {
+      const elapsed = (now - startTime) / 1000;
+      formation = Math.min(1, elapsed / 2.6);
+      if (formation >= 1) {
+        expansion = Math.min(1, (elapsed - 2.6) / 1.9);
+        if (expansion >= 1) finishEntrance();
+      }
+    }
+    if (!dragging && finished && !REDUCED_MOTION && now - lastInteract > 2500) {
+      targetAngle += dt * 3.2; /* slow idle spin */
+    }
+    /* spring: visible angle follows target, never snaps */
+    const stiffness = 42, damping = 11;
+    velocity += ((targetAngle - angle) * stiffness - velocity * damping) * dt;
+    angle += velocity * dt;
+    const e = easeExpansion(expansion);
+    const wide = host.clientWidth > 560;
+    /* more apps than 16: ring widens and cards shrink a little
+       so the cylinder stays clean at any count */
+    const crowd = Math.max(1, cards.length / 16);
+    const scene = {
+      radius: lerp(wide ? 260 : 195, (wide ? 430 : 340) * Math.sqrt(crowd), e),
+      scale: lerp(0.62, (wide ? 1.18 : 1.28) / Math.sqrt(crowd), e),
+    };
+    const tilt = lerp(-22, 0, e), roll = lerp(-14, 0, e);
+    const perspective = lerp(1000, wide ? 700 : 620, e);
+    sceneEl.style.perspective = perspective.toFixed(0) + 'px';
+    ring.style.transform = 'rotateZ(' + roll.toFixed(2) + 'deg) rotateX(' +
+      tilt.toFixed(2) + 'deg)';
+    cards.forEach((card, i) => {
+      const pose = reelPose(angle, formation,
+        { slotAngle: i * 360 / cards.length, ...scene });
+      const transform = 'translate(-50%,-50%) translate3d(' + pose.x.toFixed(1) +
+        'px,0,' + pose.z.toFixed(1) + 'px) rotateY(' + pose.yaw.toFixed(2) +
+        'deg) scale(' + pose.scale.toFixed(3) + ')';
+      if (card._poseTransform !== transform) {
+        card._poseTransform = transform;
+        card.style.transform = transform;
+      }
+      const opacity = pose.appear.toFixed(3);
+      if (card._poseOpacity !== opacity) {
+        card._poseOpacity = opacity;
+        card.style.opacity = opacity;
+      }
+      card.style.pointerEvents = pose.behindCamera || pose.appear < 0.35 ? 'none' : '';
+      card.tabIndex = pose.behindCamera ? -1 : 0;
+      card.style.zIndex = String(Math.round(pose.z + 1000));
+    });
+    if (document.body.contains(host)) raf = requestAnimationFrame(render);
+  }
+  raf = requestAnimationFrame(render);
+  const onPointerDown = (ev) => {
+    dragging = true; dragMoved = 0; lastX = ev.clientX;
+    lastInteract = performance.now();
+    sceneEl.setPointerCapture && ev.pointerId !== undefined &&
+      sceneEl.setPointerCapture(ev.pointerId);
+  };
+  const onPointerMove = (ev) => {
+    if (!dragging) return;
+    const dx = ev.clientX - lastX; lastX = ev.clientX;
+    dragMoved += Math.abs(dx);
+    targetAngle += dx * 0.28;
+    lastInteract = performance.now();
+  };
+  const onPointerUp = () => { dragging = false; lastInteract = performance.now(); };
+  const onClick = (ev) => {
+    if (dragMoved > 7) { ev.preventDefault(); ev.stopPropagation(); dragMoved = 0; }
+  };
+  const onWheel = (ev) => {
+    if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) {
+      ev.preventDefault();
+      targetAngle += ev.deltaX * 0.12;
+      lastInteract = performance.now();
+    } /* vertical wheel: page scrolls, never trapped */
+  };
+  const onKey = (ev) => {
+    if (ev.key === 'Escape' && !finished) finishEntrance();
+  };
+  const onFocusIn = () => { if (!finished) finishEntrance(); };
+  sceneEl.addEventListener('pointerdown', onPointerDown);
+  sceneEl.addEventListener('pointermove', onPointerMove);
+  sceneEl.addEventListener('pointerup', onPointerUp);
+  sceneEl.addEventListener('pointercancel', onPointerUp);
+  sceneEl.addEventListener('click', onClick, true);
+  sceneEl.addEventListener('wheel', onWheel, { passive: false });
+  sceneEl.addEventListener('focusin', onFocusIn);
+  document.addEventListener('keydown', onKey);
+  if (skip) skip.addEventListener('click', finishEntrance);
+  heroCarouselCleanup = () => {
+    cancelAnimationFrame(raf);
+    document.removeEventListener('keydown', onKey);
+  };
 }
 
 /* v49 (Jan's reference video): product grids arrive column by
@@ -1195,7 +1352,7 @@ function initScrollLinked() {
     document.documentElement.style.setProperty('--scroll-p', p.toFixed(3));
     const bg = $('.scroll-bg');
     if (bg) bg.style.transform = 'translateY(' + (window.scrollY * 0.12).toFixed(1) + 'px)';
-    const fg = $('#hero-3d');
+    const fg = $('#hero-carousel');
     if (fg && window.scrollY < vh) fg.style.transform = 'translateY(' + (window.scrollY * -0.06).toFixed(1) + 'px)';
     updateGridStagger(vh);
     const pin = $('#featured-pin'), car = $('#featured-carousel');
@@ -1231,7 +1388,7 @@ function initGridOverlay() {
 }
 function bindHome() {
   bindChrome(); bindCards(document); bindAccordions(document);
-  initHeroReveal(); initHero3d(); assignGridLag(); initScrollLinked(); initGridOverlay();
+  initHeroReveal(); initHeroCarousel(); assignGridLag(); initScrollLinked(); initGridOverlay();
   const homeSort = $('#home-sort');
   if (homeSort) homeSort.onchange = () => { state.homeSort = homeSort.value; render(); };
   const stockToggle = $('#home-stock-toggle');
