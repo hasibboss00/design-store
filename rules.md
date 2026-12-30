@@ -66,3 +66,4 @@ a literal reading of a rule.
   no selection for ~6s → apps retract into the emblem. Scrolling down
   without tapping still scrolls normally.
 - Default background effect is Code Rain (admin picker still available).
+- Bottom navigation is floating liquid glass (dark translucent hacker glass, backdrop blur/saturate, glossy refraction edge, neon-green active state, raised glass Search) with safe-area spacing and a solid fallback when backdrop-filter is unsupported.
