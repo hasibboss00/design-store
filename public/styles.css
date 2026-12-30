@@ -3174,3 +3174,319 @@ body.reveal-on [data-reveal].in{opacity:1;transform:none}
 .final-cta{background:#e9f0e7!important;border-radius:28px;padding:36px 26px!important;margin-top:52px}
 .final-cta-card{background:transparent;border-radius:0;padding:0;box-shadow:none}
 @media(min-width:760px){.final-cta{padding:48px 44px!important}}
+
+/* ============================================================
+   v34 scroll presentation = reference (Jan: "sob kisu same").
+   Reference measured on a 240fps grid (native 30fps, 20.8s):
+   hero ease-out 0-1.7s, hold ~1.1s, smooth scroll ~1.7s,
+   hold ~0.9s, scroll ~1.7s, hold, scroll ~1.7s, hold (bars
+   grow), carousel steps ~0.9-1.3s with holds, scroll to CTA,
+   hold, scroll to watermark footer, hold. No spring, pulse,
+   stagger or flash — sections arrive whole and stop.
+   ============================================================ */
+/* floating site card on a light backdrop with a calm green glow */
+body:has(.home-wrap){background:
+  radial-gradient(120% 520px at 50% -80px, rgba(120,220,165,.30), rgba(120,220,165,0) 62%),
+  radial-gradient(110% 460px at 50% 108%, rgba(120,220,165,.22), rgba(120,220,165,0) 60%),
+  #eef1ec!important}
+.home-wrap{background:#fbfbf8;border-radius:30px;margin:10px 10px 0;
+  padding:6px 18px calc(150px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 24px 60px rgba(23,110,64,.14),0 4px 16px rgba(30,28,20,.06)}
+@media(min-width:760px){
+  .home-wrap{max-width:1060px;margin:22px auto 0;border-radius:38px;padding:14px 44px 64px;
+    box-shadow:0 36px 90px rgba(23,110,64,.16),0 6px 20px rgba(30,28,20,.06)}
+}
+/* scroll rhythm: smooth scroll, section stops, scroll again.
+   Proximity only — a long grid never traps the buyer. */
+html:has(.home-wrap){scroll-snap-type:y proximity;scroll-behavior:smooth}
+.home-wrap>section,.home-wrap>.light-footer{scroll-snap-align:start;scroll-margin-top:86px}
+.home-wrap>#all-apps{scroll-snap-align:none}
+.home-wrap>.light-footer{scroll-snap-align:end}
+/* one calm ease-out arrival for every section, whole at once */
+body.reveal-on [data-reveal],
+body.reveal-on [data-reveal="left"],
+body.reveal-on [data-reveal="right"],
+body.reveal-on [data-reveal="zoom"]{
+  opacity:0;transform:translateY(26px);
+  transition:opacity .6s cubic-bezier(.22,.61,.21,1),transform .6s cubic-bezier(.22,.61,.21,1)}
+body.reveal-on .light-hero[data-reveal]{transform:translateY(18px);
+  transition-duration:.75s}
+body.reveal-on [data-reveal].in{opacity:1;transform:none}
+/* kill stagger / spring / pulse / flash on the home page */
+.home-wrap .card.rise,.home-wrap .app-card,.home-wrap .app-icon,
+.home-wrap .hero-icon,.home-wrap .search-expand{animation:none!important}
+.bottom-nav .nav-search{animation:none!important}
+.home-wrap .btn-press:active{transform:scale(.98)}
+/* carousel: step, then stop (mandatory snap, smooth glide) */
+.featured-carousel{scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch}
+.flash-row{scroll-snap-type:x proximity;scroll-behavior:smooth}
+/* how-it-works: step bar grows gently when the section lands */
+.how-progress{display:flex;gap:8px;margin:4px 0 18px}
+.how-progress span{flex:1;height:5px;border-radius:99px;background:#e6e9e1;position:relative;overflow:hidden}
+.how-progress span::after{content:'';position:absolute;inset:0;border-radius:99px;
+  background:var(--green);transform:scaleX(0);transform-origin:0 50%;
+  transition:transform .9s cubic-bezier(.22,.61,.21,1)}
+section.in .how-progress span:nth-child(1)::after{transform:scaleX(1);transition-delay:.1s}
+section.in .how-progress span:nth-child(2)::after{transform:scaleX(1);transition-delay:.55s}
+section.in .how-progress span:nth-child(3)::after{transform:scaleX(1);transition-delay:1s}
+body:not(.reveal-on) .how-progress span::after{transform:scaleX(1)}
+/* final CTA: white card pressed onto the big light card */
+.final-cta{background:#e9f0e7!important;border-radius:30px;padding:16px!important}
+.final-cta-card{background:#fff;border-radius:22px;padding:32px 26px;
+  box-shadow:0 14px 34px rgba(30,28,20,.10);
+  transform:translateY(12px);transition:transform .65s cubic-bezier(.22,.61,.21,1)}
+.final-cta.in .final-cta-card,body:not(.reveal-on) .final-cta-card{transform:none}
+@media(min-width:760px){.final-cta{padding:22px!important}.final-cta-card{padding:44px 40px}}
+/* reduced motion: no snap, no arrival, bar already full */
+@media(prefers-reduced-motion:reduce){
+  html:has(.home-wrap){scroll-snap-type:none;scroll-behavior:auto}
+  .featured-carousel,.flash-row{scroll-behavior:auto}
+  .how-progress span::after{transform:scaleX(1);transition:none}
+  .final-cta-card{transform:none;transition:none}
+}
+
+/* ============================================================
+   v35 Human NOT PASS v34 fixes: no fade/blur/reveal at all —
+   only the page scrolls, sharp at every frame like the
+   reference. Desktop: centred brand title + small pill above
+   one floating card with green glow spreading under it.
+   Mobile: full screen, no wasted side margins.
+   ============================================================ */
+/* 1) everything opaque and still from the first frame */
+[data-reveal],body.reveal-on [data-reveal],
+body.reveal-on [data-reveal="left"],body.reveal-on [data-reveal="right"],
+body.reveal-on [data-reveal="zoom"],body.reveal-on .light-hero[data-reveal]{
+  opacity:1!important;transform:none!important;transition:none!important;filter:none!important}
+.home-wrap .app-card,.home-wrap .hero-icon,.home-wrap .final-cta-card{
+  transition:none!important;animation:none!important;transform:none}
+.home-wrap .app-card:hover{transform:none}
+.final-cta-card{transform:none!important}
+.how-progress{display:none!important}
+/* carousel: clear step and stop, never fade/blur */
+.featured-carousel{scroll-snap-type:x mandatory;scroll-behavior:smooth}
+.featured-carousel>.app-card{opacity:1!important;filter:none!important}
+/* brand pill (home header) */
+.brand-pill{display:none}
+/* 3) mobile: full screen, card edge to edge */
+.home-wrap{margin:0;border-radius:0;padding:6px 16px calc(150px + env(safe-area-inset-bottom,0px));
+  box-shadow:none}
+body:has(.home-wrap){background:#fbfbf8!important}
+.header-home{background:#fbfbf8!important;border-bottom:1px solid rgba(232,229,221,.9)!important;box-shadow:none!important}
+@media(min-width:760px){
+  /* 2) desktop: continuous light backdrop, title + pill centred
+     above the floating card, green glow spreading under it */
+  body:has(.home-wrap){background:
+    radial-gradient(90% 640px at 50% 340px, rgba(110,215,160,.34), rgba(110,215,160,0) 68%),
+    linear-gradient(180deg,#f4f6f1 0%,#eef3ec 55%,#e9f1e8 100%)!important}
+  .header-home{background:transparent!important;border-bottom:0!important;box-shadow:none!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .header-home .header-in{max-width:1060px;position:relative;flex-direction:column;
+    align-items:center;justify-content:center;gap:8px;padding:26px 16px 14px}
+  .header-home .logo-name{font-family:Georgia,'Times New Roman',serif;font-size:32px;font-weight:700;letter-spacing:.01em}
+  .header-home .brand-pill{display:inline-flex;align-items:center;background:rgba(255,255,255,.85);
+    color:#3d3d38;font-size:12.5px;font-weight:800;letter-spacing:.04em;
+    padding:5px 14px;border-radius:999px;box-shadow:0 4px 14px rgba(30,28,20,.07)}
+  .header-home .header-spacer{display:none}
+  .header-home .top-avatar{position:absolute;top:50%;transform:translateY(-50%)}
+  .header-home .top-cart{right:64px}
+  .header-home .top-avatar:not(.top-cart){right:16px}
+  .header-home .admin-pill{position:absolute;left:16px;top:50%;transform:translateY(-50%)}
+  .home-wrap{max-width:1060px;margin:14px auto 56px;border-radius:38px;
+    padding:14px 44px 64px;position:relative;
+    box-shadow:0 18px 44px rgba(30,28,20,.08),0 64px 110px -18px rgba(23,138,80,.38),0 110px 160px -30px rgba(23,138,80,.30)}
+  .home-wrap>section,.home-wrap>.light-footer{scroll-margin-top:132px}
+}
+@media(prefers-reduced-motion:reduce){
+  html:has(.home-wrap){scroll-snap-type:none;scroll-behavior:auto}
+  .featured-carousel,.flash-row{scroll-behavior:auto}
+}
+
+/* ============================================================
+   v35 + Jan's 8 directives: hierarchy, 12-col grid, type,
+   limited colour, 3D hero, staggered headline, scroll-linked
+   motion, micro-interactions. New directive wins on conflict;
+   buying path / admin / cart / checkout / Drive secrecy intact.
+   ============================================================ */
+:root{
+  /* grid (directive 2) */
+  --grid-cols:12; --grid-gap:24px; --grid-margin:72px;
+  /* spacing scale */
+  --sp-1:4px; --sp-2:8px; --sp-3:16px; --sp-4:24px; --sp-5:48px; --sp-6:96px;
+  /* typography (directive 3): one family, Nunito only for UNLOCK */
+  --font-main:'Hind Siliguri',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-accent:'Nunito','Hind Siliguri',sans-serif;
+  --fs-headline:clamp(3.4rem,9vw,7rem);
+  --fs-body:1.0625rem; --fs-small:0.8125rem;
+  --lh-headline:1.02; --lh-body:1.5; --ls-headline:-0.015em;
+  /* colour (directive 4): one calm green accent, rest neutral */
+  --c-bg:#f4f6f1; --c-card:#fbfbf8; --c-text:#1c1c1c; --c-soft:#5c5c56;
+  --c-line:#e3e1d8; --c-accent:#157f49; --c-accent-dark:#116b3e;
+  --c-tint:#e9f2ec; --c-dark:#14201a;
+  /* micro-interactions (directive 8): one timing + curve */
+  --t-micro:150ms; --ease-micro:cubic-bezier(.22,.61,.21,1);
+  --scroll-p:0;
+}
+body{font-family:var(--font-main)}
+/* scroll-linked backdrop: dark -> light by scroll position,
+   reversible, timer-free (directive 7). Card stays light, so
+   text contrast holds at every step. */
+.scroll-bg{position:fixed;inset:-12% 0;z-index:-1;pointer-events:none;
+  background:color-mix(in srgb,var(--c-dark) calc((1 - var(--scroll-p)) * 100%),var(--c-bg))}
+body:has(.home-wrap){background:var(--c-bg)!important}
+.header-home{background:transparent!important}
+@media(max-width:759px){
+  :root{--grid-cols:4;--grid-margin:20px}
+  .scroll-bg{background:var(--c-card)} /* mobile full-screen calm */
+  .header-home{background:var(--c-card)!important}
+}
+/* grid layout: sections start/end on column lines, one left edge */
+.home-wrap{display:grid;grid-template-columns:repeat(var(--grid-cols),minmax(0,1fr));
+  column-gap:var(--grid-gap);padding-left:var(--grid-margin);padding-right:var(--grid-margin)}
+.home-wrap>section,.home-wrap>.light-footer{grid-column:1/-1;min-width:0}
+@media(max-width:759px){.home-wrap{padding-left:20px;padding-right:20px}}
+@media(min-width:760px){
+  .home-wrap{width:calc(100% - 2*var(--grid-margin));max-width:1248px;
+    margin:16px auto 56px;padding-top:var(--sp-5);padding-bottom:var(--sp-6);
+    box-shadow:0 18px 44px rgba(28,28,28,.10),0 64px 110px -24px rgba(28,28,28,.16)}
+  .header-home .header-in{max-width:1248px}
+  .header-home .logo-name{color:color-mix(in srgb,#fff calc((1 - var(--scroll-p)) * 100%),var(--c-text))}
+  .header-home .brand-pill{background:color-mix(in srgb,rgba(255,255,255,.14) calc((1 - var(--scroll-p)) * 100%),#fff);
+    color:color-mix(in srgb,#fff calc((1 - var(--scroll-p)) * 100%),#3d3d38)}
+}
+p,li{max-width:65ch}
+/* hierarchy + type on first screen: 3 sizes only */
+.hero-grid{display:grid;grid-template-columns:repeat(var(--grid-cols),minmax(0,1fr));
+  column-gap:var(--grid-gap);align-items:center}
+.hero-copy{grid-column:1/-1}
+.hero-kicker{font-size:var(--fs-small);font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--c-soft);margin:0 0 var(--sp-3)}
+.unlock-word{font-family:var(--font-accent);font-size:var(--fs-headline);
+  line-height:var(--lh-headline);letter-spacing:var(--ls-headline);color:var(--c-text)}
+.hero-sub-bn{font-size:var(--fs-body);line-height:var(--lh-body);color:var(--c-soft);
+  margin:var(--sp-4) 0 0;max-width:42ch}
+.hero-ctas{margin-top:var(--sp-4);align-items:center;gap:var(--sp-4)}
+.btn-main{background:var(--c-accent);color:#fff;font-size:var(--fs-body);
+  box-shadow:none;padding:16px 28px;border-radius:999px}
+.btn-main:hover{background:var(--c-accent-dark)}
+.text-link{color:var(--c-text);font-size:var(--fs-body);font-weight:700;
+  text-decoration:underline;text-underline-offset:4px;min-height:44px;
+  display:inline-flex;align-items:center}
+.trust-row{margin-top:var(--sp-5);gap:var(--sp-2) var(--sp-4)}
+.trust-row li{font-size:var(--fs-small);color:var(--c-soft);font-weight:600}
+.trust-row svg{color:var(--c-soft)}
+.light-hero{padding-top:var(--sp-5);padding-bottom:var(--sp-5)}
+/* 3D hero right, headline left readable; mobile stacks below */
+.hero-3d{grid-column:1/-1;position:relative;height:230px;margin-top:var(--sp-4)}
+.hero-3d canvas{display:block;width:100%;height:100%}
+.hero-3d.is-3d .hero-fallback{display:none}
+.hero-fallback{display:flex;justify-content:center;align-items:flex-end;height:100%}
+.hero-fallback .hero-icon{width:104px;transform:none}
+.hero-fallback .hero-icon-0{transform:rotate(-6deg) translateY(6px)}
+.hero-fallback .hero-icon-2{transform:rotate(6deg) translateY(6px)}
+.hero-3d .hero-sample{position:absolute;right:8px;bottom:2px}
+@media(min-width:760px){
+  .hero-copy{grid-column:1/8}
+  .hero-3d{grid-column:8/13;height:340px;margin-top:0}
+  .unlock-word{font-size:clamp(4.5rem,7.2vw,7rem)}
+}
+/* staggered headline reveal, once, ~1.2s total, no bounce */
+.unlock-letter{display:inline-block}
+body.hero-revealing .unlock-letter{animation:letterIn .55s var(--ease-micro) both}
+body.hero-revealing .hero-reveal-2{animation:letterIn .5s var(--ease-micro) .45s both}
+body.hero-revealing .hero-reveal-3{animation:letterIn .5s var(--ease-micro) .65s both}
+@keyframes letterIn{from{opacity:0;transform:translateY(14px);filter:blur(4px)}
+  to{opacity:1;transform:none;filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){
+  body.hero-revealing .unlock-letter,body.hero-revealing .hero-reveal-2,
+  body.hero-revealing .hero-reveal-3{animation:none}
+  .scroll-bg{transform:none!important}
+}
+/* limited colour: accent only main button / active / one detail */
+.chip.active{background:var(--c-tint)!important;color:var(--c-accent-dark)!important;border-color:var(--c-tint)!important}
+.stock-toggle.on .switch-mini{background:var(--c-accent)}
+.app-stock::before{background:var(--c-accent)}
+.how-num{background:var(--c-tint);color:var(--c-text)}
+.final-cta{background:var(--c-tint)!important}
+.accordion-chev{color:var(--c-soft)}
+.view-all{color:var(--c-text)}
+/* pinned Featured: one screen, inner carousel steps (directive 7) */
+.pin-wrap{height:190vh}
+.pin-sticky{position:sticky;top:120px}
+@media(max-width:759px){.pin-sticky{top:76px}}
+@media(prefers-reduced-motion:reduce){.pin-wrap{height:auto}.pin-sticky{position:static}}
+/* micro-interactions: one timing/curve everywhere */
+.btn,.text-link,.chip,.app-card,.nav-item,.icon-btn,.top-avatar{
+  transition:background-color var(--t-micro) var(--ease-micro),
+             color var(--t-micro) var(--ease-micro),
+             transform var(--t-micro) var(--ease-micro)}
+.btn .btn-arrow-ic{display:inline-flex;transition:transform var(--t-micro) var(--ease-micro)}
+.btn:hover .btn-arrow-ic{transform:translateX(2px)}
+.btn:active,.chip:active,.text-link:active{transform:scale(.97)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid var(--c-accent);outline-offset:2px}
+.btn-morph-error{background:#b3261e!important;color:#fff!important}
+.btn-spinner{display:inline-block;width:18px;height:18px;border-radius:50%;
+  border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:btnSpin .7s linear infinite}
+@keyframes btnSpin{to{transform:rotate(360deg)}}
+/* G-key grid overlay (development only, JS gates localhost) */
+.grid-overlay{position:fixed;inset:0;z-index:300;pointer-events:none;
+  display:grid;grid-template-columns:repeat(var(--grid-cols),1fr);
+  column-gap:var(--grid-gap);padding:0 var(--grid-margin)}
+.grid-overlay span{background:rgba(23,138,80,.13);border-left:1px solid rgba(23,138,80,.45);
+  border-right:1px solid rgba(23,138,80,.45)}
+/* v35 fixes: scroll backdrop visible, fallback fan light glass */
+body:has(.home-wrap){background:transparent!important}
+html:has(.home-wrap){background:var(--c-dark)}
+.hero-fallback .hero-icon{background:#eef3ec;box-shadow:0 14px 30px rgba(28,28,28,.12)}
+.hero-fallback .hero-icon svg>rect:first-of-type{fill:#eef3ec}
+.hero-fallback .hero-icon svg text{fill:#22303e;font-size:84px}
+@media(max-width:759px){html:has(.home-wrap){background:var(--c-card)}}
+/* v35 fixes 2: title row static above card, readable on dark */
+@media(min-width:760px){
+  .header-home{position:relative!important}
+  .header-home .logo-name{color:color-mix(in srgb,#fff calc((1 - var(--scroll-p)) * 100%),var(--c-text))!important}
+  .header-home .brand-pill{color:color-mix(in srgb,#fff calc((1 - var(--scroll-p)) * 100%),#3d3d38)!important}
+}
+@media(max-width:759px){
+  .light-hero{padding-top:32px;padding-bottom:24px}
+  .hero-3d{height:196px;margin-top:16px}
+  .trust-row{margin-top:24px}
+}
+@media(min-width:760px){
+  .header-home .header-in{padding-top:34px}
+  .header-home .logo-name{line-height:1.25}
+  .grid-overlay{padding:0 calc((100% - min(1248px,100% - 144px))/2 + 72px)}
+}
+@media(min-width:760px){html{scroll-snap-type:none}}
+@media(min-width:760px){html:has(.home-wrap){scroll-snap-type:none}}
+.pin-wrap{height:175vh}
+@media(max-width:759px){.pin-wrap{height:160vh}}
+.final-cta .btn-main{background:var(--c-accent)!important;color:#fff!important}
+.final-cta .btn-main:hover{background:var(--c-accent-dark)!important}
+
+/* ============================================================
+   v36 (Human NOT PASS v35, 3D hero only): fan big and balanced
+   beside the headline on desktop; big on mobile with the empty
+   space removed so search comes up; SAMPLE sits calmly at the
+   fan's corner, never hanging alone. Hierarchy/grid/type/
+   colour/scroll from v35 unchanged.
+   ============================================================ */
+.hero-3d .hero-sample{right:14px;bottom:10px;margin:0;
+  background:rgba(255,255,255,.88)!important;color:#6b675c!important;
+  border:1px solid var(--c-line);backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px)}
+.hero-fallback{align-items:center}
+.hero-fallback .hero-icon{width:132px}
+@media(min-width:760px){
+  .light-hero{padding-top:40px;padding-bottom:40px}
+  .hero-grid{align-items:center}
+  .hero-3d{height:448px} /* matches copy height: fan balances headline */
+}
+@media(max-width:759px){
+  .light-hero{padding-top:28px;padding-bottom:8px}
+  .trust-row{margin-top:16px}
+  .hero-3d{height:264px;margin-top:10px} /* fan big, no dead space */
+  .hero-fallback .hero-icon{width:112px}
+  .search-card{margin-top:20px}
+}

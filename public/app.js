@@ -273,7 +273,7 @@ function morphButton(btn, doneLabel) {
   btn.classList.add('btn-morphing');
   btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>';
   return (ok) => {
-    if (ok === false) { btn.disabled = false; btn.classList.remove('btn-morphing'); btn.innerHTML = original; return; }
+    if (ok === false) { btn.classList.add('btn-morph-error'); btn.innerHTML = '<span>আবার চেষ্টা করুন</span>'; setTimeout(() => { btn.disabled = false; btn.classList.remove('btn-morphing', 'btn-morph-error'); btn.innerHTML = original; }, 1400); return; }
     btn.classList.add('btn-morph-done');
     btn.innerHTML = icon('check', 20) + (doneLabel ? '<span>' + esc(doneLabel) + '</span>' : '');
     setTimeout(() => { btn.disabled = false; btn.classList.remove('btn-morphing', 'btn-morph-done'); btn.innerHTML = original; }, 950);
@@ -426,36 +426,14 @@ function initScrollExperience() {
     update();
   }
   if (revealObserver) { revealObserver.disconnect(); revealObserver = null; }
-  const targets = $$('[data-reveal], [data-count]');
-  if (!targets.length) return;
-  if (REDUCED_MOTION || !('IntersectionObserver' in window)) {
-    targets.forEach((el) => {
-      el.classList.add('in');
-      if (el.hasAttribute('data-count')) el.textContent = el.getAttribute('data-count');
-    });
-    return;
-  }
-  document.body.classList.add('reveal-on');
-  targets.forEach((el, i) => { el.style.setProperty('--rd', (i % 4) * 70 + 'ms'); });
-  revealObserver = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      const el = entry.target;
-      el.classList.add('in');
-      revealObserver.unobserve(el);
-      if (el.hasAttribute('data-count')) {
-        const end = Number(el.getAttribute('data-count')) || 0;
-        const t0 = performance.now();
-        const step = (t) => {
-          const p = Math.min(1, (t - t0) / 900);
-          el.textContent = String(Math.round(end * (1 - Math.pow(1 - p, 3))));
-          if (p < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      }
-    }
-  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-  targets.forEach((el) => revealObserver.observe(el));
+  /* v35: no reveal/fade at all (Human NOT PASS v34). Content is fully
+     opaque and still from the first frame; only the page scrolls,
+     sharp at every moment like the reference. */
+  document.body.classList.remove('reveal-on');
+  $$('[data-reveal], [data-count]').forEach((el) => {
+    el.classList.add('in');
+    if (el.hasAttribute('data-count')) el.textContent = el.getAttribute('data-count');
+  });
 }
 /* Shared-element morph (FLIP): card media <-> detail media */
 let pendingFlip = null;
@@ -672,11 +650,12 @@ function profileBtnHtml() {
 }
 function headerHtml(backHref, opts) {
   const o = opts || {};
-  return '<header class="header"><div class="header-in">' +
+  return '<header class="header' + (o.home ? ' header-home' : '') + '"><div class="header-in">' +
     (backHref
       ? '<a class="icon-btn circle-btn" href="' + backHref + '" aria-label="Back">' + icon('chevron-left', 22) + '</a>'
       : '') +
-    logoHtml() + '<div class="header-spacer"></div>' +
+    logoHtml() + (o.home ? '<span class="brand-pill">Premium apps</span>' : '') +
+    '<div class="header-spacer"></div>' +
     (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 16) + 'Admin</a>' : '') +
     (o.share
       ? '<button class="icon-btn circle-btn" id="detail-share" aria-label="Share app">' +
@@ -874,28 +853,33 @@ function homeShopList() {
   return sortProducts(list, state.homeSort || 'discount');
 }
 function lightHeroHtml(flash, featured) {
-  const pool = (featured.length ? featured : state.products.filter((p) => p.stock)).slice(0, 1);
+  const pool = (featured.length ? featured : state.products.filter((p) => p.stock)).slice(0, 5);
   const anySample = pool.some(isSample);
-  return '<section class="light-hero" data-reveal>' +
+  const fanData = encodeURIComponent(JSON.stringify(pool.map((p) => ({
+    name: displayName(p), image: p.image || '', svg: p.image ? '' : appIconArt(p),
+  }))));
+  return '<section class="light-hero">' +
+    '<div class="hero-grid"><div class="hero-copy">' +
     '<p class="hero-kicker">Premium apps, এক জায়গায়</p>' +
-    '<div class="unlock-wrap"><h1 class="unlock-word">UNLOCK</h1>' +
-    (pool.length ? '<div class="hero-icons" aria-label="Apps">' + pool.map((p, i) =>
-      '<a class="hero-icon hero-icon-' + i + '" href="#/product/' + p.id + '" aria-label="' + esc(displayName(p)) + '">' +
-      appIconArt(p) + '</a>').join('') +
-      (anySample ? '<span class="sample-label hero-sample">SAMPLE</span>' : '') + '</div>' : '') +
-    '</div>' +
-    '<p class="hero-sub-bn">পছন্দের অ্যাপ বেছে নিন। পেমেন্ট নিশ্চিত হলেই Drive access পাবেন।</p>' +
-    '<div class="hero-ctas">' +
-    '<a class="btn btn-black btn-press" href="#shop" data-scroll-shop><span>অ্যাপ দেখুন</span>' +
+    '<h1 class="unlock-word" id="unlock-word" aria-label="UNLOCK">UNLOCK</h1>' +
+    '<p class="hero-sub-bn hero-reveal-2">পছন্দের অ্যাপ বেছে নিন। পেমেন্ট নিশ্চিত হলেই Drive access পাবেন।</p>' +
+    '<div class="hero-ctas hero-reveal-3">' +
+    '<a class="btn btn-main btn-press" href="#shop" data-scroll-shop><span>অ্যাপ দেখুন</span>' +
       '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
     (flash.length
-      ? '<a class="btn btn-white btn-press" href="#flash-sale" data-scroll-flash><span>Flash Sale</span></a>' : '') +
+      ? '<a class="text-link" href="#flash-sale" data-scroll-flash>Flash Sale দেখুন</a>' : '') +
     '</div>' +
     '<ul class="trust-row">' +
     '<li>' + icon('shield', 17) + '<span>পেমেন্ট যাচাইয়ের পর access</span></li>' +
     '<li>' + icon('folder', 17) + '<span>Drive access আপনার অর্ডারেই</span></li>' +
     '<li>' + icon('search', 17) + '<span>অর্ডার কোড দিয়ে খোঁজা যায়</span></li>' +
-    '</ul></section>';
+    '</ul></div>' +
+    '<div class="hero-3d" id="hero-3d" data-icons="' + fanData + '" aria-hidden="true">' +
+      '<div class="hero-fallback">' + pool.slice(0, 3).map((p, i) =>
+        '<span class="hero-icon hero-icon-' + i + '">' + appIconArt(p) + '</span>').join('') +
+      '</div>' +
+      (anySample ? '<span class="sample-label hero-sample">SAMPLE</span>' : '') +
+    '</div></div></section>';
 }
 function homeHtml() {
   const s = state.settings;
@@ -915,9 +899,10 @@ function homeHtml() {
   }
   if (featured.length) {
     html += '<section class="section light-section" data-reveal="zoom">' +
+      '<div class="pin-wrap" id="featured-pin"><div class="pin-sticky">' +
       '<div class="lux-head"><h2>Featured</h2><p class="section-sub">পাশে সরিয়ে আরও দেখুন</p></div>' +
       '<div class="featured-carousel" id="featured-carousel">' +
-      featured.map((prod, i) => cardHtml(prod, i, 'featured')).join('') + '</div></section>';
+      featured.map((prod, i) => cardHtml(prod, i, 'featured')).join('') + '</div></div></div></section>';
   }
   const list = homeShopList();
   html += '<section class="section light-section" id="all-apps" data-reveal>' +
@@ -939,9 +924,9 @@ function homeHtml() {
       '<li><span class="how-num">' + (i + 1) + '</span><div><h3>' + t + '</h3><p>' + d + '</p></div></li>').join('') +
     '</ol></section>';
   const faqs = [
-    ['পেমেন্টের পর access কখন পাবেন?', 'পেমেন্ট যাচাই শেষ হলেই। ততক্ষণ অর্ডার Pending verification থাকবে এবং Drive বাটন দেখা যাবে না।'],
+    ['পেমেন্টের পর access কখন পাবেন?', 'পেমেন্ট যাচাই শেষ হলেই। ততক্ষণ অর্ডার যাচাই চলছে অবস্থায় থাকবে এবং Drive বাটন দেখা যাবে না।'],
     ['কীভাবে পেমেন্ট করবেন?', 'চেকআউটে দেখানো নম্বরে bKash, Nagad বা Rocket দিয়ে Send Money করুন, তারপর প্রেরকের নম্বর ও TrxID দিন।'],
-    ['অন্য ফোন থেকে অর্ডার খুঁজবেন কীভাবে?', 'My Orders-এ গিয়ে অর্ডার কোড ও অর্ডারের ফোন নম্বর দিলেই অর্ডার পেয়ে যাবেন।'],
+    ['অন্য ফোন থেকে অর্ডার খুঁজবেন কীভাবে?', 'আমার অর্ডার পেজে গিয়ে অর্ডার কোড ও অর্ডারের ফোন নম্বর দিলেই অর্ডার পেয়ে যাবেন।'],
   ];
   html += '<section class="section light-section" data-reveal>' +
     '<div class="lux-head"><h2>সাধারণ প্রশ্ন</h2></div>' +
@@ -954,11 +939,83 @@ function homeHtml() {
     '<a class="btn btn-black btn-press" href="#all-apps" data-scroll-all><span>অ্যাপ দেখুন</span>' +
     '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
     '</div></section>';
-  return headerHtml() + '<main class="wrap home-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('home');
+  return '<div class="scroll-bg" aria-hidden="true"></div>' + headerHtml(null, { home: true }) + '<main class="wrap home-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('home');
 }
 
+
+/* v35 directive 6: headline staggered reveal, once. Text stays in
+   the HTML, so it is readable if JS fails; split letters are
+   hidden from screen readers, aria-label carries the word. */
+let heroRevealed = false;
+function initHeroReveal() {
+  const h = $('#unlock-word');
+  if (!h || heroRevealed || REDUCED_MOTION) return;
+  heroRevealed = true;
+  const word = h.textContent;
+  h.innerHTML = [...word].map((ch, i) =>
+    '<span class="unlock-letter" aria-hidden="true" style="animation-delay:' + (i * 30) + 'ms">' + ch + '</span>').join('');
+  document.body.classList.add('hero-revealing');
+}
+/* v35 directive 5: Three.js loads after the text, home only. */
+function initHero3d() {
+  const host = $('#hero-3d');
+  if (!host || REDUCED_MOTION) return;
+  const load = () => import('/hero3d.js?v=36').catch(() => {});
+  if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1200 });
+  else setTimeout(load, 350);
+}
+/* v35 directive 7: scroll-linked motion in ONE rAF loop.
+   Backdrop dark->light by scroll position (reversible), three
+   parallax layers at different speeds, Featured pinned for one
+   screen while its carousel steps. Transform/opacity only;
+   native scroll is never taken over. */
+let scrollLinkedBound = false;
+function initScrollLinked() {
+  if (scrollLinkedBound || REDUCED_MOTION) return;
+  scrollLinkedBound = true;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const vh = window.innerHeight || 1;
+    const p = Math.min(1, Math.max(0, window.scrollY / vh));
+    document.documentElement.style.setProperty('--scroll-p', p.toFixed(3));
+    const bg = $('.scroll-bg');
+    if (bg) bg.style.transform = 'translateY(' + (window.scrollY * 0.12).toFixed(1) + 'px)';
+    const fg = $('#hero-3d');
+    if (fg && window.scrollY < vh) fg.style.transform = 'translateY(' + (window.scrollY * -0.06).toFixed(1) + 'px)';
+    const pin = $('#featured-pin'), car = $('#featured-carousel');
+    if (pin && car) {
+      const r = pin.getBoundingClientRect();
+      const total = pin.offsetHeight - vh;
+      if (total > 0 && r.top < 0 && r.bottom > vh) {
+        const pp = Math.min(1, Math.max(0, -r.top / total));
+        car.scrollLeft = pp * (car.scrollWidth - car.clientWidth);
+      }
+    }
+  };
+  window.addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+}
+/* v35 directive 2: G-key grid overlay, development only. */
+function initGridOverlay() {
+  if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  if (window.__gridBound) return; window.__gridBound = true;
+  document.addEventListener('keydown', (e) => {
+    if (e.key.toLowerCase() !== 'g' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+    let ov = $('.grid-overlay');
+    if (ov) { ov.remove(); return; }
+    ov = document.createElement('div');
+    ov.className = 'grid-overlay'; ov.setAttribute('aria-hidden', 'true');
+    ov.innerHTML = Array.from({ length: 12 }, () => '<span></span>').join('');
+    document.body.appendChild(ov);
+  });
+}
 function bindHome() {
   bindChrome(); bindCards(document); bindAccordions(document);
+  initHeroReveal(); initHero3d(); initScrollLinked(); initGridOverlay();
   const homeSort = $('#home-sort');
   if (homeSort) homeSort.onchange = () => { state.homeSort = homeSort.value; render(); };
   const stockToggle = $('#home-stock-toggle');
@@ -1002,16 +1059,7 @@ function bindHome() {
   if (car) {
     const cards = $$('.app-card', car);
     let ticking = false;
-    const update = () => {
-      ticking = false;
-      const mid = car.scrollLeft + car.clientWidth / 2;
-      cards.forEach((c) => {
-        const centre = c.offsetLeft + c.offsetWidth / 2;
-        const d = Math.min(1, Math.abs(mid - centre) / (c.offsetWidth || 1));
-        c.style.transform = 'scale(' + (1 - d * 0.09).toFixed(3) + ')';
-        c.style.opacity = String(1 - d * 0.28);
-      });
-    };
+    const update = () => { ticking = false; }; /* v35: clear step, no fade/scale */
     const midCard = cards[Math.floor(cards.length / 2)];
     if (midCard && cards.length > 2) {
       const centre = () => { car.scrollLeft = midCard.offsetLeft - (car.clientWidth - midCard.offsetWidth) / 2; };
@@ -1152,7 +1200,7 @@ function detailHtml(p) {
   }
   html += '<section class="detail-section"><h2>access পাবেন যেভাবে</h2><ul class="includes-list">' +
     '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>পেমেন্ট করুন</b><small>bKash, Nagad বা Rocket-এ Send Money করুন</small></span></li>' +
-    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>আমরা যাচাই করব</b><small>নিশ্চিত না হওয়া পর্যন্ত অর্ডার Pending verification থাকবে</small></span></li>' +
+    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>আমরা যাচাই করব</b><small>নিশ্চিত না হওয়া পর্যন্ত অর্ডার যাচাই চলছে অবস্থায় থাকবে</small></span></li>' +
     '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>Drive access খুলবে</b><small>আপনার ডাউনলোডে Drive বাটন দেখা যাবে</small></span></li>' +
     '</ul></section>';
 
@@ -1340,7 +1388,7 @@ function checkoutHtml() {
     '<li><b>3</b><span>Drive access opens</span></li></ol>' +
      '<button class="btn btn-primary btn-block place-order" id="pay-now"' + (payNumber?'':' disabled aria-disabled="true"') + '>' +
     '<span>' + (payNumber?'Place order':'Payment coming soon') + '</span>' + icon('arrow-right', 18) + '</button>' +
-    '<p class="checkout-note">After you submit, your order stays <b>Pending verification</b>. Drive access opens here once payment is confirmed.</p>' +
+    '<p class="checkout-note">জমা দেওয়ার পর আপনার অর্ডার <b>যাচাই চলছে</b> অবস্থায় থাকবে। পেমেন্ট নিশ্চিত হলেই এখানে Drive access খুলে যাবে।</p>' +
     '</form>';
   return checkoutTopHtml() + '<main class="wrap checkout-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('cart');
 }
@@ -1426,7 +1474,7 @@ function bindOrderDone() {
 function statusPill(status) {
   if (status === 'confirmed') return '<span class="status-pill status-confirmed">' + icon('check', 13) + 'Confirmed</span>';
   if (status === 'rejected') return '<span class="status-pill status-rejected">' + icon('x', 13) + 'Rejected</span>';
-  return '<span class="status-pill status-pending">' + icon('clock', 13) + 'Pending verification</span>';
+  return '<span class="status-pill status-pending">' + icon('clock', 13) + 'যাচাই চলছে</span>';
 }
 function fmtDate(ts) {
   return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -1564,7 +1612,7 @@ function supportHtml() {
     '<li>' + icon('check', 20) + 'After payment confirmation, your Drive access opens in My Downloads.</li></ul></div>';
   html += '<div style="margin-top:16px;display:grid;gap:11px">' +
     accordionHtml('When do I get the Drive access?',
-      '<p class="details-text" style="margin:0">After your payment is confirmed. Until then your order shows Pending verification and the Drive button stays hidden. Once confirmed, it opens in My Downloads.</p>', true) +
+      '<p class="details-text" style="margin:0">পেমেন্ট নিশ্চিত হলেই পাবেন। ততক্ষণ অর্ডার যাচাই চলছে অবস্থায় থাকবে এবং Drive বাটন দেখা যাবে না। নিশ্চিত হলে আপনার ডাউনলোডে খুলে যাবে।</p>', true) +
     accordionHtml('I paid but my order is still pending. What now?',
       '<p class="details-text" style="margin:0">Please wait a little for verification. If it stays pending, contact support with your order code and TrxID so it can be checked quickly.</p>', false) +
     accordionHtml('I ordered on another phone. How do I find my order?',
