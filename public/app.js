@@ -587,9 +587,19 @@ function bottomNavHtml(active) {
 }
 function footerHtml() {
   const s = state.settings || {};
-  return '<footer class="footer">' + logoHtml() +
-    '<div>Premium designs with Drive access after payment confirmation.</div>' +
-    '<div style="margin-top:6px">© ' + new Date().getFullYear() + ' ' + esc(s.storeName || 'Design Store.') + '</div></footer>';
+  const wa = (s.supportWhatsApp || '').replace(/\D/g, '');
+  return '<footer class="footer lux-footer"><div class="footer-in">' +
+    '<div class="footer-brand">' + logoHtml() +
+    '<p>Premium designs with Drive access after payment confirmation.</p></div>' +
+    '<nav class="footer-links" aria-label="Store">' +
+    '<a href="#/products">All designs</a><a href="#/orders">My orders</a>' +
+    '<a href="#/downloads">My downloads</a><a href="#/wishlist">Wishlist</a></nav>' +
+    '<nav class="footer-links" aria-label="Help">' +
+    '<a href="#/support">Support</a><a href="#/account">Account</a>' +
+    (wa ? '<a target="_blank" rel="noopener" href="https://wa.me/' + wa + '">WhatsApp support</a>' : '') +
+    '</nav></div>' +
+    '<div class="footer-base">© ' + new Date().getFullYear() + ' ' + esc(s.storeName || 'Design Store.') +
+    ' · Pay with bKash, Nagad or Rocket</div></footer>';
 }
 function bindChrome() {
   const btn = $('#drawer-btn');
@@ -670,37 +680,123 @@ function sortSelectHtml(id, value) {
     '</select></span>';
 }
 
-/* ---------- home ---------- */
+/* ---------- home: luxury landing + shop ---------- */
+function sectionHeadHtml(title, rightHtml) {
+  return '<div class="lux-head"><h2>' + esc(title) + '</h2><span class="lux-rule" aria-hidden="true"></span>' +
+    (rightHtml || '') + '</div>';
+}
+function homeShopList() {
+  const q = (state.homeQuery || '').toLowerCase();
+  const catId = state.homeCat || 'all';
+  let list = state.products.filter((p) =>
+    (catId === 'all' || p.categoryId === catId) &&
+    (!q || p.name.toLowerCase().includes(q) || (p.details || '').toLowerCase().includes(q)));
+  return sortProducts(list, state.homeSort || 'discount');
+}
 function homeHtml() {
   const s = state.settings;
-  const flash = sortProducts(state.products.filter((p) => p.stock && discountPct(p) > 0), 'discount');
-  const tiles = state.categories.slice(0, 5);
-  let html = '<section class="hero rise">' + bgLayerHtml() + '<div class="hero-in"><div class="hero-text">' +
-    '<h1>' + esc(s.heroTitle) + '<span class="accent">' + esc(s.heroAccent) + '</span></h1>' +
-    '<p>' + esc(s.heroSub) + '</p>' +
-    '<a class="btn btn-outline" href="#/products">Explore Store ' + icon('arrow-right', 18) + '</a>' +
-    '</div><div class="hero-art">' + heroBagArt() + '</div></div></section>';
+  const inStock = state.products.filter((p) => p.stock);
+  const flash = sortProducts(inStock.filter((p) => discountPct(p) > 0), 'discount');
+  const featured = sortProducts(inStock, 'discount').slice(0, 4);
+  const heroPicks = (featured.length ? featured : state.products).slice(0, 3);
+  const bundleCat = state.categories.find((c) => /bundle/i.test(c.name));
+  const bundlesHref = bundleCat ? '#/products?cat=' + bundleCat.id : '#/products';
 
-  html += '<section class="section"><div class="section-head"><span class="head-icon">' + icon('grid', 24) + '</span>' +
-    '<h2>Categories</h2><div class="spacer"></div><a class="view-all" href="#/products">View All ' + icon('arrow-right', 17) + '</a></div>' +
-    '<div class="cat-row">' + tiles.map((c) =>
-      '<a class="cat-tile" href="#/products?cat=' + c.id + '"><span class="cat-icon">' + icon(c.icon || 'grid', 24) + '</span><span>' + esc(c.name) + '</span></a>'
-    ).join('') + '</div></section>';
+  let html = '<section class="hero lux-hero rise">' + bgLayerHtml() + '<div class="hero-in"><div class="hero-text">' +
+    '<h1>' + esc(s.heroTitle) + '<span class="accent">' + esc(s.heroAccent) + '</span></h1>' +
+    '<p class="hero-sub">' + esc(s.heroSub) + '</p>' +
+    '<div class="hero-ctas">' +
+    '<a class="btn btn-gold" href="#shop" data-scroll-shop>' + esc(s.heroCtaPrimary || 'Shop designs') + ' ' + icon('arrow-right', 18) + '</a>' +
+    '<a class="btn btn-outline-gold" href="' + bundlesHref + '">' + esc(s.heroCtaSecondary || 'View bundles') + '</a>' +
+    '</div></div>' +
+    '<div class="hero-art lux-hero-art">' +
+    (heroPicks.length
+      ? '<div class="hero-collage">' + heroPicks.map((p, i) =>
+          '<a class="hero-card hero-card-' + i + '" href="#/product/' + p.id + '" aria-label="' + esc(p.name) + '">' + productArt(p) + '</a>').join('') + '</div>'
+      : heroBagArt()) +
+    '</div></div>' +
+    '<div class="trust-strip">' +
+    '<span>' + icon('shield', 19) + 'Drive access after payment confirmation</span>' +
+    '<span>' + icon('wallet', 19) + 'bKash · Nagad · Rocket</span>' +
+    '<span>' + icon('message-circle', 19) + 'Support when you need it</span>' +
+    '</div></section>';
+
+  if (featured.length) {
+    html += '<section class="section lux-section">' +
+      sectionHeadHtml(s.featuredHeading || 'Featured designs',
+        '<a class="view-all" href="#/products">View all ' + icon('arrow-right', 17) + '</a>') +
+      '<div class="grid">' + featured.map(cardHtml).join('') + '</div></section>';
+  }
+
+  if (state.categories.length) {
+    html += '<section class="section lux-section">' +
+      sectionHeadHtml(s.categoriesHeading || 'Shop by category',
+        '<a class="view-all" href="#/products">View all ' + icon('arrow-right', 17) + '</a>') +
+      '<div class="cat-row lux-cat-row">' + state.categories.map((c) => {
+        const count = state.products.filter((p) => p.categoryId === c.id).length;
+        return '<a class="cat-tile" href="#/products?cat=' + c.id + '"><span class="cat-icon">' + icon(c.icon || 'grid', 24) + '</span>' +
+          '<span>' + esc(c.name) + '</span>' +
+          (count ? '<small class="cat-count">' + count + (count === 1 ? ' design' : ' designs') + '</small>' : '') + '</a>';
+      }).join('') + '</div></section>';
+  }
+
+  const benefits = [
+    ['pen-tool', 'Editable design files', 'Open the files, change the text and colours, and make each design your own.'],
+    ['download', 'Drive access, kept safe', 'Your access link opens in My Downloads only after payment is confirmed.'],
+    ['wallet', 'Easy local payment', 'Pay with bKash, Nagad or Rocket Send Money — no card needed.'],
+    ['message-circle', 'Real support', 'Stuck with an order? Message support with your order code and TrxID.'],
+  ];
+  html += '<section class="section lux-section">' + sectionHeadHtml(s.whyHeading || 'Why buy here') +
+    '<div class="benefit-grid">' + benefits.map(([ic, t, d]) =>
+      '<div class="benefit"><span class="benefit-icon">' + icon(ic, 23) + '</span><h3>' + t + '</h3><p>' + d + '</p></div>').join('') +
+    '</div></section>';
+
+  const steps = [
+    ['Choose your design', 'Pick a pack from the collection below and tap Buy Now.'],
+    ['Pay by Send Money', 'Send the amount with bKash, Nagad or Rocket to the number shown at checkout.'],
+    ['We confirm payment', 'Enter your sender number and TrxID. Your order stays pending until payment is confirmed.'],
+    ['Drive access opens', 'Once confirmed, your Drive button appears in My Downloads.'],
+  ];
+  html += '<section class="section lux-section">' + sectionHeadHtml(s.howHeading || 'How it works') +
+    '<ol class="how-steps">' + steps.map(([t, d], i) =>
+      '<li><span class="how-num">' + (i + 1) + '</span><div><h3>' + t + '</h3><p>' + d + '</p></div></li>').join('') +
+    '</ol></section>';
 
   if (flash.length) {
-    html += '<section class="section"><div class="section-head"><span class="head-icon">' + icon('zap', 24) + '</span>' +
-      '<h2>Flash Sale</h2><div class="spacer"></div>' + sortSelectHtml('flash-sort', state.flashSort || 'discount') + '</div>' +
+    html += '<section class="section lux-section">' +
+      sectionHeadHtml(s.flashHeading || 'Flash Sale', sortSelectHtml('flash-sort', state.flashSort || 'discount')) +
       '<div class="grid" id="flash-grid">' + sortProducts(flash, state.flashSort || 'discount').slice(0, 8).map(cardHtml).join('') + '</div></section>';
   }
 
-  for (const cat of state.categories) {
-    const items = state.products.filter((p) => p.categoryId === cat.id);
-    if (!items.length) continue;
-    html += '<section class="section"><div class="section-head"><span class="head-icon">' + icon(cat.icon || 'grid', 24) + '</span>' +
-      '<h2>' + esc(cat.name) + '</h2><div class="spacer"></div>' +
-      '<a class="view-all" href="#/products?cat=' + cat.id + '">See All ' + icon('arrow-right', 17) + '</a></div>' +
-      '<div class="grid">' + items.slice(0, 4).map(cardHtml).join('') + '</div></section>';
+  const shopList = homeShopList();
+  html += '<section class="section lux-section" id="shop">' +
+    sectionHeadHtml(s.shopHeading || 'The full collection', sortSelectHtml('home-sort', state.homeSort || 'discount')) +
+    '<div class="search-bar home-search"><input id="home-search-input" type="search" placeholder="Search designs..." value="' +
+    esc(state.homeQuery || '') + '" aria-label="Search designs">' +
+    '<button class="icon-btn" id="home-search-go" aria-label="Search">' + icon('search', 20) + '</button></div>' +
+    '<div class="chips" id="home-chips">' +
+    '<button class="chip' + ((state.homeCat || 'all') === 'all' ? ' active' : '') + '" data-home-chip="all">All</button>' +
+    state.categories.map((c) => '<button class="chip' + (state.homeCat === c.id ? ' active' : '') + '" data-home-chip="' + c.id + '">' + esc(c.name) + '</button>').join('') +
+    '</div>' +
+    (shopList.length
+      ? '<div class="grid" id="home-grid">' + shopList.map(cardHtml).join('') + '</div>'
+      : '<div class="panel empty"><div class="empty-icon">' + icon('search', 32) + '</div><h3>No designs found</h3><p>Try a different search or category.</p></div>') +
+    '</section>';
+
+  const faqs = Array.isArray(s.faqItems) ? s.faqItems.filter((f) => f && f.q && f.a) : [];
+  if (faqs.length) {
+    html += '<section class="section lux-section">' + sectionHeadHtml(s.faqHeading || 'Questions, answered') +
+      '<div class="faq-list">' + faqs.map((f, i) =>
+        accordionHtml(f.q, '<p class="details-text" style="margin:0">' + esc(f.a) + '</p>', i === 0)).join('') +
+      '</div></section>';
   }
+
+  html += '<section class="final-cta lux-section">' + bgLayerHtml() + '<div class="final-cta-in">' +
+    '<h2>' + esc(s.finalCtaHeading || 'Your next design is waiting') + '</h2>' +
+    '<p>' + esc(s.finalCtaText || '') + '</p>' +
+    '<a class="btn btn-gold" href="#/products">' + esc(s.heroCtaPrimary || 'Shop designs') + ' ' + icon('arrow-right', 18) + '</a>' +
+    '</div></section>';
+
   if (!state.products.length) {
     html += '<div class="panel empty" style="margin-top:26px"><div class="empty-icon">' + icon('package', 32) + '</div>' +
       '<h3>No designs yet</h3><p>New premium designs are coming soon.</p></div>';
@@ -708,9 +804,43 @@ function homeHtml() {
   return pageShell('home', html);
 }
 function bindHome() {
-  bindChrome(); bindCards(document);
+  bindChrome(); bindCards(document); bindAccordions(document);
   const sel = $('#flash-sort');
   if (sel) sel.onchange = () => { state.flashSort = sel.value; render(); };
+  const homeSort = $('#home-sort');
+  if (homeSort) homeSort.onchange = () => { state.homeSort = homeSort.value; render(); };
+  $$('[data-home-chip]').forEach((b) => b.onclick = () => {
+    state.homeCat = b.getAttribute('data-home-chip');
+    const grid = $('#home-grid');
+    if (grid && !REDUCED_MOTION) { grid.outerHTML = skeletonGridHtml(4); setTimeout(render, 200); }
+    else render();
+  });
+  const input = $('#home-search-input');
+  if (input) {
+    let timer = null;
+    input.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        state.homeQuery = input.value;
+        const grid = $('#home-grid');
+        const finish = () => {
+          const keepFocus = document.activeElement === input;
+          render();
+          if (keepFocus) { const el = $('#home-search-input'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+          const shop = $('#shop'); if (shop) shop.scrollIntoView({ block: 'start' });
+        };
+        if (grid && !REDUCED_MOTION && input.value.trim()) { grid.outerHTML = skeletonGridHtml(4); setTimeout(finish, 200); }
+        else finish();
+      }, 350);
+    });
+    const go = $('#home-search-go');
+    if (go) go.onclick = () => { state.homeQuery = input.value; render(); };
+  }
+  $$('[data-scroll-shop]').forEach((a) => a.onclick = (e) => {
+    e.preventDefault();
+    const shop = $('#shop');
+    if (shop) shop.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+  });
 }
 
 /* ---------- products ---------- */
@@ -1560,12 +1690,29 @@ function adminCustomersHtml() {
 function adminSettingsHtml() {
   const s = state.adminData.settings;
   const tab = state.settingsTab;
-  const tabs = [['general', 'General'], ['payment', 'Payment'], ['notifications', 'Notifications'], ['appearance', 'Appearance']];
+  const tabs = [['general', 'General'], ['landing', 'Landing'], ['payment', 'Payment'], ['notifications', 'Notifications'], ['appearance', 'Appearance']];
   let body = '';
   if (tab === 'general') {
     body = '<div class="field"><label>Store Name</label><input id="set-storeName" value="' + esc(s.storeName) + '"></div>' +
       '<div class="field"><label>Tagline</label><input id="set-tagline" value="' + esc(s.tagline) + '"></div>' +
       '<div class="field"><label>Support WhatsApp Number</label><input id="set-supportWhatsApp" value="' + esc(s.supportWhatsApp) + '" placeholder="8801XXXXXXXXX"></div>';
+  } else if (tab === 'landing') {
+    const faqText = (Array.isArray(s.faqItems) ? s.faqItems : []).map((f) => f.q + ' :: ' + f.a).join('\n');
+    body = '<p style="color:var(--muted);font-weight:600;margin-top:0">Words on the home landing page. Hero title fields are under Appearance.</p>' +
+      '<div class="form-grid">' +
+      '<div class="field"><label>Hero Button 1</label><input id="set-heroCtaPrimary" value="' + esc(s.heroCtaPrimary || '') + '"></div>' +
+      '<div class="field"><label>Hero Button 2</label><input id="set-heroCtaSecondary" value="' + esc(s.heroCtaSecondary || '') + '"></div>' +
+      '<div class="field"><label>Featured Heading</label><input id="set-featuredHeading" value="' + esc(s.featuredHeading || '') + '"></div>' +
+      '<div class="field"><label>Categories Heading</label><input id="set-categoriesHeading" value="' + esc(s.categoriesHeading || '') + '"></div>' +
+      '<div class="field"><label>Why Buy Heading</label><input id="set-whyHeading" value="' + esc(s.whyHeading || '') + '"></div>' +
+      '<div class="field"><label>How It Works Heading</label><input id="set-howHeading" value="' + esc(s.howHeading || '') + '"></div>' +
+      '<div class="field"><label>Flash Sale Heading</label><input id="set-flashHeading" value="' + esc(s.flashHeading || '') + '"></div>' +
+      '<div class="field"><label>Shop Heading</label><input id="set-shopHeading" value="' + esc(s.shopHeading || '') + '"></div>' +
+      '<div class="field"><label>FAQ Heading</label><input id="set-faqHeading" value="' + esc(s.faqHeading || '') + '"></div>' +
+      '<div class="field"><label>Final Call Heading</label><input id="set-finalCtaHeading" value="' + esc(s.finalCtaHeading || '') + '"></div>' +
+      '<div class="field full"><label>Final Call Text</label><textarea id="set-finalCtaText" rows="3">' + esc(s.finalCtaText || '') + '</textarea></div>' +
+      '<div class="field full"><label>FAQ Items (one per line: Question :: Answer)</label>' +
+      '<textarea id="set-faqItems" rows="7">' + esc(faqText) + '</textarea></div></div>';
   } else if (tab === 'payment') {
     body = '<p style="color:var(--muted);font-weight:600;margin-top:0">Customers send money to these numbers at checkout. Leave a number empty to hide that method\'s number.</p>' +
       '<div class="field"><label>bKash Number (Send Money)</label><input id="set-bkash" value="' + esc(s.bkash) + '" placeholder="01XXXXXXXXX"></div>' +
@@ -1612,8 +1759,17 @@ function bindAdminSettings() {
     const btn = $('#settings-save');
     btn.disabled = true; btn.textContent = 'Saving…';
     const body = { notifyNewOrder: notify, bgEffect: state.pendingBgEffect || state.adminData.settings.bgEffect || 'flowing-lines' };
-    ['storeName', 'tagline', 'supportWhatsApp', 'bkash', 'nagad', 'rocket', 'heroTitle', 'heroAccent', 'heroSub']
+    ['storeName', 'tagline', 'supportWhatsApp', 'bkash', 'nagad', 'rocket', 'heroTitle', 'heroAccent', 'heroSub',
+     'heroCtaPrimary', 'heroCtaSecondary', 'featuredHeading', 'categoriesHeading', 'whyHeading', 'howHeading',
+     'flashHeading', 'shopHeading', 'faqHeading', 'finalCtaHeading', 'finalCtaText']
       .forEach((k) => { const el = $('#set-' + k); if (el) body[k] = el.value; });
+    const faqEl = $('#set-faqItems');
+    if (faqEl) {
+      body.faqItems = faqEl.value.split('\n').map((line) => {
+        const i = line.indexOf('::');
+        return i < 0 ? null : { q: line.slice(0, i).trim(), a: line.slice(i + 2).trim() };
+      }).filter((f) => f && f.q && f.a);
+    }
     try {
       const data = await api('/api/admin/settings', { method: 'PUT', body });
       state.settings = { ...state.settings, ...data.settings };

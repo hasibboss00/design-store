@@ -123,6 +123,12 @@ function publicSettings(s) {
     bkash: s.bkash, nagad: s.nagad, rocket: s.rocket,
     supportWhatsApp: s.supportWhatsApp,
     heroTitle: s.heroTitle, heroAccent: s.heroAccent, heroSub: s.heroSub,
+    heroCtaPrimary: s.heroCtaPrimary, heroCtaSecondary: s.heroCtaSecondary,
+    featuredHeading: s.featuredHeading, categoriesHeading: s.categoriesHeading,
+    whyHeading: s.whyHeading, howHeading: s.howHeading,
+    flashHeading: s.flashHeading, shopHeading: s.shopHeading,
+    faqHeading: s.faqHeading, finalCtaHeading: s.finalCtaHeading, finalCtaText: s.finalCtaText,
+    faqItems: Array.isArray(s.faqItems) ? s.faqItems : [],
     accent: s.accent,
     bgEffect: s.bgEffect || 'flowing-lines',
   };
@@ -372,8 +378,17 @@ async function api(req, res, url) {
     if (route === '/api/admin/settings' && method === 'PUT') {
       const body = await readBody(req);
       const s = db.settings;
-      for (const k of ['storeName', 'tagline', 'bkash', 'nagad', 'rocket', 'supportWhatsApp', 'heroTitle', 'heroAccent', 'heroSub', 'accent']) {
+      for (const k of ['storeName', 'tagline', 'bkash', 'nagad', 'rocket', 'supportWhatsApp', 'heroTitle', 'heroAccent', 'heroSub', 'accent',
+        'heroCtaPrimary', 'heroCtaSecondary', 'featuredHeading', 'categoriesHeading', 'whyHeading', 'howHeading',
+        'flashHeading', 'shopHeading', 'faqHeading', 'finalCtaHeading']) {
         if (typeof body[k] === 'string') s[k] = body[k].trim().slice(0, 200);
+      }
+      if (typeof body.finalCtaText === 'string') s.finalCtaText = body.finalCtaText.trim().slice(0, 500);
+      if (Array.isArray(body.faqItems)) {
+        s.faqItems = body.faqItems
+          .map((it) => ({ q: cleanStr(it && it.q, 200), a: cleanStr(it && it.a, 800) }))
+          .filter((it) => it.q && it.a)
+          .slice(0, 8);
       }
       if (typeof body.notifyNewOrder === 'boolean') s.notifyNewOrder = body.notifyNewOrder;
       const BG_EFFECTS = ['none','conic-spin','lava-lamp','starfield-warp','retro-grid','dot-matrix','flowing-lines','diagonal-stripes','radial-pulse','hue-mesh','light-rays','bokeh-float','glow-border','plasma','constellation','halftone-wave','fluted-glass','code-rain','sunset-stripes','topographic','floating-shapes'];
