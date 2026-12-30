@@ -55,3 +55,14 @@ a literal reading of a rule.
 - No fake ratings, reviews, sales or customer proof.
 - Respect `prefers-reduced-motion`; tap targets at least 44px;
   no horizontal overflow at 390px.
+
+## Hacker theme update (2026-12-30, Fayzur's approved reference)
+
+- Whole store: black + neon green matrix/code-rain, terminal accents,
+  hooded hacker hero with glowing circular chest emblem. Planet/star/
+  orbit/gold-luxury hero elements are removed.
+- Chest emblem is the Flash Sale hub: scroll or tap emblem → discounted
+  in-stock products emerge radially around it; tap product → detail;
+  no selection for ~6s → apps retract into the emblem. Scrolling down
+  without tapping still scrolls normally.
+- Default background effect is Code Rain (admin picker still available).

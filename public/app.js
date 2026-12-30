@@ -44,6 +44,8 @@ const ICONS = {
   eye: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
   headphones: '<path d="M4 15v-2.5a8 8 0 0 1 16 0V15"/><rect x="2.8" y="14" width="4" height="7" rx="1.8"/><rect x="17.2" y="14" width="4" height="7" rx="1.8"/><path d="M20.5 21H14"/>',
   'chevron-down': '<path d="m6 9 6 6 6-6"/>',
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/>',
+  cloud: '<path d="M17.5 19a4.5 4.5 0 0 0 .4-8.98A6 6 0 0 0 6.2 8.6 5 5 0 0 0 6.5 19z"/><path d="M12 12v7m0 0 2.5-2.5M12 19l-2.5-2.5"/>',
   wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
 };
 function icon(name, size) {
@@ -53,9 +55,9 @@ function icon(name, size) {
 function bagLogo(size) {
   const s = size || 42;
   return '<svg class="logo-bag" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true">' +
-    '<defs><linearGradient id="bagG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fc3ff"/><stop offset=".55" stop-color="#0b7bff"/><stop offset="1" stop-color="#083fc4"/></linearGradient>' +
+    '<defs><linearGradient id="bagG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8dff57"/><stop offset=".55" stop-color="#22c55e"/><stop offset="1" stop-color="#052e12"/></linearGradient>' +
     '<linearGradient id="bagHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>' +
-    '<path d="M23 26v-5a9 9 0 0 1 18 0v5" fill="none" stroke="#0b4fd6" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M23 26v-5a9 9 0 0 1 18 0v5" fill="none" stroke="#39ff14" stroke-width="5" stroke-linecap="round"/>' +
     '<path d="M12 22h40l-3.2 33.2A7 7 0 0 1 41.8 61H22.2a7 7 0 0 1-7-5.8L12 22z" fill="url(#bagG)"/>' +
     '<path d="M12 22h40l-.8 8H12.8z" fill="url(#bagHi)"/></svg>';
 }
@@ -439,7 +441,7 @@ function confirmModal(title, text, confirmLabel, onConfirm) {
 const BG_EFFECTS = [
   ['none', 'None'], ['conic-spin', 'Conic Spin'], ['lava-lamp', 'Lava Lamp'],
   ['starfield-warp', 'Starfield Warp'], ['retro-grid', 'Retro Grid'],
-  ['dot-matrix', 'Dot Matrix Pulse'], ['flowing-lines', 'Flowing Lines'],
+  ['dot-matrix', 'Dot Matrix Pulse'], ['code-rain', 'Flowing Lines'],
   ['diagonal-stripes', 'Diagonal Stripes'], ['radial-pulse', 'Radial Pulse'],
   ['hue-mesh', 'Hue Shift Mesh'], ['light-rays', 'Light Rays'],
   ['bokeh-float', 'Bokeh Float'], ['glow-border', 'Glow Border'],
@@ -450,8 +452,8 @@ const BG_EFFECTS = [
 ];
 const BG_CANVAS = { 'starfield-warp': 1, 'constellation': 1, 'code-rain': 1 };
 function currentBgEffect() {
-  const v = (state.settings && state.settings.bgEffect) || 'flowing-lines';
-  return BG_EFFECTS.some(([k]) => k === v) ? v : 'flowing-lines';
+  const v = (state.settings && state.settings.bgEffect) || 'code-rain';
+  return BG_EFFECTS.some(([k]) => k === v) ? v : 'code-rain';
 }
 function bgLayerHtml(effect) {
   const fx = effect || currentBgEffect();
@@ -522,15 +524,15 @@ function runBgCanvas(canvas, layer, fx) {
       ctx.lineWidth = 1;
       for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
         const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y, d = dx * dx + dy * dy;
-        if (d < 8100) { ctx.strokeStyle = 'rgba(56,182,255,' + (0.34 * (1 - d / 8100)).toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke(); }
+        if (d < 8100) { ctx.strokeStyle = 'rgba(57,255,20,' + (0.34 * (1 - d / 8100)).toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke(); }
       }
       ctx.fillStyle = 'rgba(191,227,255,.9)';
       for (const p of nodes) { ctx.beginPath(); ctx.arc(p.x, p.y, 1.7, 0, 6.29); ctx.fill(); }
     } else if (fx === 'code-rain') {
-      ctx.font = '700 13px Nunito, monospace';
+      ctx.font = '700 13px "JetBrains Mono", monospace';
       for (const d of drops) {
         for (let k = 0; k < 6; k++) {
-          ctx.fillStyle = 'rgba(56,182,255,' + (0.62 - k * 0.1).toFixed(2) + ')';
+          ctx.fillStyle = 'rgba(57,255,20,' + (0.62 - k * 0.1).toFixed(2) + ')';
           ctx.fillText(glyphs[(t + k * 3 + Math.floor(d.x)) % glyphs.length], d.x, d.y - k * 16);
         }
         if (!REDUCED_MOTION) { d.y += d.s; if (d.y - 96 > h) { d.y = -10; d.s = 1.1 + Math.random() * 2.1; } }
@@ -702,13 +704,27 @@ function homeHtml() {
   const inStock = state.products.filter((p) => p.stock);
   const flash = sortProducts(inStock.filter((p) => discountPct(p) > 0), 'discount');
   const featured = sortProducts(inStock, 'discount').slice(0, 4);
-  const heroPicks = orbitPool().slice(0, 6);
   const bundleCat = state.categories.find((c) => /bundle/i.test(c.name));
   const bundlesHref = bundleCat ? '#/products?cat=' + bundleCat.id : '#/products';
-
-  const hero = '<section class="home-hero hero">' + bgLayerHtml() +
-    (heroPicks.length ? heroOrbitHtml(heroPicks) : '<div class="hero-art">' + heroBagArt() + '</div>') +
-    '<div class="orbit-horizon" aria-hidden="true"></div>' +
+  const flashPicks = flash.slice(0, 6);
+  const emblemApps = flashPicks.map((p, i) => {
+    const angle = (-90 + i * (360 / Math.max(flashPicks.length, 1))) * Math.PI / 180;
+    const radius = 76;
+    const x = Math.round(Math.cos(angle) * radius), y = Math.round(Math.sin(angle) * radius);
+    return '<a class="emblem-app" data-emblem-app="' + p.id + '" href="#/product/' + p.id + '" aria-label="' + esc(p.name) + ', ' + taka(p.price) + '" style="--x:' + x + 'px;--y:' + y + 'px;--d:' + (i * 70) + 'ms">' +
+      '<span class="emblem-app-media">' + productArt(p) + '</span>' +
+      '<span class="emblem-app-price">' + taka(p.price) + '</span></a>';
+  }).join('');
+  const hero = '<section class="home-hero hero hacker-hero">' + bgLayerHtml() +
+    '<div class="hacker-stage" aria-hidden="false">' +
+      '<img class="hacker-img" src="/hacker-hero.jpg" alt="" aria-hidden="true"></div>' +
+    '<div class="emblem-hub" id="emblem-hub">' +
+        '<button class="chest-emblem" id="chest-emblem" type="button" aria-label="Show Flash Sale designs" aria-expanded="false">' +
+          '<span class="emblem-ring" aria-hidden="true"></span>' +
+          '<span class="emblem-core" aria-hidden="true">' + icon('shopping-bag', 30) + '</span>' +
+        '</button>' +
+        '<div class="emblem-apps" id="emblem-apps" aria-label="Flash Sale designs">' + emblemApps + '</div>' +
+    '</div>' +
     '<div class="home-top">' + logoHtml() +
     '<div class="top-actions">' +
     (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 17) + 'Admin</a>' : '') +
@@ -716,16 +732,21 @@ function homeHtml() {
     '<a class="top-avatar" href="#/account" aria-label="Account">' + icon('user', 24) + icon('chevron-down', 15) + '</a>' +
     '</div></div>' +
     '<div class="home-hero-in"><div class="hero-text">' +
-    '<span class="premium-pill">' + icon('crown', 19) + 'Premium Access</span>' +
+    '<span class="premium-pill">' + icon('terminal', 19) + 'Premium Access</span>' +
     '<h1>' + esc(s.heroTitle) + '<span class="accent">' + esc(s.heroAccent) + '</span></h1>' +
     '<p class="hero-sub">' + esc(s.heroSub) + '</p>' +
     '<div class="hero-ctas">' +
-    '<a class="btn btn-gold" href="#shop" data-scroll-shop>' + esc(s.heroCtaPrimary || 'Shop designs') + ' ' + icon('arrow-right', 19) + '</a>' +
-    '<a class="btn btn-outline-gold" href="' + bundlesHref + '">' + icon('eye', 20) + esc(s.heroCtaSecondary || 'View bundles') + '</a>' +
-    '</div></div></div>' +
+    '<a class="btn btn-neon" href="#shop" data-scroll-shop>' + esc(s.heroCtaPrimary || 'Shop designs') + ' ' + icon('arrow-right', 19) + '</a>' +
+    '<a class="btn btn-outline-neon" href="' + bundlesHref + '">' + icon('eye', 20) + esc(s.heroCtaSecondary || 'View bundles') + '</a>' +
+    '</div>' +
+    '<div class="terminal-panel" aria-hidden="true">' +
+      '<div class="terminal-head"><span></span><span></span><span></span><b>root@design-store:~</b><i>// ×</i></div>' +
+      '<code><em>$ whoami</em>\ndesigner_\n<em>$ ls /premium</em>\nui_kits&nbsp;&nbsp;templates\ngraphics&nbsp;&nbsp;mockups\n<em>$ access granted_</em></code>' +
+    '</div>' +
+    '</div></div>' +
     '<div class="trust-strip home-trust">' +
-    '<span>' + icon('shield', 30) + 'Drive access after payment confirmation</span>' +
-    '<span>' + icon('zap', 30) + 'Bkash · Nagad · Rocket</span>' +
+    '<span>' + icon('cloud', 30) + 'Drive access after payment confirmation</span>' +
+    '<span>' + icon('wallet', 30) + 'Bkash · Nagad · Rocket</span>' +
     '<span>' + icon('headphones', 30) + 'Support when you need it</span>' +
     '</div></section>';
   let html = '';
@@ -802,7 +823,7 @@ function homeHtml() {
   html += '<section class="final-cta lux-section">' + bgLayerHtml() + '<div class="final-cta-in">' +
     '<h2>' + esc(s.finalCtaHeading || 'Your next design is waiting') + '</h2>' +
     '<p>' + esc(s.finalCtaText || '') + '</p>' +
-    '<a class="btn btn-gold" href="#/products">' + esc(s.heroCtaPrimary || 'Shop designs') + ' ' + icon('arrow-right', 18) + '</a>' +
+    '<a class="btn btn-neon" href="#/products">' + esc(s.heroCtaPrimary || 'Shop designs') + ' ' + icon('arrow-right', 18) + '</a>' +
     '</div></section>';
 
   if (!state.products.length) {
@@ -812,114 +833,56 @@ function homeHtml() {
   return hero + '<main class="wrap home-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('home');
 }
 
-/* Hero orbital system: product orbs travelling golden elliptical rings,
-   like planets in a solar system (owner reference 2026-12-30). */
-const ORBIT_RINGS = [
-  { period: 46000, dir: 1 },
-  { period: 64000, dir: 1 },
-  { period: 86000, dir: -1 },
-];
-const ORBIT_TILT = -0.42; /* -24deg, rings sweep diagonally like the reference */
-function orbitPool() {
-  /* Real catalog drives the orbit: in-stock first (biggest discount first),
-     then out-of-stock, so anything added in Admin joins the rotation. */
-  const inStock = sortProducts(state.products.filter((p) => p.stock), 'discount');
-  const rest = sortProducts(state.products.filter((p) => !p.stock), 'discount');
-  return inStock.concat(rest);
-}
-function heroOrbitHtml(picks) {
-  const stars = Array.from({ length: 70 }, (_, i) => {
-    const x = (i * 37.7 + 11) % 100, y = (i * 53.3 + 7) % 100, sz = i % 5 === 0 ? 2.4 : 1.4;
-    return '<i style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;animation-delay:' + (i * 0.37).toFixed(2) + 's"></i>';
-  }).join('');
-  const rings = [0, 1, 2, 3, 4, 5].map((i) => '<div class="orbit-ring orbit-ring-' + i + '" aria-hidden="true"></div>').join('') +
-    '<i class="asteroid ast-1" aria-hidden="true"></i><i class="asteroid ast-2" aria-hidden="true"></i>' +
-    '<i class="asteroid ast-3" aria-hidden="true"></i><i class="asteroid ast-4" aria-hidden="true"></i>';
-  const orbs = picks.map((p, i) => {
-    const ring = i % 3;
-    const phase = (picks.length <= 3 ? [-2.35, 2.65, -1.75] : [3.90, -2.11, -1.47, 3.06, -2.78, -3.36])[i % 6]; /* start spread down the right-side arc, like the reference */
-    return '<a class="orbit-orb orb-size-' + ring + '" data-orbit-ring="' + ring + '" data-orbit-phase="' + phase.toFixed(3) +
-      '" href="#/product/' + p.id + '" aria-label="' + esc(p.name) + '">' +
-      '<span class="orb-media">' + productArt(p) + '</span><span class="orb-gloss" aria-hidden="true"></span></a>';
-  }).join('');
-  return '<div class="hero-orbit hero-art" aria-label="Featured designs">' +
-    '<div class="orbit-stars" aria-hidden="true">' + stars + '</div>' + rings + orbs + '</div>';
-}
-let orbitRaf = null, orbitObserver = null;
-function initHeroOrbit() {
-  const box = $('.hero-orbit');
-  if (!box) return;
-  const orbs = $$('.orbit-orb', box);
-  if (!orbs.length) return;
-  const place = (t) => {
-    const w = box.clientWidth, h = box.clientHeight;
-    if (!w || !h) return;
-    const cx = w * 1.20, cy = h * 0.43;
-    const ringEls = $$('.orbit-ring', box);
-    const cosT = Math.cos(ORBIT_TILT), sinT = Math.sin(ORBIT_TILT);
-    orbs.forEach((orb) => {
-      const ring = ORBIT_RINGS[Number(orb.getAttribute('data-orbit-ring')) || 0];
-      const phase = Number(orb.getAttribute('data-orbit-phase')) || 0;
-      const a = phase + (REDUCED_MOTION ? 0 : (t / ring.period) * Math.PI * 2 * ring.dir);
-      const ringEl = ringEls[Number(orb.getAttribute('data-orbit-ring')) || 0];
-      const ex = Math.cos(a) * (ringEl ? ringEl.offsetWidth / 2 : w * 0.4), ey = Math.sin(a) * (ringEl ? ringEl.offsetHeight / 2 : h * 0.3);
-      const x = cx + ex * cosT - ey * sinT;
-      const y = cy + ex * sinT + ey * cosT;
-      const depth = (Math.sin(a) + 1) / 2; /* 0 far side, 1 near side */
-      const scale = 0.86 + depth * 0.20; /* orbs stay 40-65px at 390px, reference proportion */
-      orb.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
-      orb.style.opacity = (0.78 + depth * 0.22).toFixed(2);
-      orb.style.zIndex = String(2 + Math.round(depth * 6));
-    });
+/* Chest emblem hub: Flash Sale products emerge radially from the
+   glowing circular emblem on the hacker's chest (owner 2026-12-30). */
+let emblemTimer = null;
+let emblemScrollHandler = null;
+function initEmblem() {
+  const hub = $('#emblem-hub');
+  const btn = $('#chest-emblem');
+  if (!hub || !btn) return;
+  if (emblemScrollHandler) window.removeEventListener('scroll', emblemScrollHandler);
+  if (emblemTimer) { clearTimeout(emblemTimer); emblemTimer = null; }
+  const apps = $$('.emblem-app', hub);
+  let openedByScroll = false;
+  const close = () => {
+    hub.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    if (emblemTimer) { clearTimeout(emblemTimer); emblemTimer = null; }
   };
-  place(performance.now());
-  if (REDUCED_MOTION) return;
-  /* More than 6 products: rotate the rest through the orbit, two orbs
-     cross-fading to the next products every 12 seconds. */
-  const pool = orbitPool();
-  if (pool.length > orbs.length) {
-    let nextIdx = orbs.length;
-    const swapTimer = setInterval(() => {
-      if (!document.body.contains(box)) { clearInterval(swapTimer); return; }
-      if (document.hidden) return;
-      [0, 3].forEach((slot, k) => {
-        const orb = orbs[slot];
-        if (!orb) return;
-        setTimeout(() => {
-          if (!document.body.contains(orb)) return;
-          const shown = new Set(orbs.map((o) => o.getAttribute('href')));
-          let p = pool[nextIdx % pool.length]; nextIdx++;
-          let guard = 0;
-          while (shown.has('#/product/' + p.id) && guard++ < pool.length) { p = pool[nextIdx % pool.length]; nextIdx++; }
-          orb.classList.add('orb-swap');
-          setTimeout(() => {
-            orb.href = '#/product/' + p.id;
-            orb.setAttribute('aria-label', p.name);
-            const media = $('.orb-media', orb);
-            if (media) media.innerHTML = productArt(p);
-            orb.classList.remove('orb-swap');
-          }, 450);
-        }, k * 900);
-      });
-    }, 12000);
-  }
-  let visible = true;
-  if ('IntersectionObserver' in window) {
-    if (orbitObserver) orbitObserver.disconnect();
-    orbitObserver = new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }, { threshold: 0.02 });
-    orbitObserver.observe(box);
-  }
-  if (orbitRaf) cancelAnimationFrame(orbitRaf);
-  const tick = (t) => {
-    if (!document.body.contains(box)) { orbitRaf = null; return; }
-    if (visible && !document.hidden) place(t);
-    orbitRaf = requestAnimationFrame(tick);
+  const armAutoRetract = () => {
+    if (emblemTimer) clearTimeout(emblemTimer);
+    emblemTimer = setTimeout(close, 6000);
   };
-  orbitRaf = requestAnimationFrame(tick);
+  const open = () => {
+    if (!apps.length) return;
+    hub.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    armAutoRetract();
+  };
+  btn.onclick = () => { hub.classList.contains('open') ? close() : open(); };
+  apps.forEach((a) => {
+    a.addEventListener('click', () => { if (emblemTimer) clearTimeout(emblemTimer); });
+    a.addEventListener('pointerenter', armAutoRetract);
+    a.addEventListener('focus', armAutoRetract);
+  });
+  hub.addEventListener('pointerenter', () => { if (hub.classList.contains('open')) armAutoRetract(); });
+  emblemScrollHandler = () => {
+    const hero = $('.hacker-hero');
+    if (!hero || !document.body.contains(hub)) return;
+    const y = window.scrollY || 0;
+    if (!openedByScroll && y > 18 && y < hero.offsetHeight * 0.72) {
+      openedByScroll = true;
+      open();
+    }
+    if (y > hero.offsetHeight * 0.9) close();
+  };
+  window.addEventListener('scroll', emblemScrollHandler, { passive: true });
+  if (state.route.query.emblem === 'open') open();
 }
 
 function bindHome() {
-  initHeroOrbit();
+  initEmblem();
   bindChrome(); bindCards(document); bindAccordions(document);
   const sel = $('#flash-sort');
   if (sel) sel.onchange = () => { state.flashSort = sel.value; render(); };
@@ -1838,7 +1801,7 @@ function adminSettingsHtml() {
     body = '<div class="switch-row"><span>Notify me about new orders<br><small style="color:var(--muted);font-weight:600">Shown as a badge on Orders in this panel</small></span>' +
       '<button type="button" class="switch' + (s.notifyNewOrder ? ' on' : '') + '" id="set-notify" aria-label="New order notifications"></button></div>';
   } else {
-    const selectedBg = state.pendingBgEffect || s.bgEffect || 'flowing-lines';
+    const selectedBg = state.pendingBgEffect || s.bgEffect || 'code-rain';
     body = '<div class="field"><label>Hero Title</label><input id="set-heroTitle" value="' + esc(s.heroTitle) + '"></div>' +
       '<div class="field"><label>Hero Highlighted Text</label><input id="set-heroAccent" value="' + esc(s.heroAccent) + '"></div>' +
       '<div class="field"><label>Hero Subtitle</label><input id="set-heroSub" value="' + esc(s.heroSub) + '"></div>' +
@@ -1874,7 +1837,7 @@ function bindAdminSettings() {
     e.preventDefault();
     const btn = $('#settings-save');
     btn.disabled = true; btn.textContent = 'Saving…';
-    const body = { notifyNewOrder: notify, bgEffect: state.pendingBgEffect || state.adminData.settings.bgEffect || 'flowing-lines' };
+    const body = { notifyNewOrder: notify, bgEffect: state.pendingBgEffect || state.adminData.settings.bgEffect || 'code-rain' };
     ['storeName', 'tagline', 'supportWhatsApp', 'bkash', 'nagad', 'rocket', 'heroTitle', 'heroAccent', 'heroSub',
      'heroCtaPrimary', 'heroCtaSecondary', 'featuredHeading', 'categoriesHeading', 'whyHeading', 'howHeading',
      'flashHeading', 'shopHeading', 'faqHeading', 'finalCtaHeading', 'finalCtaText']

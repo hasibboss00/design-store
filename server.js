@@ -130,7 +130,7 @@ function publicSettings(s) {
     faqHeading: s.faqHeading, finalCtaHeading: s.finalCtaHeading, finalCtaText: s.finalCtaText,
     faqItems: Array.isArray(s.faqItems) ? s.faqItems : [],
     accent: s.accent,
-    bgEffect: s.bgEffect || 'flowing-lines',
+    bgEffect: s.bgEffect || 'code-rain',
   };
 }
 function publicOrder(order, db) {
