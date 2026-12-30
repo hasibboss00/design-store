@@ -4214,3 +4214,46 @@ body.load-anim .unlock-underline{animation-delay:2.05s}
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%);
   mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%)}
 .hero-carousel .hero-sample{right:20px}
+
+/* v61 (Jan): story-type opening — tapped app icon flies
+   into the detail hero over a soft veil, page content
+   rises in behind it; back flies the icon home. */
+.story-veil{position:fixed;inset:0;z-index:110;pointer-events:none;
+  background:#fbfbf8}
+.story-clone{transform-origin:top left;will-change:transform;
+  box-shadow:0 24px 54px rgba(20,20,20,.28);transition:none!important}
+.story-open{animation:storyOpen .48s cubic-bezier(.22,.9,.26,1) both;
+  transform-origin:50% 18%}
+@keyframes storyOpen{from{opacity:.35;transform:scale(.965) translateY(10px)}
+  to{opacity:1;transform:none}}
+.story-open .detail-name,.story-open .detail-cat-pill,
+.story-open .detail-price,.story-open .detail-pay-note,
+.story-open .detail-save{animation:storyRise .5s cubic-bezier(.22,.9,.26,1) both}
+.story-open .detail-name{animation-delay:.10s}
+.story-open .detail-cat-pill{animation-delay:.16s}
+.story-open .detail-price{animation-delay:.22s}
+.story-open .detail-pay-note{animation-delay:.28s}
+.story-open .detail-save{animation-delay:.34s}
+@keyframes storyRise{from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+  .story-veil,.story-clone{display:none}
+  .story-open,.story-open .detail-name,.story-open .detail-cat-pill,
+  .story-open .detail-price,.story-open .detail-pay-note,
+  .story-open .detail-save{animation:none!important}}
+/* v61 tap fix: the preserve-3d ring plane sat over the
+   cards and swallowed every tap (elementFromPoint hit
+   the ring, never the card). Ring passes taps through;
+   cards themselves stay tappable. */
+.hero-cylinder-ring{pointer-events:none}
+.hero-cylinder-card{pointer-events:auto}
+/* v61: page-level smooth made route changes glide up
+   through the story opening; explicit smooth scrolls
+   (scrollIntoView) still animate on their own. */
+html:has(.home-wrap){scroll-behavior:auto}
+
+/* v62 (Jan): search input focus stays clean — no green
+   outline/border/ring on click, only the calm neutral bar. */
+.search-bar:focus-within{border-color:var(--line)!important;box-shadow:none!important}
+.search-bar input:focus,.search-bar input:focus-visible{
+  outline:none!important;border-color:transparent!important;box-shadow:none!important}

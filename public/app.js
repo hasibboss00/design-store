@@ -203,6 +203,29 @@ async function api(path, options) {
   return data;
 }
 const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* v61 soft SFX (Jan's file, trimmed small): click, unlock,
+   order success only — no music, no autoplay. Every call
+   sits inside a user gesture, so browsers allow it from
+   the first click on; volume stays gentle. */
+const sfxCache = {};
+let lastSfxAt = 0;
+function playSfx(name) {
+  const now = Date.now();
+  if (now - lastSfxAt < 90) return; /* never stack/annoy */
+  lastSfxAt = now;
+  try {
+    if (!sfxCache[name]) {
+      const a = new Audio('/sfx-' + name + '.mp3');
+      a.preload = 'auto';
+      a.volume = name === 'click' ? 0.35 : 0.5;
+      sfxCache[name] = a;
+    }
+    const a = sfxCache[name];
+    a.currentTime = 0;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) { /* sound is decoration, never break the shop */ }
+}
 function toastStackEl() {
   let el = $('#toast-stack');
   if (!el) { el = document.createElement('div'); el.id = 'toast-stack'; el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
@@ -302,6 +325,7 @@ function startOrderAnim(btn) {
   if (REDUCED_MOTION) {
     return {
       succeed: async () => {
+        playSfx('success');
         btn.classList.add('order-placed-final');
         btn.innerHTML = icon('check', 20) + '<span>Order Placed</span>';
         btn.removeAttribute('aria-busy');
@@ -337,7 +361,7 @@ function startOrderAnim(btn) {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const timers = [
     setTimeout(() => btn.classList.add('oa-stage-2'), 480),
-    setTimeout(() => btn.classList.add('oa-stage-3'), 1020),
+    setTimeout(() => { btn.classList.add('oa-stage-3'); playSfx('unlock'); }, 1020),
   ];
   return {
     succeed: async () => {
@@ -346,6 +370,7 @@ function startOrderAnim(btn) {
       btn.classList.add('oa-stage-4');
       await wait(560);
       btn.classList.add('oa-stage-5');
+      playSfx('success');
       btn.removeAttribute('aria-busy');
       await wait(720);
     },
@@ -530,38 +555,82 @@ function initScrollExperience() {
     if (el.hasAttribute('data-count')) el.textContent = el.getAttribute('data-count');
   });
 }
-/* Shared-element morph (FLIP): card media <-> detail media */
+/* v61 story-type shared-element morph: tapping any app
+   (carousel, Flash Sale, grid, search) lifts its icon and
+   flies it into the detail hero while the page opens under
+   a soft veil — like a story opening. Back flies it home
+   to the visible card. Reduced motion: plain navigation. */
 let pendingFlip = null;
+let storyOpening = false;
 function captureFlip(mediaEl, productId) {
   if (REDUCED_MOTION || !mediaEl) { pendingFlip = null; return; }
   const r = mediaEl.getBoundingClientRect();
+  if (!r.width) { pendingFlip = null; return; }
   pendingFlip = { id: productId, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, html: mediaEl.innerHTML };
+}
+function openProduct(productId, mediaEl) {
+  if (storyOpening) return;
+  storyOpening = true;
+  setTimeout(() => { storyOpening = false; }, 700);
+  playSfx('select');
+  captureFlip(mediaEl, productId);
+  location.hash = '#/product/' + productId;
+}
+function findFlipTarget(id) {
+  const detail = $('.detail-hero-icon');
+  if (detail) return detail;
+  /* back home: fly to the most visible copy of the app —
+     carousel card first (top of page), then any grid card */
+  const candidates = [
+    ...$$('.hero-cylinder-card[data-product-id="' + id + '"] .hero-cylinder-logo'),
+    ...$$('[data-card-id="' + id + '"] .app-icon'),
+  ];
+  let best = null, bestScore = -1;
+  candidates.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || r.bottom < 0 || r.top > innerHeight ||
+        r.right < 0 || r.left > innerWidth) return;
+    const card = el.closest('.hero-cylinder-card');
+    const score = card ? parseFloat(card.style.opacity || '1') : 0.9;
+    if (score > bestScore) { bestScore = score; best = el; }
+  });
+  return best;
 }
 function runFlip() {
   if (!pendingFlip) return;
   const flip = pendingFlip; pendingFlip = null;
-  let target = $('.detail-hero-icon');
-  if (!target) {
-    const card = $('[data-card-id="' + flip.id + '"] .app-icon');
-    target = card || null;
-  }
+  const target = findFlipTarget(flip.id);
   if (!target) return;
   const end = target.getBoundingClientRect();
   if (!end.width) return;
+  const veil = document.createElement('div');
+  veil.className = 'story-veil';
+  document.body.appendChild(veil);
   const clone = document.createElement('div');
-  clone.className = 'flip-clone';
+  clone.className = 'flip-clone story-clone';
   clone.innerHTML = flip.html;
-  clone.style.left = flip.rect.left + 'px'; clone.style.top = flip.rect.top + 'px';
-  clone.style.width = flip.rect.width + 'px'; clone.style.height = flip.rect.height + 'px';
+  clone.style.left = end.left + 'px'; clone.style.top = end.top + 'px';
+  clone.style.width = end.width + 'px'; clone.style.height = end.height + 'px';
+  clone.style.borderRadius = getComputedStyle(target).borderRadius;
   document.body.appendChild(clone);
   target.classList.add('flip-target-hidden');
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    clone.style.left = end.left + 'px'; clone.style.top = end.top + 'px';
-    clone.style.width = end.width + 'px'; clone.style.height = end.height + 'px';
-    clone.style.borderRadius = getComputedStyle(target).borderRadius;
-  }));
-  setTimeout(() => { clone.classList.add('flip-clone-out'); target.classList.remove('flip-target-hidden'); }, 340);
-  setTimeout(() => clone.remove(), 500);
+  const dx = flip.rect.left - end.left, dy = flip.rect.top - end.top;
+  const sx = flip.rect.width / end.width, sy = flip.rect.height / end.height;
+  const lift = Math.min(46, Math.abs(dy) * 0.16 + 14);
+  const anim = clone.animate([
+    { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')', opacity: 1 },
+    { transform: 'translate(' + (dx * 0.42) + 'px,' + (dy * 0.42 - lift) + 'px) scale(' +
+        (sx + (1 - sx) * 0.62) + ',' + (sy + (1 - sy) * 0.62) + ')', opacity: 1, offset: 0.55 },
+    { transform: 'translate(0,0) scale(1,1)', opacity: 1 },
+  ], { duration: 480, easing: 'cubic-bezier(.22,.9,.26,1)', fill: 'both' });
+  veil.animate([{ opacity: 0.92 }, { opacity: 0 }],
+    { duration: 460, easing: 'cubic-bezier(.22,.61,.21,1)', fill: 'both' });
+  const done = () => {
+    target.classList.remove('flip-target-hidden');
+    clone.remove(); veil.remove();
+  };
+  anim.onfinish = done;
+  setTimeout(done, 700); /* never leave a stuck clone */
 }
 function toggleWish(id, btn) {
   const idx = state.wishlist.indexOf(id);
@@ -886,6 +955,7 @@ function bindCards(root) {
     const id = b.getAttribute('data-add-cart');
     if (state.cart.includes(id)) { location.hash = '#/cart'; return; }
     state.cart.push(id); saveLocal('ds_cart', state.cart);
+    playSfx('cart');
     const done = morphButton(b);
     setTimeout(() => { done(true); toast('কার্টে রাখা হয়েছে'); }, REDUCED_MOTION ? 0 : 260);
     setTimeout(render, REDUCED_MOTION ? 60 : 760);
@@ -896,12 +966,9 @@ function bindCards(root) {
     const id = tile.getAttribute('data-card-id');
     if (!link) return;
     link.addEventListener('click', (e) => {
-      if (REDUCED_MOTION) return; // plain navigation, fade only
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      if (tile.classList.contains('decrypting')) return;
-      tile.classList.add('decrypting');
-      captureFlip(iconEl, id);
-      setTimeout(() => { location.hash = '#/product/' + id; }, 300);
+      openProduct(id, iconEl); /* story morph into detail */
     });
   });
 }
@@ -1031,13 +1098,12 @@ function lightHeroHtml(flash, featured) {
         'aria-label="Premium apps carousel. Drag to turn.">' +
         '<div class="hero-cylinder-ring" id="hero-cylinder-ring">' +
         slots.map((p, i) =>
-          '<a class="hero-cylinder-card" data-slot="' + i + '" href="#/product/' + p.id + '" ' +
+          '<a class="hero-cylinder-card" data-slot="' + i + '" data-product-id="' + p.id + '" href="#/product/' + p.id + '" ' +
             'aria-label="' + esc(displayName(p)) + '">' +
             '<span class="hero-cylinder-logo">' + appIconArt(p) + '</span>' +
             '<span class="hero-cylinder-name">' + esc(displayName(p)) + '</span>' +
           '</a>').join('') +
         '</div></div>' +
-      '<button type="button" class="hero-carousel-skip" id="hero-carousel-skip">Skip</button>' +
       (anySample ? '<span class="sample-label hero-sample">SAMPLE</span>' : '') +
     '</div></div>' +
     '<div class="see-more-apps hero-reveal-3">' +
@@ -1077,12 +1143,8 @@ function homeHtml() {
   const flash = sortProducts(inStock.filter((p) => discountPct(p) > 0), 'discount');
   const featured = state.products.filter((p) => p.featured).slice(0, 5);
   let html = lightHeroHtml(flash, featured);
-  if (flash.length) {
-    html += '<section class="section light-section" id="flash-sale" data-reveal>' +
-      '<div class="lux-head"><h2>Flash Sale</h2><p class="section-sub">ছাড়ের অ্যাপগুলো আগে দেখুন</p></div>' +
-      '<div class="hrow flash-row" id="flash-grid" data-hrow>' +
-      flash.slice(0, 10).map((prod, i) => cardHtml(prod, i, 'flash')).join('') + '</div></section>';
-  }
+  /* v61 (Jan): Flash Sale section deleted from home —
+     categories come right after hero / See More Apps. */
   html += homeCategoriesHtml();
   if (featured.length) {
     html += '<section class="section light-section" data-reveal="zoom">' +
@@ -1192,7 +1254,6 @@ function initHeroCarousel() {
   if (!host || !sceneEl || !ring) return;
   if (heroCarouselCleanup) heroCarouselCleanup();
   const cards = $$('.hero-cylinder-card', ring);
-  const skip = $('#hero-carousel-skip');
   let formation = REDUCED_MOTION ? 1 : 0;
   let expansion = REDUCED_MOTION ? 1 : 0;
   let targetAngle = 0, angle = 0, velocity = 0;
@@ -1205,7 +1266,6 @@ function initHeroCarousel() {
   function finishEntrance() {
     formation = 1; expansion = 1; finished = true;
     host.classList.add('is-settled');
-    if (skip) skip.hidden = true;
   }
   if (finished) finishEntrance();
   function render(now) {
@@ -1272,11 +1332,14 @@ function initHeroCarousel() {
     if (document.body.contains(host)) raf = requestAnimationFrame(render);
   }
   raf = requestAnimationFrame(render);
+  /* v61 tap fix: NO setPointerCapture on the scene — capture
+     retargeted pointerup/click to the scene, so the card
+     anchor never received the tap and detail never opened.
+     Drag is tracked on window instead; a real tap (small
+     movement) reaches the card and opens the story morph. */
   const onPointerDown = (ev) => {
     dragging = true; dragMoved = 0; lastX = ev.clientX;
     lastInteract = performance.now();
-    sceneEl.setPointerCapture && ev.pointerId !== undefined &&
-      sceneEl.setPointerCapture(ev.pointerId);
   };
   const onPointerMove = (ev) => {
     if (!dragging) return;
@@ -1287,7 +1350,13 @@ function initHeroCarousel() {
   };
   const onPointerUp = () => { dragging = false; lastInteract = performance.now(); };
   const onClick = (ev) => {
-    if (dragMoved > 7) { ev.preventDefault(); ev.stopPropagation(); dragMoved = 0; }
+    if (dragMoved > 7) { ev.preventDefault(); ev.stopPropagation(); dragMoved = 0; return; }
+    const card = ev.target.closest && ev.target.closest('.hero-cylinder-card');
+    if (!card) return;
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    ev.preventDefault();
+    openProduct(card.getAttribute('data-product-id'),
+      $('.hero-cylinder-logo', card));
   };
   const onWheel = (ev) => {
     if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) {
@@ -1301,17 +1370,19 @@ function initHeroCarousel() {
   };
   const onFocusIn = () => { if (!finished) finishEntrance(); };
   sceneEl.addEventListener('pointerdown', onPointerDown);
-  sceneEl.addEventListener('pointermove', onPointerMove);
-  sceneEl.addEventListener('pointerup', onPointerUp);
-  sceneEl.addEventListener('pointercancel', onPointerUp);
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
   sceneEl.addEventListener('click', onClick, true);
   sceneEl.addEventListener('wheel', onWheel, { passive: false });
   sceneEl.addEventListener('focusin', onFocusIn);
   document.addEventListener('keydown', onKey);
-  if (skip) skip.addEventListener('click', finishEntrance);
   heroCarouselCleanup = () => {
     cancelAnimationFrame(raf);
     document.removeEventListener('keydown', onKey);
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerUp);
+    window.removeEventListener('pointercancel', onPointerUp);
   };
 }
 
@@ -1614,6 +1685,7 @@ function bindDetail(p) {
   $$('[data-wish]').forEach((b) => b.onclick = () => toggleWish(b.getAttribute('data-wish'), b));
   const add = $('#detail-add'), buy = $('#detail-buy');
   if (add) add.onclick = () => {
+    playSfx('cart');
     if (!state.cart.includes(p.id)) { state.cart.push(p.id); saveLocal('ds_cart', state.cart); }
     const done = morphButton(add, 'রাখা হয়েছে');
     setTimeout(() => { done(true); toast('কার্টে রাখা হয়েছে'); }, REDUCED_MOTION ? 0 : 300);
@@ -2594,7 +2666,21 @@ async function render() {
     document.body.classList.remove('no-scroll');
     const routeKey = r.name + ':' + (r.params.id || '');
     const pageChanged = lastRouteKey !== null && lastRouteKey !== routeKey;
-    if (pageChanged || pendingScrollTop) { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); pendingScrollTop = false; }
+    /* hard reset: home smooth-scroll CSS would otherwise
+       glide the new page up during the story opening */
+    if (pageChanged || pendingScrollTop) {
+      const rootEl = document.documentElement;
+      rootEl.style.scrollBehavior = 'auto';
+      document.body.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      /* restore later — restoring at once lets the smooth
+         CSS re-animate the jump to top */
+      setTimeout(() => {
+        rootEl.style.scrollBehavior = '';
+        document.body.style.scrollBehavior = '';
+      }, 150);
+      pendingScrollTop = false;
+    }
     lastRouteKey = routeKey;
     if (bind) bind();
     initGliders();
@@ -2603,9 +2689,12 @@ async function render() {
     initScrollExperience();
     initBgLayers();
     if (!REDUCED_MOTION && lastRouteName && lastRouteName !== r.name) {
-      const dir = (ROUTE_ORDER[r.name] || 0) >= (ROUTE_ORDER[lastRouteName] || 0) ? 'slide-from-right' : 'slide-from-left';
       const main = $('.wrap, .admin-main', app);
-      if (main) main.classList.add(dir);
+      if (main && pendingFlip) main.classList.add('story-open');
+      else if (main) {
+        const dir = (ROUTE_ORDER[r.name] || 0) >= (ROUTE_ORDER[lastRouteName] || 0) ? 'slide-from-right' : 'slide-from-left';
+        main.classList.add(dir);
+      }
     }
     lastRouteName = r.name;
     runFlip();
@@ -2706,6 +2795,11 @@ function syncVisualViewport() {
 }
 async function init() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  /* soft click SFX on real taps only (unlock/success
+     calls win via the throttle in playSfx) */
+  document.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('a, button')) playSfx('click');
+  });
   syncVisualViewport();
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', syncVisualViewport, { passive: true });
