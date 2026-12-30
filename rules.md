@@ -654,3 +654,9 @@ a literal reading of a rule.
   (displayName/cleanDetails), so no "Sample:" prefix or
   sample note is ever visible. Layout unchanged.
   Assets v69.
+
+## v70 (2026-12-31, Jan: small See More Apps below app list)
+- A small "See More Apps" pill sits at the right corner
+  below the home app list, above How to Buy. It goes to
+  the same place as the hero See More Apps button
+  (#/products). Assets v70.
