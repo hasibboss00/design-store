@@ -304,3 +304,51 @@ a literal reading of a rule.
   balanced spacing. The same information stays in FAQ /
   how-to-buy. Noscript hero never had them. Everything else
   (v43 padlock hero included) unchanged. Assets v44.
+
+## v45 (2026-12-30, Jan's exact padlock U stays in UNLOCK)
+- Load animation uses Jan's exact padlock image
+  (workspace/muse-image/padlock-u-shackle-transparent.png,
+  flat black, green border), split into alpha WebP shackle
+  (public/padlock-u-shackle.webp, ~10.3KB) and body
+  (public/padlock-u-body.webp, ~7.4KB). The padlock comes
+  big first, the shackle flips round into a U while the body
+  fades away, and that SAME shackle image with its green
+  border remains as the U of UNLOCK — it is never replaced
+  by a font U. NLOCK joins beside it; PREMIUM APPS close
+  above, Only for Android device close below, button last,
+  all still by ~2.4s. Calm ease-out, no bounce.
+- Reduced motion shows the final UNLOCK (image U included)
+  still at once; aria-label="UNLOCK", image aria-hidden;
+  JS failure keeps the noscript UNLOCK text. No trust lines,
+  floating Search + slow scroll expand, one button, 3D fan
+  and buying path unchanged. The old v43 padlock-shackle/
+  padlock-body WebP files are no longer referenced (kept on
+  disk/repo until a deploy replaces them). Assets v45.
+
+## v46 (2026-12-30, Jan's green-wave hero background)
+- Hero/first screen sits on soft green waves like Jan's
+  reference image (workspace/user/files/1000177936_33_jgm0.png):
+  dark green top-right, light green mid-right, green
+  bottom-left, pale glow under the fan, over off-white.
+  Pure CSS inline-SVG background, no image download; first
+  screen only, calm and premium, text/cards stay readable.
+  Assets v46.
+
+## v47 (2026-12-30, Jan's UNLOCK underline)
+- Hand-drawn-style green curved underline under UNLOCK
+  (under the NLOCK stretch, as in his reference), drawn
+  left-to-right as UNLOCK completes (~1.55s, calm ease-out),
+  then still. Clear gap before "Only for Android device".
+  Reduced motion: line present at once. Assets v47.
+
+## v48 (2026-12-30, Jan's active nav pill)
+- Active bottom-nav item sits on a light-green round pill
+  whose colour was sampled from Jan's reference image Home
+  pill: #def7e2 (icon/label dark green #033015, also
+  sampled) — not an invented green. Tapping another item
+  slides the pill smoothly behind it (calm ease-out, no
+  bounce; position remembered across page re-renders) and
+  the previous item returns to the normal colour. Round
+  black Search button unchanged, never covered; Search-only
+  load and slow scroll-expand unchanged (pill hidden while
+  collapsed). Reduced motion: pill moves at once. Assets v48.
