@@ -59,8 +59,6 @@ function displayName(p) {
   const raw = typeof p === 'string' ? p : (p && p.name) || 'App';
   return String(raw).replace(/^Sample:\s*/i, '').trim() || 'App';
 }
-function isSample(p){return !!(p&&(p.sample||/^Sample:/i.test(p.name||'')));}
-function sampleBadge(p){return isSample(p)?'<span class="sample-label">SAMPLE</span>':'';}
 function cleanDetails(text) {
   return String(text || '').replace(/\s*Sample app — replace[^.]*\./i, '').trim();
 }
@@ -1107,14 +1105,13 @@ function cardHtml(p, idx, variant) {
         ? '<span class="app-row-old"><span class="old-price">' + taka(p.oldPrice) + '</span>' +
           (pct ? '<span class="app-off">-' + pct + '%</span>' : '') + '</span>'
         : '') +
-      sampleBadge(p) +
       '</span></a></article>';
   }
   return '<article class="app-tile app-card app-tile-' + v + (p.stock ? '' : ' is-out') + '" style="--i:' + Math.min(idx || 0, 8) + '" data-card-id="' + p.id + '">' +
     '<a class="app-icon-link" href="#/product/' + p.id + '" aria-label="' + esc(displayName(p)) + '">' +
     '<span class="app-card-top"><span class="app-icon-wrap">' +
     '<span class="app-icon">' + appIconArt(p) + '</span>' +
-    '</span>' + sampleBadge(p) + '</span>' +
+    '</span></span>' +
     '<span class="app-name">' + esc(displayName(p)) + '</span>' +
     (cat ? '<span class="app-cat">' + esc(chipLabel(cat.name)) + '</span>' : '') +
     '<span class="app-price-row"><span class="app-price">' + taka(p.price) + '</span>' +
@@ -1237,7 +1234,6 @@ function lightHeroHtml(flash, featured) {
   const seen = new Set();
   const pool = [...featured, ...state.products]
     .filter((p) => !seen.has(p.id) && seen.add(p.id));
-  const anySample = pool.some(isSample);
   const slotCount = Math.max(16, pool.length);
   const slots = pool.length
     ? Array.from({ length: slotCount }, (_, i) => pool[i % pool.length]) : [];
@@ -1284,7 +1280,6 @@ function lightHeroHtml(flash, featured) {
             '<span class="hero-cylinder-name">' + esc(displayName(p)) + '</span>' +
           '</a>').join('') +
         '</div></div>' +
-      (anySample ? '<span class="sample-label hero-sample">SAMPLE</span>' : '') +
     '</div></div>' +
     '<div class="see-more-apps hero-reveal-3">' +
     '<a class="btn btn-main btn-press" href="#/products">' +
@@ -1885,7 +1880,7 @@ function detailHtml(p) {
   };
   let html = '<section class="detail-hero rise">' +
     '<div class="detail-hero-icon">' + appIconArt(p) + '</div></section>' +
-     '<h1 class="detail-name">' + esc(displayName(p)) + sampleBadge(p) + '</h1>' +
+     '<h1 class="detail-name">' + esc(displayName(p)) + '</h1>' +
     (cat ? '<p class="detail-cat-pill"><span class="name-dot"></span>' + esc(chipLabel(cat.name)) + '</p>' : '') +
     '<div class="detail-price"><span class="price">' + taka(p.price) + '</span>' +
     (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
@@ -2085,7 +2080,7 @@ function checkoutHtml() {
 
   let html = '<div class="order-summary">' + items.map((prod) =>
     '<div class="order-line"><span class="order-thumb">' + appIconArt(prod) + '</span>' +
-    '<span class="order-line-main"><b>' + esc(displayName(prod)) + sampleBadge(prod) + '</b>' +
+    '<span class="order-line-main"><b>' + esc(displayName(prod)) + '</b>' +
     '<small>Drive access after confirmation</small></span>' +
     '<span class="order-line-price"><b>' + taka(prod.price) + '</b>' +
     (prod.oldPrice > prod.price ? '<small>' + taka(prod.oldPrice) + '</small>' : '') + '</span></div>'
@@ -2573,7 +2568,7 @@ function adminProductsHtml() {
     d.products.map((p) => {
       const cat = d.categories.find((c) => c.id === p.categoryId);
       return '<tr><td><span class="td-thumb">' + productArt(p) + '</span></td>' +
-        '<td><b style="color:var(--navy)">' + esc(p.name) + '</b><div style="color:var(--muted);font-size:12.5px">' + esc(cat ? cat.name : '') + (p.sample ? ' • Sample' : '') + (p.featured ? ' • Featured' : '') + '</div></td>' +
+        '<td><b style="color:var(--navy)">' + esc(displayName(p)) + '</b><div style="color:var(--muted);font-size:12.5px">' + esc(cat ? cat.name : '') + (p.featured ? ' • Featured' : '') + '</div></td>' +
         '<td>' + taka(p.price) + (p.oldPrice > p.price ? '<div style="color:var(--muted);font-size:12.5px;text-decoration:line-through">' + taka(p.oldPrice) + '</div>' : '') + '</td>' +
         '<td>' + (p.stock ? '<span class="active-pill">Active</span>' : '<span class="inactive-pill">Out of stock</span>') + '</td>' +
         '<td><div class="row-actions">' +
@@ -2590,7 +2585,7 @@ function productFormHtml(p) {
   p = p || { name: '', categoryId: d.categories[0] ? d.categories[0].id : '', price: '', oldPrice: '', details: '', includes: ['Premium App Access', 'Drive Access After Payment Confirmation'], driveLink: '', stock: true, featured: false, art: 'generic', image: '' };
   return '<h3>' + (isNew ? 'Add App' : 'Edit App') + '</h3>' +
     '<form id="product-form"><div id="product-error"></div>' +
-    '<div class="field"><label>App Name</label><input id="pf-name" value="' + esc(p.name) + '" placeholder="e.g. CapCut Pro"></div>' +
+    '<div class="field"><label>App Name</label><input id="pf-name" value="' + esc(displayName(p)) + '" placeholder="e.g. CapCut Pro"></div>' +
     '<div class="form-grid">' +
     '<div class="field"><label>Category</label><select id="pf-category">' +
     d.categories.map((c) => '<option value="' + c.id + '"' + (p.categoryId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></div>' +
@@ -2603,7 +2598,7 @@ function productFormHtml(p) {
     '<div class="field"><label>Real app icon / logo (upload PNG, JPG or WebP)</label><p class="field-hint">Upload the real icon here. It replaces the generic preview everywhere. Square image works best.</p>' +
     '<input id="pf-image-file" type="file" accept="image/png,image/jpeg,image/webp">' +
     (p.image ? '<div style="margin-top:10px" class="cart-thumb">' + productArt(p) + '</div>' : '') + '</div>' +
-    '<div class="field"><label>Details</label><textarea id="pf-details" rows="3" placeholder="What the customer gets...">' + esc(p.details || '') + '</textarea></div>' +
+    '<div class="field"><label>Details</label><textarea id="pf-details" rows="3" placeholder="What the customer gets...">' + esc(cleanDetails(p.details || '')) + '</textarea></div>' +
     '<div class="field"><label>App Includes (one per line)</label><textarea id="pf-includes" rows="3">' + esc((p.includes || []).join('\n')) + '</textarea></div>' +
     '<div class="field"><label>Google Drive Link (hidden until payment confirmation)</label>' +
     '<input id="pf-drive" value="' + esc(p.driveLink || '') + '" placeholder="https://drive.google.com/..."></div>' +
