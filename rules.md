@@ -1,0 +1,57 @@
+# Design Store — design rules
+
+Rules from Fayzur's reference reel on fixing websites that look AI-generated.
+Apply them to every future change to this store. Fayzur's chosen reference
+design (light blue-white theme, navy hero, "Design Store." logo, category
+tiles, discount badges, bottom navigation) and the features he asked for
+(15 UI effects, 20 animated backgrounds with admin picker) always win over
+a literal reading of a rule.
+
+## The 18 rules
+
+1. No decorative tags and pills.
+2. No negative letter-spacing.
+3. No excessive italics.
+4. No Instrument Serif (this store uses Nunito).
+5. No over-detailed interface — keep screens simple, one job per area.
+6. No dividers everywhere — separate with whitespace and grouping.
+7. No stacked shades and transparencies — solid surfaces, checked contrast.
+8. No bordered boxes around everything — use spacing and background contrast.
+9. No overly detailed diagrams.
+10. No code-style breadcrumbs as decoration.
+11. No numbered decorative sections.
+12. No eyebrow/kicker labels above headings.
+13. No dithering or noise textures.
+14. No ASCII imagery.
+15. No squircles — one consistent brand radius scale
+    (20px cards/panels, 16px tiles, 14px small controls, pill, circle).
+16. No all-caps subtitles — sentence case.
+17. No full stops in titles.
+18. No gratuitous gradient backgrounds — flat brand surfaces.
+
+## Sensible commerce exceptions (keep these)
+
+- Real discount percentage badges and sold-out state on product cards.
+- Order status labels (Pending verification / Confirmed / Rejected) and
+  admin Active / Out of stock labels — they carry real information.
+- Category filter chips and admin order-filter chips — they are controls,
+  not decoration.
+- Checkout step numbers — they show a real sequence.
+- Borders on inputs, selects, search field and payment-method options —
+  they show where to type and what is selected.
+- The "Design Store." logo, including its full stop and tagline — it is
+  Fayzur's chosen brand identity.
+- The navy hero and the animated background-effect picker Fayzur asked
+  for (default Flowing Lines); product artwork may use gradients.
+- Semantic warning/error boxes keep their tinted border so problems stand
+  out; modal/drawer scrims stay translucent so context is visible.
+
+## Standing store rules
+
+- Drive access links never reach the customer before admin payment
+  confirmation. Never leak `driveLink` in customer API responses.
+- Cart Remove deletes instantly on a normal click (Undo snackbar after);
+  no hold-to-confirm anywhere.
+- No fake ratings, reviews, sales or customer proof.
+- Respect `prefers-reduced-motion`; tap targets at least 44px;
+  no horizontal overflow at 390px.
