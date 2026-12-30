@@ -635,3 +635,13 @@ a literal reading of a rule.
 - Find Order / admin Login / Settings save use the button
   progress morph with error shake. Reduced motion: all of it
   still. Assets v67.
+
+## v68 (2026-12-31, Jan: homepage content up)
+- The large empty gap under the "App Store." header is
+  removed: header bottom padding, home top padding and
+  hero top padding are tightened, and home sections sit
+  a little closer, so PREMIUM APPS, UNLOCK, Only for
+  Android, the carousel, See More Apps, Categories and
+  the app list all start higher with calm breathing
+  room. Desktop top spacing tightened the same way.
+  Assets v68.
