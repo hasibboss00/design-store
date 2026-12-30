@@ -325,3 +325,318 @@ tr:last-child td{border-bottom:0}
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* ============================================================
+   Reel UI effects (brand-adapted) + animated background layers
+   ============================================================ */
+:root{--spring:cubic-bezier(.34,1.45,.64,1);--spring-soft:cubic-bezier(.22,1.25,.36,1)}
+
+/* tap targets */
+.heart-btn{width:44px;height:44px;overflow:hidden}
+.copy-btn{min-height:44px}
+.small-btn{min-height:44px}
+.search-bar .icon-btn{width:44px;height:44px;min-width:44px}
+.range-toggle button{min-height:44px}
+
+/* 15 staggered list entry */
+.card.rise{animation:cardRise .48s var(--ease) both;animation-delay:calc(var(--i,0)*55ms)}
+@keyframes cardRise{from{opacity:0;transform:translateY(20px) scale(.985)}to{opacity:1;transform:none}}
+
+/* 5 directional tab/view slide */
+.slide-from-right{animation:slideFromRight .38s var(--ease) both}
+.slide-from-left{animation:slideFromLeft .38s var(--ease) both}
+@keyframes slideFromRight{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes slideFromLeft{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:none}}
+
+/* 1 shared-element morph */
+.flip-clone{position:fixed;z-index:120;overflow:hidden;border-radius:22px;pointer-events:none;
+  box-shadow:var(--shadow-lg);background:#0b1b3a;
+  transition:left .44s var(--ease),top .44s var(--ease),width .44s var(--ease),height .44s var(--ease),border-radius .44s var(--ease),opacity .18s}
+.flip-clone svg,.flip-clone img{width:100%;height:100%;object-fit:cover}
+.flip-clone-out{opacity:0}
+.flip-target-hidden{visibility:hidden}
+
+/* 2 skeleton handoff */
+.skel{position:relative;overflow:hidden;background:#dfeaf8;border-radius:14px}
+.skel::after{content:'';position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:shimmer 1.15s infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.skel-hero{height:196px;border-radius:28px;margin-top:16px}
+.skel-tile{height:92px;border-radius:18px}
+.skel-card{background:#fff;border-radius:22px;overflow:hidden;box-shadow:var(--shadow);border:1px solid rgba(220,234,250,.9)}
+.skel-media{aspect-ratio:16/10.5;border-radius:0}
+.skel-body{padding:13px 14px 16px;display:grid;gap:9px}
+.skel-line{height:15px}
+.skel-line.short{width:42%}
+.skel-line.price{width:56%;height:20px}
+.skeleton-grid{animation:skelIn .25s var(--ease) both}
+@keyframes skelIn{from{opacity:0}to{opacity:1}}
+
+/* 3 search expand */
+.search-bar{transition:box-shadow .35s var(--ease),border-color .35s,transform .45s var(--spring-soft)}
+.search-bar:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px rgba(11,92,255,.14),var(--shadow)}
+.search-expand{animation:searchExpand .5s var(--spring-soft) both;transform-origin:50% 0}
+@keyframes searchExpand{from{transform:scaleX(.55);opacity:.4}to{transform:scaleX(1);opacity:1}}
+.nav-search{animation:searchPulse 2.6s var(--ease) infinite}
+@keyframes searchPulse{0%,100%{box-shadow:0 16px 30px rgba(11,92,255,.45),inset 0 1.5px 0 rgba(255,255,255,.45)}50%{box-shadow:0 16px 34px rgba(11,92,255,.6),0 0 0 7px rgba(11,92,255,.13),inset 0 1.5px 0 rgba(255,255,255,.45)}}
+
+/* 4 tap pill glide */
+.chips,.filter-row,.tabs,.bottom-nav-in{position:relative}
+.pill-glider{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;opacity:0;z-index:0;
+  background:linear-gradient(145deg,#2f7bff,var(--blue));box-shadow:0 10px 20px rgba(11,92,255,.32);
+  transition:transform .46s var(--spring),width .46s var(--spring),height .3s var(--ease),opacity .2s}
+.pill-glider.ready{opacity:1}
+.has-glider .chip,.has-glider .tab{position:relative;z-index:1}
+.has-glider .chip.active{background:transparent;box-shadow:none;border-color:transparent}
+.tabs.has-glider .tab.active{border-bottom-color:transparent;color:#fff;border-radius:999px}
+.nav-glider{position:absolute;left:0;top:0;border-radius:16px;pointer-events:none;opacity:0;z-index:0;
+  background:linear-gradient(150deg,#eaf3ff,#dbeaff);
+  transition:transform .46s var(--spring),width .46s var(--spring),height .3s var(--ease),opacity .2s}
+.nav-glider.ready{opacity:1}
+.bottom-nav-in .nav-item{z-index:1}
+.bottom-nav-in .nav-item.active::after{display:none}
+
+/* 6 accordion reveal */
+.accordion{background:#fff;border:1px solid rgba(220,234,250,.95);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+.accordion-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;
+  padding:16px 18px;min-height:54px;font-weight:900;font-size:15.5px;color:var(--navy)}
+.accordion-chev{display:grid;place-items:center;color:var(--blue);flex:none;transform:rotate(-90deg);transition:transform .4s var(--spring)}
+.accordion.open .accordion-chev{transform:rotate(90deg)}
+.accordion-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .46s var(--spring-soft)}
+.accordion.open .accordion-body{grid-template-rows:1fr}
+.accordion-inner{overflow:hidden;min-height:0;padding:0 18px;opacity:0;transform:translateY(-4px);
+  transition:opacity .3s var(--ease) .12s,transform .3s var(--ease) .12s,padding .3s}
+.accordion.open .accordion-inner{opacity:1;transform:none;padding:0 18px 18px}
+
+/* 7 toast swipe & stack */
+#toast-stack{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:95;
+  display:flex;flex-direction:column;align-items:center;gap:8px;width:max-content;max-width:94vw;pointer-events:none}
+.toast-item{pointer-events:auto;touch-action:pan-y;cursor:grab;user-select:none;
+  background:linear-gradient(145deg,#16294f,#060f24);color:#fff;font-weight:800;font-size:14.5px;
+  padding:13px 20px;border-radius:999px;box-shadow:var(--shadow-lg);max-width:94vw;text-align:center;
+  opacity:0;translate:0 16px;scale:calc(1 - var(--depth,0)*.045);
+  transition:opacity .32s var(--ease),translate .38s var(--spring-soft),scale .32s var(--ease)}
+.toast-item.show{opacity:calc(1 - var(--depth,0)*.18);translate:0 calc(var(--depth,0)*-2px)}
+.toast-item.dragging{transition:none;cursor:grabbing}
+.toast-item.toast-out{opacity:0!important;translate:0 10px}
+
+/* 8 undo countdown ring */
+#undo-snack{position:fixed;left:50%;bottom:104px;transform:translate(-50%,18px);z-index:96;
+  display:flex;align-items:center;gap:14px;background:linear-gradient(145deg,#16294f,#060f24);color:#fff;
+  font-weight:800;font-size:14.5px;padding:9px 10px 9px 20px;border-radius:999px;box-shadow:var(--shadow-lg);
+  opacity:0;pointer-events:none;transition:all .36s var(--spring-soft);max-width:94vw}
+#undo-snack.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.undo-btn{display:inline-flex;align-items:center;gap:7px;background:rgba(56,182,255,.18);color:#7fd0ff;
+  font-weight:900;font-size:14px;border-radius:999px;padding:8px 15px 8px 9px;min-height:44px}
+.undo-ring{transform:rotate(-90deg)}
+
+/* 9 button to progress */
+.btn-morphing{pointer-events:none}
+.btn-spinner{width:20px;height:20px;border-radius:50%;border:3px solid rgba(255,255,255,.35);
+  border-top-color:#fff;animation:btnSpin .65s linear infinite;flex:none}
+.btn-ghost .btn-spinner,.cart-btn .btn-spinner{border-color:rgba(11,92,255,.25);border-top-color:var(--blue)}
+@keyframes btnSpin{to{transform:rotate(360deg)}}
+.btn-morph-done{background:linear-gradient(145deg,#2fe0a8,#0a9d6c)!important;color:#fff!important;border-color:transparent!important;
+  animation:morphPop .4s var(--spring) both}
+@keyframes morphPop{0%{transform:scale(.94)}60%{transform:scale(1.035)}100%{transform:scale(1)}}
+
+/* 10 liquid heart */
+.heart-btn svg{position:relative;z-index:2;transition:color .3s}
+.heart-liquid{position:absolute;left:-12%;right:-12%;bottom:0;height:0;z-index:1;border-radius:44% 56% 0 0/14px 18px 0 0;
+  background:linear-gradient(180deg,#38b6ff,#0b5cff 70%,#0847c9);
+  transition:height .55s var(--spring-soft)}
+.heart-liquid::before{content:'';position:absolute;left:0;right:0;top:-7px;height:14px;border-radius:50%;
+  background:rgba(127,208,255,.85);animation:liquidSlosh 1.6s ease-in-out infinite alternate}
+@keyframes liquidSlosh{from{transform:translateX(-4%) rotate(-2.4deg)}to{transform:translateX(4%) rotate(2.4deg)}}
+.heart-btn.on{color:#fff}
+.heart-btn.on svg{fill:#fff;stroke:#fff}
+.heart-btn.on .heart-liquid{height:112%}
+
+/* 11 copy-to-check morph */
+.copy-btn{transition:all .3s var(--spring-soft)}
+.copy-btn.copied{background:linear-gradient(145deg,#2fe0a8,#0a9d6c);color:#fff;border-color:transparent;animation:morphPop .4s var(--spring) both}
+
+/* 12 parallax header collapse */
+.hero-art,.hero-text{will-change:transform}
+.hero .hero-in{z-index:3}
+
+/* 13 origin-aware quick menu */
+.quick-btn{position:absolute;bottom:8px;right:8px;width:44px;height:44px;border-radius:50%;z-index:2;
+  background:rgba(255,255,255,.92);display:grid;place-items:center;color:var(--navy);box-shadow:var(--shadow);
+  transition:transform .25s var(--ease)}
+.quick-btn:active{transform:scale(.9)}
+.card-media{position:relative}
+#quick-scrim{position:fixed;inset:0;z-index:84;background:rgba(6,18,44,.22)}
+#quick-menu{position:fixed;z-index:85;width:232px;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);
+  border:1px solid rgba(220,234,250,.95);border-radius:20px;box-shadow:var(--shadow-lg);padding:7px;
+  opacity:0;transform:scale(.55);transition:opacity .24s var(--ease),transform .36s var(--spring)}
+#quick-menu.open{opacity:1;transform:scale(1)}
+#quick-menu button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 13px;min-height:48px;
+  border-radius:13px;font-weight:800;font-size:14.5px;color:var(--navy)}
+#quick-menu button:hover,#quick-menu button:active{background:#e8f1ff;color:var(--blue)}
+#quick-menu button svg{color:var(--blue);flex:none}
+
+/* 14 toggle squash */
+.switch{width:56px;height:34px}
+.switch::after{width:26px;height:26px;transition:left .38s var(--spring),transform .22s var(--ease)}
+.switch.on::after{left:26px}
+.switch:active::after{transform:scaleX(1.32)}
+.switch.on:active::after{transform:scaleX(1.32);transform-origin:right center}
+.switch:not(.on):active::after{transform-origin:left center}
+.filter-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;
+  background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:9px 10px 9px 17px;
+  font-weight:800;color:var(--navy);font-size:14px;box-shadow:var(--shadow)}
+
+/* ============================================================
+   20 animated background effects (brand navy / electric blue)
+   Layer sits inside .hero (overflow hidden) behind content.
+   ============================================================ */
+.bg-layer{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;border-radius:inherit}
+.bg-layer canvas{position:absolute;inset:0;width:100%;height:100%}
+.bg-paused,.bg-paused *{animation-play-state:paused!important}
+html.tab-hidden .bg-layer,html.tab-hidden .bg-layer *{animation-play-state:paused!important}
+.hero{isolation:isolate}
+
+/* 1 Conic Spin */
+.bg-conic-spin{background:conic-gradient(from 0deg at 78% 18%,transparent 0deg,rgba(56,182,255,.34) 42deg,transparent 96deg,rgba(11,92,255,.28) 170deg,transparent 230deg,rgba(127,208,255,.3) 305deg,transparent 360deg);
+  animation:bgSpin 16s linear infinite;transform-origin:78% 18%}
+@keyframes bgSpin{to{transform:rotate(360deg) scale(1.6)}}
+/* 2 Lava Lamp */
+.bg-lava-lamp{background:
+  radial-gradient(150px 150px at 18% 78%,rgba(56,182,255,.5),transparent 65%),
+  radial-gradient(190px 190px at 82% 22%,rgba(11,92,255,.5),transparent 65%),
+  radial-gradient(110px 110px at 58% 88%,rgba(127,208,255,.42),transparent 65%);
+  animation:lavaMove 11s ease-in-out infinite alternate;filter:blur(6px)}
+@keyframes lavaMove{from{transform:translate3d(-2%,3%,0) scale(1)}50%{transform:translate3d(2.5%,-4%,0) scale(1.09)}to{transform:translate3d(-1%,-2%,0) scale(1.04)}}
+/* 3 Starfield Warp (canvas + CSS fallback) */
+.bg-starfield-warp{background:radial-gradient(2px 2px at 22% 30%,#bfe3ff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 68% 18%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 84% 64%,#7fd0ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 40% 78%,#fff 50%,transparent 51%),radial-gradient(1.8px 1.8px at 56% 44%,#bfe3ff 50%,transparent 51%)}
+/* 4 Retro Grid */
+.bg-retro-grid{background:
+  linear-gradient(rgba(56,182,255,.34) 1.5px,transparent 1.5px),
+  linear-gradient(90deg,rgba(56,182,255,.34) 1.5px,transparent 1.5px);
+  background-size:34px 34px;transform:perspective(420px) rotateX(56deg) scale(1.7);transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(180deg,transparent 18%,#000 78%);mask-image:linear-gradient(180deg,transparent 18%,#000 78%);
+  animation:gridScroll 2.6s linear infinite}
+@keyframes gridScroll{to{background-position:0 34px,0 0}}
+/* 5 Dot Matrix Pulse */
+.bg-dot-matrix{background-image:radial-gradient(rgba(127,208,255,.55) 2.1px,transparent 2.6px);
+  background-size:24px 24px;animation:dotPulse 3.2s ease-in-out infinite;
+  -webkit-mask-image:radial-gradient(80% 90% at 72% 30%,#000,transparent 78%);mask-image:radial-gradient(80% 90% at 72% 30%,#000,transparent 78%)}
+@keyframes dotPulse{0%,100%{opacity:.45;background-size:24px 24px}50%{opacity:.95;background-size:27px 27px}}
+/* 6 Flowing Lines (default) */
+.bg-flowing-lines{background:
+  repeating-radial-gradient(ellipse 130% 74% at 108% -18%,transparent 0 34px,rgba(56,182,255,.20) 34px 36px,transparent 36px 68px,rgba(127,208,255,.13) 68px 69.5px,transparent 69.5px 102px);
+  animation:flowLines 14s ease-in-out infinite alternate}
+@keyframes flowLines{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-3.5%,2.5%,0) scale(1.07)}}
+/* 7 Diagonal Stripes */
+.bg-diagonal-stripes{background:repeating-linear-gradient(45deg,rgba(56,182,255,.17) 0 14px,transparent 14px 34px);
+  animation:stripesMove 7s linear infinite}
+@keyframes stripesMove{to{background-position:96px 0}}
+/* 8 Radial Pulse */
+.bg-radial-pulse{background:repeating-radial-gradient(circle at 80% 24%,rgba(56,182,255,.30) 0 2px,transparent 2px 44px);
+  animation:radialPulse 4.6s ease-out infinite}
+@keyframes radialPulse{from{transform:scale(.82);opacity:.95}to{transform:scale(1.28);opacity:.35}}
+/* 9 Hue Shift Mesh */
+.bg-hue-mesh{background:
+  radial-gradient(46% 62% at 14% 18%,rgba(56,182,255,.55),transparent 68%),
+  radial-gradient(42% 58% at 86% 12%,rgba(91,46,229,.42),transparent 68%),
+  radial-gradient(52% 66% at 72% 96%,rgba(11,92,255,.52),transparent 70%),
+  radial-gradient(38% 50% at 22% 92%,rgba(20,200,220,.36),transparent 68%);
+  filter:blur(14px) saturate(1.15);animation:hueMesh 12s ease-in-out infinite alternate}
+@keyframes hueMesh{from{filter:blur(14px) hue-rotate(0deg)}to{filter:blur(14px) hue-rotate(46deg);transform:scale(1.08)}}
+/* 10 Light Rays */
+.bg-light-rays{background:repeating-conic-gradient(from -18deg at 84% -12%,rgba(191,227,255,.20) 0deg 5deg,transparent 5deg 15deg);
+  -webkit-mask-image:radial-gradient(95% 110% at 84% 0,#000,transparent 76%);mask-image:radial-gradient(95% 110% at 84% 0,#000,transparent 76%);
+  animation:raysSway 9s ease-in-out infinite alternate;transform-origin:84% 0}
+@keyframes raysSway{from{transform:rotate(-2.6deg)}to{transform:rotate(2.6deg)}}
+/* 11 Bokeh Float */
+.bg-bokeh-float{background:
+  radial-gradient(circle at 16% 72%,rgba(127,208,255,.34) 0 26px,transparent 27px),
+  radial-gradient(circle at 78% 20%,rgba(56,182,255,.30) 0 38px,transparent 39px),
+  radial-gradient(circle at 58% 84%,rgba(191,227,255,.26) 0 19px,transparent 20px),
+  radial-gradient(circle at 92% 68%,rgba(11,92,255,.30) 0 24px,transparent 25px),
+  radial-gradient(circle at 34% 16%,rgba(255,255,255,.20) 0 14px,transparent 15px);
+  filter:blur(2.5px);animation:bokehFloat 10s ease-in-out infinite alternate}
+@keyframes bokehFloat{from{transform:translate3d(0,8px,0)}to{transform:translate3d(0,-14px,0)}}
+/* 12 Glow Border */
+.bg-glow-border{inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(56,182,255,.0),inset 0 0 44px rgba(56,182,255,.34);
+  animation:glowBorder 3.4s ease-in-out infinite}
+@keyframes glowBorder{0%,100%{box-shadow:inset 0 0 0 2px rgba(56,182,255,.22),inset 0 0 30px rgba(56,182,255,.22)}
+  50%{box-shadow:inset 0 0 0 2.5px rgba(127,208,255,.75),inset 0 0 58px rgba(56,182,255,.5)}}
+/* 13 Plasma */
+.bg-plasma{background:
+  radial-gradient(60% 90% at 20% 30%,rgba(11,92,255,.55),transparent 66%),
+  radial-gradient(55% 85% at 82% 70%,rgba(56,182,255,.5),transparent 66%),
+  radial-gradient(45% 70% at 55% 12%,rgba(120,80,255,.4),transparent 66%);
+  background-size:170% 170%;filter:blur(18px) contrast(1.12);animation:plasmaMove 9s ease-in-out infinite alternate}
+@keyframes plasmaMove{from{background-position:0% 20%,100% 80%,50% 0%}to{background-position:85% 75%,8% 15%,90% 60%}}
+/* 14 Constellation (canvas + CSS fallback) */
+.bg-constellation{background:radial-gradient(2.2px 2.2px at 18% 34%,#bfe3ff 50%,transparent 51%),radial-gradient(1.8px 1.8px at 44% 16%,#fff 50%,transparent 51%),radial-gradient(2.2px 2.2px at 72% 42%,#7fd0ff 50%,transparent 51%),radial-gradient(1.8px 1.8px at 88% 74%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 30% 82%,#bfe3ff 50%,transparent 51%)}
+/* 15 Halftone Wave */
+.bg-halftone-wave{background-image:radial-gradient(rgba(127,208,255,.5) 3px,transparent 3.7px);
+  background-size:19px 19px;animation:halftoneWave 5.5s ease-in-out infinite;
+  -webkit-mask-image:linear-gradient(100deg,transparent 6%,#000 62%,transparent 98%);mask-image:linear-gradient(100deg,transparent 6%,#000 62%,transparent 98%)}
+@keyframes halftoneWave{0%,100%{background-position:0 0;opacity:.55}50%{background-position:19px 10px;opacity:1}}
+/* 16 Fluted Glass */
+.bg-fluted-glass{background:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 7px,rgba(56,182,255,.10) 7px 13px,rgba(4,18,48,.16) 13px 21px);
+  backdrop-filter:blur(1.6px);animation:flutedShift 12s ease-in-out infinite alternate}
+@keyframes flutedShift{from{background-position:0 0}to{background-position:42px 0}}
+/* 17 Code Rain (canvas + CSS fallback) */
+.bg-code-rain{background:repeating-linear-gradient(180deg,rgba(56,182,255,.14) 0 3px,transparent 3px 26px);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 30%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 82%,transparent)}
+/* 18 Sunset Stripes (brand-toned) */
+.bg-sunset-stripes{background:linear-gradient(180deg,rgba(56,182,255,.42) 0 12%,transparent 12% 20%,rgba(11,92,255,.40) 20% 30%,transparent 30% 40%,rgba(91,46,229,.34) 40% 49%,transparent 49% 60%,rgba(245,31,61,.20) 60% 67%,transparent 67% 78%,rgba(255,176,58,.20) 78% 84%,transparent 84%);
+  background-size:100% 190%;animation:sunsetDrift 11s ease-in-out infinite alternate;
+  -webkit-mask-image:radial-gradient(78% 105% at 82% 46%,#000,transparent 76%);mask-image:radial-gradient(78% 105% at 82% 46%,#000,transparent 76%)}
+@keyframes sunsetDrift{from{background-position:0 0}to{background-position:0 64%}}
+/* 19 Topographic Lines */
+.bg-topographic{background:repeating-radial-gradient(ellipse 62% 88% at 84% 58%,transparent 0 17px,rgba(127,208,255,.26) 17px 18.6px,transparent 18.6px 35px);
+  animation:topoDrift 13s ease-in-out infinite alternate}
+@keyframes topoDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-2.6%,-3%,0) scale(1.05)}}
+/* 20 Floating Shapes */
+.bg-floating-shapes{background:
+  radial-gradient(circle at 84% 18%,transparent 0 21px,rgba(127,208,255,.5) 22px 24px,transparent 25px),
+  radial-gradient(circle at 12% 82%,transparent 0 15px,rgba(56,182,255,.45) 16px 18px,transparent 19px),
+  linear-gradient(45deg,transparent 46%,rgba(191,227,255,.4) 46% 54%,transparent 54%) 68% 82%/34px 34px no-repeat,
+  linear-gradient(-45deg,transparent 46%,rgba(191,227,255,.34) 46% 54%,transparent 54%) 26% 20%/26px 26px no-repeat;
+  animation:shapesFloat 8.5s ease-in-out infinite alternate}
+@keyframes shapesFloat{from{transform:translate3d(0,7px,0) rotate(-1deg)}to{transform:translate3d(0,-11px,0) rotate(1.4deg)}}
+
+/* admin background picker */
+.bg-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:11px;margin-top:6px}
+.bg-pick{position:relative;text-align:left;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:linear-gradient(130deg,#081633,#0b3fa8);min-height:86px;padding:0;transition:border-color .25s,transform .25s var(--ease)}
+.bg-pick:active{transform:scale(.97)}
+.bg-pick .bg-layer{position:absolute}
+.bg-pick-label{position:relative;z-index:2;display:block;color:#fff;font-weight:900;font-size:12.5px;padding:52px 11px 10px;text-shadow:0 2px 8px rgba(0,0,0,.55)}
+.bg-pick.selected{border-color:var(--blue);box-shadow:0 0 0 3px rgba(11,92,255,.22)}
+.bg-pick.selected::after{content:'';position:absolute;top:8px;right:8px;z-index:3;width:22px;height:22px;border-radius:50%;
+  background:var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/13px no-repeat}
+.bg-none-preview{background:linear-gradient(130deg,#0a1f4d,#0b3fa8)}
+.login-bg-wrap{position:relative;border-radius:26px;overflow:hidden;background:linear-gradient(135deg,#050f26,#0b3fa8);padding:10px}
+.login-bg-wrap .panel{position:relative;z-index:2}
+
+@media(prefers-reduced-motion:reduce){
+  .bg-layer,.bg-layer *{animation:none!important}
+  .card.rise,.slide-from-right,.slide-from-left,.search-expand,.nav-search{animation:none!important}
+  .flip-clone{display:none}
+  .heart-liquid::before{animation:none}
+  .skel::after{animation:none}
+}
+
+/* screenshot fixes */
+.card{position:relative}
+.heart-liquid{opacity:0}
+.heart-btn.on .heart-liquid{opacity:1}
+.quick-btn{top:54px;bottom:auto;right:8px}
+.pill-glider{box-shadow:0 6px 14px rgba(11,92,255,.28)}
+#undo-snack{width:max-content}
+.undo-msg{white-space:nowrap}
+@media(max-width:640px){
+  .bg-picker{grid-template-columns:repeat(2,1fr)}
+  .admin-main{overflow-x:hidden}
+}
+.admin-shell>*{min-width:0}
+.admin-side,.admin-main{min-width:0;max-width:100%}
+.admin-nav{max-width:100%}
+/* 16px inputs prevent mobile focus-zoom */
+.search-bar input,.field input,.field select,.field textarea{font-size:16px}

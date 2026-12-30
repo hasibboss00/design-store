@@ -124,6 +124,7 @@ function publicSettings(s) {
     supportWhatsApp: s.supportWhatsApp,
     heroTitle: s.heroTitle, heroAccent: s.heroAccent, heroSub: s.heroSub,
     accent: s.accent,
+    bgEffect: s.bgEffect || 'flowing-lines',
   };
 }
 function publicOrder(order, db) {
@@ -375,6 +376,8 @@ async function api(req, res, url) {
         if (typeof body[k] === 'string') s[k] = body[k].trim().slice(0, 200);
       }
       if (typeof body.notifyNewOrder === 'boolean') s.notifyNewOrder = body.notifyNewOrder;
+      const BG_EFFECTS = ['none','conic-spin','lava-lamp','starfield-warp','retro-grid','dot-matrix','flowing-lines','diagonal-stripes','radial-pulse','hue-mesh','light-rays','bokeh-float','glow-border','plasma','constellation','halftone-wave','fluted-glass','code-rain','sunset-stripes','topographic','floating-shapes'];
+      if (typeof body.bgEffect === 'string' && BG_EFFECTS.includes(body.bgEffect)) s.bgEffect = body.bgEffect;
       store.saveSoon();
       return sendJson(res, 200, { ok: true, settings: s });
     }

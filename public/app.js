@@ -38,6 +38,8 @@ const ICONS = {
   instagram: '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   'external-link': '<path d="M15 3h6v6M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
+  'more-vertical': '<circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/>',
   wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
 };
 function icon(name, size) {
@@ -156,13 +158,264 @@ async function api(path, options) {
   if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
   return data;
 }
-let toastTimer = null;
+const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function toastStackEl() {
+  let el = $('#toast-stack');
+  if (!el) { el = document.createElement('div'); el.id = 'toast-stack'; el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+  return el;
+}
+function restackToasts() {
+  const items = $$('.toast-item', toastStackEl());
+  items.forEach((t, i) => {
+    const depth = items.length - 1 - i;
+    t.style.setProperty('--depth', depth);
+    t.style.zIndex = 90 + i;
+  });
+}
+function dismissToast(t) {
+  if (!t || t.dataset.gone) return;
+  t.dataset.gone = '1';
+  t.classList.add('toast-out');
+  setTimeout(() => { t.remove(); restackToasts(); }, REDUCED_MOTION ? 10 : 240);
+}
 function toast(msg) {
-  const el = $('#toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  const stack = toastStackEl();
+  const t = document.createElement('div');
+  t.className = 'toast-item';
+  t.textContent = msg;
+  stack.appendChild(t);
+  while (stack.children.length > 3) stack.firstElementChild.remove();
+  restackToasts();
+  requestAnimationFrame(() => t.classList.add('show'));
+  let startX = null, dx = 0;
+  t.addEventListener('pointerdown', (e) => { startX = e.clientX; dx = 0; t.setPointerCapture(e.pointerId); t.classList.add('dragging'); });
+  t.addEventListener('pointermove', (e) => {
+    if (startX == null) return;
+    dx = e.clientX - startX;
+    t.style.transform = 'translateX(' + dx + 'px)';
+    t.style.opacity = String(Math.max(.25, 1 - Math.abs(dx) / 220));
+  });
+  const endSwipe = () => {
+    if (startX == null) return;
+    startX = null; t.classList.remove('dragging');
+    if (Math.abs(dx) > 70) { t.style.transform = 'translateX(' + (dx > 0 ? 420 : -420) + 'px)'; t.style.opacity = '0'; setTimeout(() => dismissToast(t), 60); }
+    else { t.style.transform = ''; t.style.opacity = ''; }
+  };
+  t.addEventListener('pointerup', endSwipe);
+  t.addEventListener('pointercancel', endSwipe);
+  setTimeout(() => dismissToast(t), 2800);
+}
+/* Undo snackbar with radial countdown ring (removal itself stays instant) */
+let undoTimer = null;
+function undoToast(msg, onUndo) {
+  const old = $('#undo-snack'); if (old) old.remove();
+  clearTimeout(undoTimer);
+  const el = document.createElement('div');
+  el.id = 'undo-snack'; el.setAttribute('role', 'status');
+  const C = 2 * Math.PI * 9;
+  el.innerHTML = '<span class="undo-msg">' + esc(msg) + '</span>' +
+    '<button class="undo-btn" id="undo-btn"><svg class="undo-ring" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2.6"/>' +
+    '<circle class="undo-ring-bar" cx="12" cy="12" r="9" fill="none" stroke="#38b6ff" stroke-width="2.6" stroke-linecap="round" ' +
+    'stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0"/></svg>Undo</button>';
+  document.body.appendChild(el);
+  requestAnimationFrame(() => {
+    el.classList.add('show');
+    const bar = $('.undo-ring-bar', el);
+    if (bar && !REDUCED_MOTION) {
+      bar.style.transition = 'stroke-dashoffset 5s linear';
+      bar.style.strokeDashoffset = String(C);
+    }
+  });
+  const close = () => { el.classList.remove('show'); setTimeout(() => el.remove(), REDUCED_MOTION ? 10 : 260); };
+  $('#undo-btn', el).onclick = () => { clearTimeout(undoTimer); close(); onUndo(); };
+  undoTimer = setTimeout(close, 5000);
+}
+/* Button -> progress -> success check morph */
+function morphButton(btn, doneLabel) {
+  if (!btn) return () => {};
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.classList.add('btn-morphing');
+  btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>';
+  return (ok) => {
+    if (ok === false) { btn.disabled = false; btn.classList.remove('btn-morphing'); btn.innerHTML = original; return; }
+    btn.classList.add('btn-morph-done');
+    btn.innerHTML = icon('check', 20) + (doneLabel ? '<span>' + esc(doneLabel) + '</span>' : '');
+    setTimeout(() => { btn.disabled = false; btn.classList.remove('btn-morphing', 'btn-morph-done'); btn.innerHTML = original; }, 950);
+  };
+}
+/* Copy -> check morph */
+async function copyWithMorph(btn, text, toastMsg) {
+  try { await navigator.clipboard.writeText(text); } catch (e) { toast(text); return; }
+  const original = btn.innerHTML;
+  btn.classList.add('copied');
+  btn.innerHTML = icon('check', 15) + 'Copied';
+  if (toastMsg) toast(toastMsg);
+  setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = original; }, 1800);
+}
+/* Skeleton handoff */
+function skeletonGridHtml(n) {
+  return '<div class="grid skeleton-grid" aria-hidden="true">' + Array.from({ length: n || 6 }, () =>
+    '<div class="skel-card"><div class="skel skel-media"></div><div class="skel-body">' +
+    '<div class="skel skel-line short"></div><div class="skel skel-line"></div><div class="skel skel-line price"></div></div></div>').join('') + '</div>';
+}
+function skeletonHomeHtml() {
+  return '<main class="wrap"><div class="skel skel-hero"></div>' +
+    '<div class="skel skel-line" style="width:170px;height:24px;margin:30px 0 14px"></div>' +
+    '<div class="cat-row">' + Array.from({ length: 5 }, () => '<div class="skel skel-tile"></div>').join('') + '</div>' +
+    '<div class="skel skel-line" style="width:150px;height:24px;margin:30px 0 14px"></div>' +
+    skeletonGridHtml(4) + '</main>';
+}
+/* Tap-pill glide: elastic highlight that stretches to the new selection */
+function glidePill(container, activeEl, pillClass) {
+  if (!container || !activeEl) return;
+  let pill = $('.' + pillClass, container);
+  if (!pill) { pill = document.createElement('span'); pill.className = pillClass; container.prepend(pill); }
+  const place = () => {
+    pill.style.width = activeEl.offsetWidth + 'px';
+    pill.style.height = activeEl.offsetHeight + 'px';
+    pill.style.transform = 'translate(' + activeEl.offsetLeft + 'px,' + activeEl.offsetTop + 'px)';
+    pill.classList.add('ready');
+  };
+  requestAnimationFrame(place);
+}
+function initGliders() {
+  $$('.chips, .filter-row, .tabs').forEach((box) => {
+    const active = $('.chip.active, .tab.active', box);
+    if (active) { box.classList.add('has-glider'); glidePill(box, active, 'pill-glider'); }
+  });
+  const nav = $('.bottom-nav-in');
+  if (nav) {
+    const active = $('.nav-item.active', nav);
+    if (active && !$('.nav-search', active)) glidePill(nav, active, 'nav-glider');
+  }
+}
+/* Parallax header collapse (transform-only, rAF-throttled) */
+let parallaxBound = false;
+function initParallax() {
+  if (REDUCED_MOTION || parallaxBound) return;
+  parallaxBound = true;
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => {
+      ticking = false;
+      const hero = $('.hero');
+      if (!hero) return;
+      const y = window.scrollY;
+      const h = hero.offsetHeight || 1;
+      if (y > h + 80) return;
+      const p = Math.min(1, y / h);
+      const art = $('.hero-art', hero), text = $('.hero-text', hero);
+      if (art) art.style.transform = 'translateY(' + (y * 0.22).toFixed(1) + 'px) scale(' + (1 - p * 0.05).toFixed(3) + ')';
+      if (text) { text.style.transform = 'translateY(' + (y * 0.1).toFixed(1) + 'px)'; text.style.opacity = String(1 - p * 0.35); }
+    });
+  }, { passive: true });
+}
+/* Shared-element morph (FLIP): card media <-> detail media */
+let pendingFlip = null;
+function captureFlip(mediaEl, productId) {
+  if (REDUCED_MOTION || !mediaEl) { pendingFlip = null; return; }
+  const r = mediaEl.getBoundingClientRect();
+  pendingFlip = { id: productId, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, html: mediaEl.innerHTML };
+}
+function runFlip() {
+  if (!pendingFlip) return;
+  const flip = pendingFlip; pendingFlip = null;
+  let target = $('.detail-media');
+  if (!target) {
+    const card = $('[data-card-id="' + flip.id + '"] .card-media');
+    target = card || null;
+  }
+  if (!target) return;
+  const end = target.getBoundingClientRect();
+  if (!end.width) return;
+  const clone = document.createElement('div');
+  clone.className = 'flip-clone';
+  clone.innerHTML = flip.html;
+  clone.style.left = flip.rect.left + 'px'; clone.style.top = flip.rect.top + 'px';
+  clone.style.width = flip.rect.width + 'px'; clone.style.height = flip.rect.height + 'px';
+  document.body.appendChild(clone);
+  target.classList.add('flip-target-hidden');
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    clone.style.left = end.left + 'px'; clone.style.top = end.top + 'px';
+    clone.style.width = end.width + 'px'; clone.style.height = end.height + 'px';
+    clone.style.borderRadius = getComputedStyle(target).borderRadius;
+  }));
+  setTimeout(() => { clone.classList.add('flip-clone-out'); target.classList.remove('flip-target-hidden'); }, 430);
+  setTimeout(() => clone.remove(), 620);
+}
+/* Origin-aware quick-actions menu */
+function closeQuickMenu() { const m = $('#quick-menu'); if (m) m.remove(); const s = $('#quick-scrim'); if (s) s.remove(); }
+function openQuickMenu(btn, p, event) {
+  closeQuickMenu();
+  const scrim = document.createElement('div'); scrim.id = 'quick-scrim';
+  const menu = document.createElement('div'); menu.id = 'quick-menu'; menu.setAttribute('role', 'menu');
+  const inCart = state.cart.includes(p.id), wished = state.wishlist.includes(p.id);
+  menu.innerHTML =
+    '<button data-qa="view">' + icon('image', 19) + 'View design</button>' +
+    (p.stock ? '<button data-qa="cart">' + icon(inCart ? 'check' : 'cart', 19) + (inCart ? 'In cart — open cart' : 'Add to cart') + '</button>' : '') +
+    '<button data-qa="wish">' + icon('heart', 19) + (wished ? 'Remove from wishlist' : 'Save to wishlist') + '</button>' +
+    '<button data-qa="share">' + icon('share', 19) + 'Share design</button>';
+  document.body.appendChild(scrim); document.body.appendChild(menu);
+  const r = btn.getBoundingClientRect();
+  const mw = 232, mh = menu.offsetHeight || 210;
+  const x = Math.min(Math.max(10, r.right - mw), window.innerWidth - mw - 10);
+  const y = Math.min(r.bottom + 8, window.innerHeight - mh - 96);
+  menu.style.left = x + 'px'; menu.style.top = Math.max(10, y) + 'px';
+  const ox = (event && event.clientX ? event.clientX : r.left + r.width / 2) - x;
+  const oy = (event && event.clientY ? event.clientY : r.top) - Math.max(10, y);
+  menu.style.transformOrigin = ox + 'px ' + oy + 'px';
+  requestAnimationFrame(() => menu.classList.add('open'));
+  scrim.onclick = closeQuickMenu;
+  $$('[data-qa]', menu).forEach((b) => b.onclick = async () => {
+    const act = b.getAttribute('data-qa');
+    closeQuickMenu();
+    if (act === 'view') location.hash = '#/product/' + p.id;
+    else if (act === 'cart') {
+      if (state.cart.includes(p.id)) location.hash = '#/cart';
+      else { state.cart.push(p.id); saveLocal('ds_cart', state.cart); toast('Added to cart'); render(); }
+    } else if (act === 'wish') toggleWish(p.id);
+    else if (act === 'share') {
+      const url = location.origin + location.pathname + '#/product/' + p.id;
+      if (navigator.share) { try { await navigator.share({ title: p.name, url }); } catch (e) {} }
+      else { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); } }
+    }
+  });
+}
+function toggleWish(id) {
+  const idx = state.wishlist.indexOf(id);
+  if (idx >= 0) {
+    state.wishlist.splice(idx, 1);
+    saveLocal('ds_wishlist', state.wishlist);
+    render();
+    undoToast('Removed from wishlist', () => {
+      state.wishlist.splice(Math.min(idx, state.wishlist.length), 0, id);
+      saveLocal('ds_wishlist', state.wishlist);
+      render();
+    });
+  } else {
+    state.wishlist.push(id);
+    saveLocal('ds_wishlist', state.wishlist);
+    toast('Saved to wishlist');
+    render();
+  }
+}
+/* Accordion reveal */
+function accordionHtml(title, inner, open) {
+  return '<div class="accordion' + (open ? ' open' : '') + '">' +
+    '<button class="accordion-head" aria-expanded="' + (open ? 'true' : 'false') + '">' + esc(title) +
+    '<span class="accordion-chev">' + icon('chevron-left', 19) + '</span></button>' +
+    '<div class="accordion-body"><div class="accordion-inner">' + inner + '</div></div></div>';
+}
+function bindAccordions(root) {
+  $$('.accordion-head', root || document).forEach((head) => head.onclick = () => {
+    const box = head.parentElement;
+    const open = box.classList.toggle('open');
+    head.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
 }
 function openModal(html) {
   $('#modal-root').innerHTML = '<div class="modal-scrim" data-close-modal><div class="modal" role="dialog">' + html + '</div></div>';
@@ -176,6 +429,116 @@ function confirmModal(title, text, confirmLabel, onConfirm) {
   $('#cm-cancel').onclick = closeModal;
   $('#cm-ok').onclick = () => { closeModal(); onConfirm(); };
 }
+
+
+/* ---------- animated background effects (20, brand colours) ---------- */
+const BG_EFFECTS = [
+  ['none', 'None'], ['conic-spin', 'Conic Spin'], ['lava-lamp', 'Lava Lamp'],
+  ['starfield-warp', 'Starfield Warp'], ['retro-grid', 'Retro Grid'],
+  ['dot-matrix', 'Dot Matrix Pulse'], ['flowing-lines', 'Flowing Lines'],
+  ['diagonal-stripes', 'Diagonal Stripes'], ['radial-pulse', 'Radial Pulse'],
+  ['hue-mesh', 'Hue Shift Mesh'], ['light-rays', 'Light Rays'],
+  ['bokeh-float', 'Bokeh Float'], ['glow-border', 'Glow Border'],
+  ['plasma', 'Plasma'], ['constellation', 'Constellation'],
+  ['halftone-wave', 'Halftone Wave'], ['fluted-glass', 'Fluted Glass'],
+  ['code-rain', 'Code Rain'], ['sunset-stripes', 'Sunset Stripes'],
+  ['topographic', 'Topographic Lines'], ['floating-shapes', 'Floating Shapes'],
+];
+const BG_CANVAS = { 'starfield-warp': 1, 'constellation': 1, 'code-rain': 1 };
+function currentBgEffect() {
+  const v = (state.settings && state.settings.bgEffect) || 'flowing-lines';
+  return BG_EFFECTS.some(([k]) => k === v) ? v : 'flowing-lines';
+}
+function bgLayerHtml(effect) {
+  const fx = effect || currentBgEffect();
+  if (fx === 'none') return '';
+  return '<div class="bg-layer bg-' + fx + '" data-bg-fx="' + fx + '" aria-hidden="true">' +
+    (BG_CANVAS[fx] ? '<canvas></canvas>' : '') + '</div>';
+}
+let bgObserver = null;
+function initBgLayers() {
+  const layers = $$('.bg-layer[data-bg-fx]');
+  if (!layers.length) return;
+  if (bgObserver) bgObserver.disconnect();
+  if ('IntersectionObserver' in window) {
+    bgObserver = new IntersectionObserver((entries) => {
+      entries.forEach((en) => en.target.classList.toggle('bg-paused', !en.isIntersecting));
+    }, { threshold: 0.02 });
+    layers.forEach((l) => bgObserver.observe(l));
+  }
+  layers.forEach((layer) => {
+    const fx = layer.getAttribute('data-bg-fx');
+    const canvas = $('canvas', layer);
+    if (canvas && BG_CANVAS[fx]) runBgCanvas(canvas, layer, fx);
+  });
+}
+function runBgCanvas(canvas, layer, fx) {
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+  const W = () => layer.clientWidth || 360, H = () => layer.clientHeight || 200;
+  canvas.width = W() * dpr; canvas.height = H() * dpr;
+  ctx.scale(dpr, dpr);
+  const mobile = W() < 560;
+  let raf = null, t = 0;
+  let stars = [], nodes = [], drops = [];
+  if (fx === 'starfield-warp') {
+    const n = mobile ? 64 : 110;
+    stars = Array.from({ length: n }, () => ({ x: (Math.random() - .5) * 2, y: (Math.random() - .5) * 2, z: Math.random() }));
+  } else if (fx === 'constellation') {
+    const n = mobile ? 26 : 42;
+    nodes = Array.from({ length: n }, () => ({ x: Math.random() * W(), y: Math.random() * H(), vx: (Math.random() - .5) * .32, vy: (Math.random() - .5) * .32 }));
+  } else if (fx === 'code-rain') {
+    const cols = Math.min(mobile ? 22 : 38, Math.floor(W() / 17));
+    drops = Array.from({ length: cols }, (_, i) => ({ x: i * 17 + 6, y: Math.random() * H(), s: 1.1 + Math.random() * 2.1 }));
+  }
+  const glyphs = '01<>/{}=+*';
+  function frame() {
+    if (!document.body.contains(canvas)) return;
+    raf = requestAnimationFrame(frame);
+    if (document.hidden || layer.classList.contains('bg-paused')) return;
+    t++;
+    const w = W(), h = H();
+    ctx.clearRect(0, 0, w, h);
+    if (fx === 'starfield-warp') {
+      const cx = w * .74, cy = h * .42;
+      for (const s of stars) {
+        s.z -= REDUCED_MOTION ? 0 : 0.006;
+        if (s.z <= 0.02) { s.z = 1; s.x = (Math.random() - .5) * 2; s.y = (Math.random() - .5) * 2; }
+        const px = cx + (s.x / s.z) * w * .34, py = cy + (s.y / s.z) * h * .5;
+        const r = Math.max(.5, (1 - s.z) * 2.3);
+        ctx.fillStyle = 'rgba(191,227,255,' + (0.25 + (1 - s.z) * .7).toFixed(2) + ')';
+        ctx.beginPath(); ctx.arc(px, py, r, 0, 6.29); ctx.fill();
+      }
+    } else if (fx === 'constellation') {
+      for (const p of nodes) {
+        if (!REDUCED_MOTION) { p.x += p.vx; p.y += p.vy; }
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+      }
+      ctx.lineWidth = 1;
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
+        const dx = nodes[i].x - nodes[j].x, dy = nodes[i].y - nodes[j].y, d = dx * dx + dy * dy;
+        if (d < 8100) { ctx.strokeStyle = 'rgba(56,182,255,' + (0.34 * (1 - d / 8100)).toFixed(2) + ')'; ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y); ctx.stroke(); }
+      }
+      ctx.fillStyle = 'rgba(191,227,255,.9)';
+      for (const p of nodes) { ctx.beginPath(); ctx.arc(p.x, p.y, 1.7, 0, 6.29); ctx.fill(); }
+    } else if (fx === 'code-rain') {
+      ctx.font = '700 13px Nunito, monospace';
+      for (const d of drops) {
+        for (let k = 0; k < 6; k++) {
+          ctx.fillStyle = 'rgba(56,182,255,' + (0.62 - k * 0.1).toFixed(2) + ')';
+          ctx.fillText(glyphs[(t + k * 3 + Math.floor(d.x)) % glyphs.length], d.x, d.y - k * 16);
+        }
+        if (!REDUCED_MOTION) { d.y += d.s; if (d.y - 96 > h) { d.y = -10; d.s = 1.1 + Math.random() * 2.1; } }
+      }
+    }
+    if (REDUCED_MOTION && raf) { cancelAnimationFrame(raf); raf = null; }
+  }
+  frame();
+}
+document.addEventListener('visibilitychange', () => {
+  document.documentElement.classList.toggle('tab-hidden', document.hidden);
+});
 
 /* ---------- chrome: header / drawer / bottom nav ---------- */
 function logoHtml() {
@@ -243,15 +606,16 @@ function pageShell(active, inner, backHref) {
 }
 
 /* ---------- product cards ---------- */
-function cardHtml(p) {
+function cardHtml(p, idx) {
   const pct = discountPct(p);
   const inCart = state.cart.includes(p.id);
   const wished = state.wishlist.includes(p.id);
   const cat = categoryById(p.categoryId);
-  return '<article class="card rise">' +
+  return '<article class="card rise" data-card-id="' + p.id + '" style="--i:' + Math.min(idx || 0, 11) + '">' +
     '<a class="card-media" href="#/product/' + p.id + '">' + productArt(p) +
     (pct ? '<span class="badge-off">-' + pct + '%</span>' : '') + '</a>' +
-    '<button class="heart-btn' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist">' + icon('heart', 19) + '</button>' +
+    '<button class="heart-btn' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist"><span class="heart-liquid"></span>' + icon('heart', 19) + '</button>' +
+    '<button class="quick-btn" data-quick="' + p.id + '" aria-label="Quick actions">' + icon('more-vertical', 19) + '</button>' +
     '<div class="card-body">' +
     (cat ? '<div class="card-cat">' + esc(cat.name) + '</div>' : '') +
     '<a class="card-name" href="#/product/' + p.id + '">' + esc(p.name) + '</a>' +
@@ -268,21 +632,24 @@ function bindCards(root) {
     const id = b.getAttribute('data-add-cart');
     if (state.cart.includes(id)) { location.hash = '#/cart'; return; }
     state.cart.push(id); saveLocal('ds_cart', state.cart);
-    toast('Added to cart');
-    render();
+    const done = morphButton(b);
+    setTimeout(() => { done(true); toast('Added to cart'); }, REDUCED_MOTION ? 0 : 260);
+    setTimeout(render, REDUCED_MOTION ? 60 : 760);
   });
   $$('[data-wish]', root).forEach((b) => b.onclick = (e) => {
     e.preventDefault();
-    const id = b.getAttribute('data-wish');
-    if (state.wishlist.includes(id)) {
-      state.wishlist = state.wishlist.filter((x) => x !== id);
-      toast('Removed from wishlist');
-    } else {
-      state.wishlist.push(id);
-      toast('Saved to wishlist');
-    }
-    saveLocal('ds_wishlist', state.wishlist);
-    render();
+    toggleWish(b.getAttribute('data-wish'));
+  });
+  $$('[data-quick]', root).forEach((b) => b.onclick = (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const p = productById(b.getAttribute('data-quick'));
+    if (p) openQuickMenu(b, p, e);
+  });
+  $$('.card', root).forEach((card) => {
+    const media = $('.card-media', card);
+    const id = card.getAttribute('data-card-id');
+    $$('a.card-media, a.card-name', card).forEach((link) =>
+      link.addEventListener('click', () => captureFlip(media, id)));
   });
 }
 function sortProducts(list, sort) {
@@ -308,7 +675,7 @@ function homeHtml() {
   const s = state.settings;
   const flash = sortProducts(state.products.filter((p) => p.stock && discountPct(p) > 0), 'discount');
   const tiles = state.categories.slice(0, 5);
-  let html = '<section class="hero rise"><div class="hero-in"><div class="hero-text">' +
+  let html = '<section class="hero rise">' + bgLayerHtml() + '<div class="hero-in"><div class="hero-text">' +
     '<h1>' + esc(s.heroTitle) + '<span class="accent">' + esc(s.heroAccent) + '</span></h1>' +
     '<p>' + esc(s.heroSub) + '</p>' +
     '<a class="btn btn-outline" href="#/products">Explore Store ' + icon('arrow-right', 18) + '</a>' +
@@ -354,20 +721,24 @@ function productsHtml() {
   const sort = q.sort || 'discount';
   const page = Math.max(1, Number(q.page || 1));
   const perPage = 12;
+  const inStockOnly = q.stock === '1';
   let list = state.products.filter((p) =>
+    (!inStockOnly || p.stock) &&
     (catId === 'all' || p.categoryId === catId) &&
     (!search || p.name.toLowerCase().includes(search) || (p.details || '').toLowerCase().includes(search)));
   list = sortProducts(list, sort);
   const pages = Math.ceil(list.length / perPage);
   const pageItems = list.slice((page - 1) * perPage, page * perPage);
 
-  let html = '<section class="hero rise" style="margin-top:16px"><div class="hero-in"><div class="hero-text">' +
+  let html = '<section class="hero rise" style="margin-top:16px">' + bgLayerHtml() + '<div class="hero-in"><div class="hero-text">' +
     '<h1>Our Products</h1><p>Premium quality designs for you</p></div>' +
     '<div class="hero-art">' + heroBagArt() + '</div></div></section>';
 
-  html += '<div style="margin-top:18px"><div class="search-bar">' +
+  html += '<div style="margin-top:18px"><div class="search-bar' + (q.focus === 'search' ? ' search-expand' : '') + '">' +
     '<input id="search-input" type="search" placeholder="Search products..." value="' + esc(q.q || '') + '" aria-label="Search products">' +
     '<button class="icon-btn" id="search-go" aria-label="Search">' + icon('search', 20) + '</button></div>' +
+    '<div class="filter-toggle-row"><span>Show in-stock designs only</span>' +
+    '<button type="button" class="switch' + (inStockOnly ? ' on' : '') + '" id="stock-toggle" aria-label="Show in-stock designs only" aria-pressed="' + inStockOnly + '"></button></div>' +
     '<div class="chips">' +
     '<button class="chip' + (catId === 'all' ? ' active' : '') + '" data-chip="all">All</button>' +
     state.categories.map((c) => '<button class="chip' + (catId === c.id ? ' active' : '') + '" data-chip="' + c.id + '">' + esc(c.name) + '</button>').join('') +
@@ -382,7 +753,7 @@ function productsHtml() {
     html += '<div class="panel empty"><div class="empty-icon">' + icon('search', 32) + '</div>' +
       '<h3>No designs found</h3><p>Try a different search or category.</p></div>';
   } else {
-    html += '<div class="grid">' + pageItems.map(cardHtml).join('') + '</div>';
+    html += '<div class="grid" id="products-grid">' + pageItems.map(cardHtml).join('') + '</div>';
   }
   if (pages > 1) {
     html += '<div class="pagination">' +
@@ -403,20 +774,34 @@ function bindProducts() {
   bindChrome(); bindCards(document);
   const input = $('#search-input');
   let timer = null;
-  input.addEventListener('input', () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      const val = input.value;
-      history.replaceState(null, '', productsUrl({ q: val, page: '' }));
-      state.route.query.q = val;
+  const applySearch = () => {
+    const val = input.value;
+    history.replaceState(null, '', productsUrl({ q: val, page: '' }));
+    state.route.query.q = val;
+    const grid = $('#products-grid');
+    const finish = () => {
       const keepFocus = document.activeElement === input;
       render();
       if (keepFocus) { const el = $('#search-input'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-    }, 350);
-  });
+    };
+    if (grid && !REDUCED_MOTION && val.trim()) { grid.outerHTML = skeletonGridHtml(4); setTimeout(finish, 200); }
+    else finish();
+  };
+  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(applySearch, 350); });
   $('#search-go').onclick = () => { location.hash = productsUrl({ q: input.value, page: '' }); };
   if (state.route.query.focus === 'search') setTimeout(() => input.focus(), 60);
-  $$('[data-chip]').forEach((b) => b.onclick = () => { location.hash = productsUrl({ cat: b.getAttribute('data-chip'), page: '' }); });
+  $$('[data-chip]').forEach((b) => b.onclick = () => {
+    const grid = $('#products-grid');
+    const go = () => { location.hash = productsUrl({ cat: b.getAttribute('data-chip'), page: '' }); };
+    if (grid && !REDUCED_MOTION) { grid.outerHTML = skeletonGridHtml(6); setTimeout(go, 220); }
+    else go();
+  });
+  const stockToggle = $('#stock-toggle');
+  if (stockToggle) stockToggle.onclick = () => {
+    const on = stockToggle.classList.toggle('on');
+    stockToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    setTimeout(() => { location.hash = productsUrl({ stock: on ? '1' : '', page: '' }); }, REDUCED_MOTION ? 0 : 180);
+  };
   $('#products-sort').onchange = (e) => { location.hash = productsUrl({ sort: e.target.value, page: '' }); };
   $$('[data-page]').forEach((b) => b.onclick = () => { location.hash = productsUrl({ page: b.getAttribute('data-page') }); window.scrollTo(0, 0); });
 }
@@ -428,20 +813,27 @@ function detailHtml(p) {
   const related = state.products.filter((x) => x.id !== p.id && x.categoryId === p.categoryId).slice(0, 4);
   const fallbackRelated = related.length ? related : state.products.filter((x) => x.id !== p.id).slice(0, 4);
   let html = '<div class="detail-media rise" style="margin-top:16px">' + productArt(p) +
-    '<button class="heart-btn' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist" style="width:46px;height:46px">' + icon('heart', 21) + '</button></div>' +
+    '<button class="heart-btn' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist" style="width:46px;height:46px"><span class="heart-liquid"></span>' + icon('heart', 21) + '</button></div>' +
     '<h1 class="detail-name">' + esc(p.name) + '</h1>' +
     '<div class="detail-price"><span class="price">' + taka(p.price) + '</span>' +
     (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
     (pct ? '<span class="pill-off">-' + pct + '%</span>' : '') +
     (p.stock ? '' : '<span class="stock-out">Out of stock</span>') + '</div>';
 
+  html += '<div style="margin-top:20px;display:grid;gap:11px">';
   if (p.includes && p.includes.length) {
-    html += '<h2 style="color:var(--navy);font-size:19px;margin:22px 0 4px">Product Includes:</h2><ul class="includes">' +
-      p.includes.map((i) => '<li>' + icon('check', 20) + esc(i) + '</li>').join('') + '</ul>';
+    html += accordionHtml('Product Includes', '<ul class="includes" style="margin:0">' +
+      p.includes.map((i) => '<li>' + icon('check', 20) + esc(i) + '</li>').join('') + '</ul>', true);
   }
   if (p.details) {
-    html += '<h2 style="color:var(--navy);font-size:19px;margin:24px 0 8px">Details</h2><p class="details-text">' + esc(p.details) + '</p>';
+    html += accordionHtml('Details', '<p class="details-text" style="margin:0">' + esc(p.details) + '</p>', !(p.includes && p.includes.length));
   }
+  html += accordionHtml('How you get access',
+    '<ul class="includes" style="margin:0">' +
+    '<li>' + icon('check', 20) + 'Pay with bKash, Nagad or Rocket at checkout.</li>' +
+    '<li>' + icon('check', 20) + 'Your order stays Pending verification until payment is confirmed.</li>' +
+    '<li>' + icon('check', 20) + 'After confirmation, the Drive access button opens in My Downloads.</li></ul>', false);
+  html += '</div>';
   html += '<div class="secure-card">' + icon('shield', 30) +
     '<div><b>Secure Payment</b><span>Pay with bKash, Nagad or Rocket. Drive access opens here after payment confirmation.</span></div></div>';
 
@@ -458,15 +850,18 @@ function detailHtml(p) {
   return headerHtml('#/products') + '<main class="wrap" style="padding-bottom:130px">' + html + footerHtml() + '</main>' + buyBar;
 }
 function bindDetail(p) {
-  bindChrome(); bindCards(document);
+  bindChrome(); bindCards(document); bindAccordions(document);
   const add = $('#detail-add'), buy = $('#detail-buy');
   if (add) add.onclick = () => {
     if (!state.cart.includes(p.id)) { state.cart.push(p.id); saveLocal('ds_cart', state.cart); }
-    toast('Added to cart'); render();
+    const done = morphButton(add, 'Added');
+    setTimeout(() => { done(true); toast('Added to cart'); }, REDUCED_MOTION ? 0 : 300);
+    setTimeout(render, REDUCED_MOTION ? 80 : 1050);
   };
   if (buy) buy.onclick = () => {
     if (!state.cart.includes(p.id)) { state.cart.push(p.id); saveLocal('ds_cart', state.cart); }
-    location.hash = '#/checkout';
+    const done = morphButton(buy);
+    setTimeout(() => { done(true); location.hash = '#/checkout'; }, REDUCED_MOTION ? 0 : 280);
   };
 }
 
@@ -507,10 +902,16 @@ function cartHtml() {
 function bindCart() {
   bindChrome();
   $$('[data-remove-cart]').forEach((b) => b.onclick = () => {
-    state.cart = state.cart.filter((id) => id !== b.getAttribute('data-remove-cart'));
+    const id = b.getAttribute('data-remove-cart');
+    const idx = state.cart.indexOf(id);
+    state.cart = state.cart.filter((x) => x !== id);
     saveLocal('ds_cart', state.cart);
-    toast('Removed from cart');
     render();
+    undoToast('Removed from cart', () => {
+      state.cart.splice(Math.min(Math.max(idx, 0), state.cart.length), 0, id);
+      saveLocal('ds_cart', state.cart);
+      render();
+    });
   });
 }
 
@@ -596,11 +997,7 @@ function bindCheckout() {
     $('#co-sender').value = keep.sender; $('#co-trx').value = keep.trx;
   });
   const copyBtn = $('#copy-pay-number');
-  if (copyBtn) copyBtn.onclick = async () => {
-    const num = state.settings[state.checkoutMethod] || '';
-    try { await navigator.clipboard.writeText(num); toast('Number copied'); }
-    catch (e) { toast(num); }
-  };
+  if (copyBtn) copyBtn.onclick = () => copyWithMorph(copyBtn, state.settings[state.checkoutMethod] || '', 'Number copied');
   const form = $('#checkout-form');
   if (!form) return;
   form.onsubmit = async (e) => {
@@ -608,7 +1005,7 @@ function bindCheckout() {
     const btn = $('#pay-now');
     const errBox = $('#checkout-error');
     errBox.innerHTML = '';
-    btn.disabled = true; btn.textContent = 'Submitting…';
+    const morphDone = morphButton(btn, 'Order placed');
     try {
       const data = await api('/api/orders', {
         method: 'POST',
@@ -628,11 +1025,11 @@ function bindCheckout() {
       state.cart = []; saveLocal('ds_cart', state.cart);
       state.checkoutKey = null;
       state.lastOrder = data.order;
-      location.hash = '#/order-done';
+      morphDone(true);
+      setTimeout(() => { location.hash = '#/order-done'; }, REDUCED_MOTION ? 0 : 420);
     } catch (err) {
       errBox.innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
-      btn.disabled = false;
-      btn.innerHTML = 'Pay Now ' + icon('arrow-right', 18);
+      morphDone(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -656,9 +1053,7 @@ function orderDoneHtml() {
 function bindOrderDone() {
   bindChrome();
   const b = $('#copy-order-code');
-  if (b) b.onclick = async () => {
-    try { await navigator.clipboard.writeText(state.lastOrder.code); toast('Order code copied'); } catch (e) { toast(state.lastOrder.code); }
-  };
+  if (b) b.onclick = () => copyWithMorph(b, state.lastOrder.code, 'Order code copied');
 }
 
 /* ---------- orders / downloads / account ---------- */
@@ -801,6 +1196,14 @@ function supportHtml() {
     '<li>' + icon('check', 20) + 'Send Money with bKash, Nagad or Rocket to the number shown at checkout.</li>' +
     '<li>' + icon('check', 20) + 'Enter your sender number and TrxID, then submit.</li>' +
     '<li>' + icon('check', 20) + 'After payment confirmation, your Drive access opens in My Downloads.</li></ul></div>';
+  html += '<div style="margin-top:16px;display:grid;gap:11px">' +
+    accordionHtml('When do I get the Drive access?',
+      '<p class="details-text" style="margin:0">After your payment is confirmed. Until then your order shows Pending verification and the Drive button stays hidden. Once confirmed, it opens in My Downloads.</p>', true) +
+    accordionHtml('I paid but my order is still pending. What now?',
+      '<p class="details-text" style="margin:0">Please wait a little for verification. If it stays pending, contact support with your order code and TrxID so it can be checked quickly.</p>', false) +
+    accordionHtml('I ordered on another phone. How do I find my order?',
+      '<p class="details-text" style="margin:0">Go to My Orders and use Find My Order with your order code and the phone number you ordered with.</p>', false) +
+    '</div>';
   if (wa) {
     html += '<a class="btn btn-primary btn-block" style="margin-top:16px;padding:16px" target="_blank" rel="noopener" href="https://wa.me/' + wa + '">' +
       icon('message-circle', 19) + 'Chat on WhatsApp</a>';
@@ -819,7 +1222,7 @@ async function loadAdminData() {
   state.categories = state.adminData.categories;
 }
 function adminLoginHtml() {
-  return '<div class="login-wrap"><div class="panel" style="padding:30px 24px">' +
+  return '<div class="login-wrap"><div class="login-bg-wrap">' + bgLayerHtml() + '<div class="panel" style="padding:30px 24px">' +
     '<div style="display:flex;justify-content:center;margin-bottom:8px">' + logoHtml() + '</div>' +
     '<h1 style="text-align:center;color:var(--navy);font-size:23px;margin:14px 0 4px">Admin Login</h1>' +
     '<p style="text-align:center;color:var(--muted);font-weight:600;margin:0 0 20px">Enter the admin password to continue.</p>' +
@@ -828,7 +1231,7 @@ function adminLoginHtml() {
     '<input id="admin-password" type="password" autocomplete="current-password" placeholder="Admin password"></div>' +
     '<button class="btn btn-primary btn-block" id="login-btn" style="padding:15px">Login</button></form>' +
     '<a href="#/" style="display:block;text-align:center;margin-top:16px;color:var(--blue);font-weight:800">← Back to store</a>' +
-    '</div></div>';
+    '</div></div></div>';
 }
 function bindAdminLogin() {
   $('#login-form').onsubmit = async (e) => {
@@ -1172,9 +1575,16 @@ function adminSettingsHtml() {
     body = '<div class="switch-row"><span>Notify me about new orders<br><small style="color:var(--muted);font-weight:600">Shown as a badge on Orders in this panel</small></span>' +
       '<button type="button" class="switch' + (s.notifyNewOrder ? ' on' : '') + '" id="set-notify" aria-label="New order notifications"></button></div>';
   } else {
+    const selectedBg = state.pendingBgEffect || s.bgEffect || 'flowing-lines';
     body = '<div class="field"><label>Hero Title</label><input id="set-heroTitle" value="' + esc(s.heroTitle) + '"></div>' +
       '<div class="field"><label>Hero Highlighted Text</label><input id="set-heroAccent" value="' + esc(s.heroAccent) + '"></div>' +
-      '<div class="field"><label>Hero Subtitle</label><input id="set-heroSub" value="' + esc(s.heroSub) + '"></div>';
+      '<div class="field"><label>Hero Subtitle</label><input id="set-heroSub" value="' + esc(s.heroSub) + '"></div>' +
+      '<div class="field"><label>Background Effect (hero)</label>' +
+      '<p style="color:var(--muted);font-weight:600;margin:0 0 4px;font-size:13.5px">Pick one, then Save Changes. It applies to the storefront hero right away.</p>' +
+      '<div class="bg-picker">' + BG_EFFECTS.map(([key, label]) =>
+        '<button type="button" class="bg-pick' + (selectedBg === key ? ' selected' : '') + '" data-bg-pick="' + key + '" aria-pressed="' + (selectedBg === key) + '">' +
+        (key === 'none' ? '<span class="bg-layer bg-none-preview"></span>' : bgLayerHtml(key)) +
+        '<span class="bg-pick-label">' + label + '</span></button>').join('') + '</div></div>';
   }
   const html = '<h1>Settings</h1><p class="sub">Manage your store settings</p>' +
     '<div class="panel"><div class="tabs">' + tabs.map(([key, label]) =>
@@ -1185,6 +1595,15 @@ function adminSettingsHtml() {
 }
 function bindAdminSettings() {
   $$('[data-settings-tab]').forEach((b) => b.onclick = () => { state.settingsTab = b.getAttribute('data-settings-tab'); render(); });
+  $$('[data-bg-pick]').forEach((b) => b.onclick = () => {
+    state.pendingBgEffect = b.getAttribute('data-bg-pick');
+    $$('[data-bg-pick]').forEach((x) => {
+      const on = x === b;
+      x.classList.toggle('selected', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    toast('Background: ' + (BG_EFFECTS.find(([k]) => k === state.pendingBgEffect) || [])[1] + ' — tap Save Changes');
+  });
   let notify = state.adminData.settings.notifyNewOrder;
   const notifyBtn = $('#set-notify');
   if (notifyBtn) notifyBtn.onclick = () => { notify = !notify; notifyBtn.classList.toggle('on', notify); };
@@ -1192,12 +1611,13 @@ function bindAdminSettings() {
     e.preventDefault();
     const btn = $('#settings-save');
     btn.disabled = true; btn.textContent = 'Saving…';
-    const body = { notifyNewOrder: notify };
+    const body = { notifyNewOrder: notify, bgEffect: state.pendingBgEffect || state.adminData.settings.bgEffect || 'flowing-lines' };
     ['storeName', 'tagline', 'supportWhatsApp', 'bkash', 'nagad', 'rocket', 'heroTitle', 'heroAccent', 'heroSub']
       .forEach((k) => { const el = $('#set-' + k); if (el) body[k] = el.value; });
     try {
       const data = await api('/api/admin/settings', { method: 'PUT', body });
       state.settings = { ...state.settings, ...data.settings };
+      state.pendingBgEffect = null;
       toast('Settings saved');
       await loadAdminData();
       render();
@@ -1249,6 +1669,8 @@ function parseRoute() {
   return { name: 'home', params: {}, query };
 }
 let renderSeq = 0;
+const ROUTE_ORDER = { home: 0, products: 1, detail: 2, cart: 3, checkout: 4, 'order-done': 5, account: 6, orders: 7, downloads: 8, wishlist: 9, support: 10, admin: 11 };
+let lastRouteName = null;
 async function render() {
   const seq = ++renderSeq;
   state.route = parseRoute();
@@ -1270,11 +1692,22 @@ async function render() {
     else if (r.name === 'downloads') { html = await ordersPageHtml(true); bind = () => { bindChrome(); bindFindOrder(); }; }
     else if (r.name === 'account') { html = await accountHtml(); bind = () => { bindChrome(); bindFindOrder(); }; }
     else if (r.name === 'wishlist') { html = wishlistHtml(); bind = () => { bindChrome(); bindCards(document); }; }
-    else if (r.name === 'support') { html = supportHtml(); bind = bindChrome; }
+    else if (r.name === 'support') { html = supportHtml(); bind = () => { bindChrome(); bindAccordions(document); }; }
     else if (r.name === 'admin') { html = await adminPageHtml(); bind = bindAdminPage; }
     if (seq !== renderSeq) return;
     app.innerHTML = html;
     if (bind) bind();
+    closeQuickMenu();
+    initGliders();
+    initParallax();
+    initBgLayers();
+    if (!REDUCED_MOTION && lastRouteName && lastRouteName !== r.name) {
+      const dir = (ROUTE_ORDER[r.name] || 0) >= (ROUTE_ORDER[lastRouteName] || 0) ? 'slide-from-right' : 'slide-from-left';
+      const main = $('.wrap, .admin-main', app);
+      if (main) main.classList.add(dir);
+    }
+    lastRouteName = r.name;
+    runFlip();
     document.title = (state.settings ? state.settings.storeName : 'Design Store.') +
       (r.name === 'admin' ? ' — Admin' : ' — Premium designs, Drive access');
   } catch (err) {
@@ -1297,13 +1730,21 @@ async function refreshStore() {
 async function init() {
   // /admin path (no hash) opens the admin screen directly
   if (location.pathname === '/admin' && !location.hash) history.replaceState(null, '', '/#/admin');
+  $('#app').innerHTML = skeletonHomeHtml();
   try {
-    await refreshStore();
+    await Promise.all([refreshStore(), new Promise((res) => setTimeout(res, REDUCED_MOTION ? 0 : 420))]);
   } catch (e) {
     $('#app').innerHTML = '<div class="wrap"><div class="panel empty" style="margin-top:40px"><h3>Store is starting…</h3><p>Please wait a moment and refresh.</p><button class="btn btn-primary" onclick="location.reload()" style="margin-top:14px">Refresh</button></div></div>';
     return;
   }
-  window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
+  window.addEventListener('hashchange', () => {
+    const next = parseRoute();
+    if (state.route.name === 'detail' && next.name !== 'detail' && !pendingFlip) {
+      captureFlip($('.detail-media'), state.route.params.id);
+    }
+    window.scrollTo(0, 0); render();
+  });
+  window.addEventListener('resize', initGliders);
   render();
 }
 init();
