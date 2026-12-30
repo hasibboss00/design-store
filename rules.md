@@ -423,3 +423,35 @@ a literal reading of a rule.
   bottom green corners removed, top corner, grid parallax,
   solid header, nav pill, Search-only, underline, SAMPLE,
   Drive secrecy unchanged. Assets v53.
+
+## v54 (2026-12-31, Jan: old logos remained + refresh flash)
+- One brand-logo system everywhere (inline SVG, first frame
+  already new — nothing loads in later): CapCut white mark on
+  black, Netflix red N on black, ChatGPT white knot on black,
+  NordVPN mountain on navy, Spotify green circle/arcs, Canva
+  white C on gradient, YouTube red play button, Bundle mini
+  brand tiles; Facebook/Instagram marks too. Same logo in hero
+  fan + fallback, Flash/all-apps cards, detail, cart, orders,
+  search, admin thumbs. Admin-uploaded image still wins;
+  art inferred from name when stored art is old/missing.
+  SAMPLE labels unchanged.
+- Refresh flash causes removed: index.html no longer preloads
+  the old v45 padlock WebPs; favicon is the new App Store.
+  A. mark (old shopping-bag gone); old hero-fallback CSS that
+  recoloured tiles to generic is neutralised for brand tiles;
+  hero3d textures use true brand colours (no saturation
+  filter) and are cache-busted. Boot screen shows only the
+  new "App Store." wordmark. Old padlock/hacker image files
+  are not referenced by code (left on disk, live-safe).
+  Assets v54.
+
+## v55 (2026-12-31, Jan: bottom bar locked after opening)
+- Load unchanged: round Search only, first scroll opens the
+  bar slowly and smoothly. Once expanded the bar is locked:
+  fixed bottom (16px + safe area) without the visual-viewport
+  offset that lifted it on tab clicks, no entrance animation
+  replay on page change, no icon jelly — Home/Category/
+  Search/Cart/Account clicks move only the active pill.
+  Measured 390x844: bar x12 y760 w366 h68, bottom gap 16px
+  on every tab, even with a simulated 56px viewport offset.
+  Assets v55.
