@@ -203,27 +203,69 @@ async function api(path, options) {
   return data;
 }
 const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* v61 soft SFX (Jan's file, trimmed small): click, unlock,
-   order success only — no music, no autoplay. Every call
-   sits inside a user gesture, so browsers allow it from
-   the first click on; volume stays gentle. */
-const sfxCache = {};
+/* v66 SFX (Jan: every action must sound clearly different —
+   the old trimmed clips all sounded the same). Synthesized
+   with Web Audio, no files, no music/background, no autoplay:
+   click = soft tick, select = rising two-note blip,
+   cart = round pop, back = soft descending sweep,
+   unlock = sparkle arpeggio, success = warm bell chime,
+   error = low descending buzz. Gentle volume throughout. */
+let sfxCtx = null;
 let lastSfxAt = 0;
+function sfxTone(o) {
+  const ctx = sfxCtx, t0 = ctx.currentTime + (o.at || 0);
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = o.type || 'sine';
+  osc.frequency.setValueAtTime(o.f, t0);
+  if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t0 + o.d);
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(o.g || 0.09, t0 + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.d);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(t0); osc.stop(t0 + o.d + 0.05);
+}
+function sfxNoise(o) {
+  const ctx = sfxCtx, t0 = ctx.currentTime + (o.at || 0);
+  const len = Math.max(1, Math.floor(ctx.sampleRate * o.d));
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const ch = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass'; bp.frequency.value = o.f || 2400; bp.Q.value = 0.9;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(o.g || 0.05, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.d);
+  src.connect(bp).connect(g).connect(ctx.destination);
+  src.start(t0);
+}
+const SFX = {
+  click() { sfxNoise({ d: 0.035, f: 2600, g: 0.045 });
+    sfxTone({ f: 1350, d: 0.05, g: 0.035 }); },
+  select() { sfxTone({ f: 587, d: 0.16, g: 0.085 });
+    sfxTone({ f: 880, at: 0.07, d: 0.2, g: 0.085 }); },
+  cart() { sfxTone({ f: 540, f2: 150, d: 0.15, g: 0.17 });
+    sfxNoise({ d: 0.03, f: 1800, g: 0.05 }); },
+  back() { sfxTone({ f: 720, f2: 430, d: 0.18, type: 'triangle', g: 0.07 });
+    sfxNoise({ d: 0.14, f: 900, g: 0.018 }); },
+  unlock() { [1568, 2093, 2637].forEach((f, i) => {
+      sfxTone({ f, at: i * 0.06, d: 0.34, g: 0.06 });
+      sfxTone({ f: f * 2, at: i * 0.06, d: 0.2, g: 0.018 }); }); },
+  success() { [523, 659, 784, 1047].forEach((f, i) => {
+      sfxTone({ f, at: i * 0.09, d: 0.6, g: 0.09 });
+      sfxTone({ f: f * 2, at: i * 0.09, d: 0.3, g: 0.022 }); }); },
+  error() { sfxTone({ f: 196, d: 0.14, type: 'triangle', g: 0.11 });
+    sfxTone({ f: 165, at: 0.13, d: 0.2, type: 'triangle', g: 0.11 }); },
+};
 function playSfx(name) {
   const now = Date.now();
   if (now - lastSfxAt < 90) return; /* never stack/annoy */
   lastSfxAt = now;
   try {
-    if (!sfxCache[name]) {
-      const a = new Audio('/sfx-' + name + '.mp3');
-      a.preload = 'auto';
-      a.volume = name === 'click' ? 0.35 : 0.5;
-      sfxCache[name] = a;
-    }
-    const a = sfxCache[name];
-    a.currentTime = 0;
-    const p = a.play();
-    if (p && p.catch) p.catch(() => {});
+    if (!SFX[name]) return;
+    if (!sfxCtx) sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (sfxCtx.state === 'suspended') sfxCtx.resume();
+    SFX[name]();
   } catch (e) { /* sound is decoration, never break the shop */ }
 }
 function toastStackEl() {
@@ -331,6 +373,7 @@ function startOrderAnim(btn) {
         btn.removeAttribute('aria-busy');
       },
       fail: async () => {
+        playSfx('error');
         btn.disabled = false; btn.removeAttribute('aria-busy'); btn.innerHTML = original;
       },
     };
@@ -375,6 +418,7 @@ function startOrderAnim(btn) {
       await wait(720);
     },
     fail: async () => {
+      playSfx('error');
       timers.forEach(clearTimeout);
       btn.classList.remove('order-anim', 'oa-stage-2', 'oa-stage-3', 'oa-stage-4', 'oa-stage-5');
       btn.removeAttribute('aria-busy');
@@ -395,7 +439,7 @@ async function copyWithMorph(btn, text, toastMsg) {
 /* Skeleton handoff */
 function skeletonGridHtml(n) {
   return '<div class="grid skeleton-grid" aria-hidden="true">' + Array.from({ length: n || 6 }, () =>
-    '<div class="skel-tile"><div class="skel skel-icon"></div><div class="skel skel-line short"></div></div>').join('') + '</div>';
+    '<div class="skel-tile"><div class="skel skel-icon"></div><div class="skel-lines"><div class="skel skel-line"></div><div class="skel skel-line short"></div></div><div class="skel skel-line price"></div></div>').join('') + '</div>';
 }
 /* Hacker terminal boot loader (first load / reload) */
 function bootLoaderHtml() {
@@ -954,6 +998,26 @@ function cardHtml(p, idx, variant) {
   const v = variant || 'grid';
   const pct = discountPct(p);
   const cat = categoryById(p.categoryId);
+  /* v66 (Jan): app lists are Play Store-style vertical rows —
+     small icon left, name + category middle, price right.
+     No more two big cards side by side. */
+  if (v === 'grid') {
+    return '<article class="app-tile app-card app-row' + (p.stock ? '' : ' is-out') + '" data-card-id="' + p.id + '">' +
+      '<a class="app-icon-link app-row-link" href="#/product/' + p.id + '" aria-label="' + esc(displayName(p)) + '">' +
+      '<span class="app-icon-wrap"><span class="app-icon">' + appIconArt(p) + '</span></span>' +
+      '<span class="app-row-main">' +
+      '<span class="app-name">' + esc(displayName(p)) + '</span>' +
+      '<span class="app-cat">' + (cat ? esc(chipLabel(cat.name)) + ' · ' : '') +
+      (p.stock ? '<span class="app-stock">In Stock</span>' : '<span class="app-out-label">Out of Stock</span>') +
+      '</span></span>' +
+      '<span class="app-row-price"><span class="app-price">' + taka(p.price) + '</span>' +
+      (p.oldPrice > p.price
+        ? '<span class="app-row-old"><span class="old-price">' + taka(p.oldPrice) + '</span>' +
+          (pct ? '<span class="app-off">-' + pct + '%</span>' : '') + '</span>'
+        : '') +
+      sampleBadge(p) +
+      '</span></a></article>';
+  }
   return '<article class="app-tile app-card app-tile-' + v + (p.stock ? '' : ' is-out') + '" data-card-id="' + p.id + '">' +
     '<a class="app-icon-link" href="#/product/' + p.id + '" aria-label="' + esc(displayName(p)) + '">' +
     '<span class="app-card-top"><span class="app-icon-wrap">' +
@@ -2033,7 +2097,7 @@ function bindFindOrder() {
       toast('Order found');
       render();
     } catch (err) {
-      $('#find-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
+      playSfx('error'); $('#find-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
       btn.disabled = false; btn.textContent = 'Find Order';
     }
   };
@@ -2155,7 +2219,7 @@ function bindAdminLogin() {
       toast('Welcome back, Admin');
       render();
     } catch (err) {
-      $('#login-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
+      playSfx('error'); $('#login-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
       btn.disabled = false; btn.textContent = 'Login';
     }
   };
@@ -2849,8 +2913,8 @@ async function init() {
   /* soft click SFX on real taps only (unlock/success
      calls win via the throttle in playSfx) */
   document.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('[data-back]')) { playSfx('back'); goBack(); return; }
     if (e.target.closest && e.target.closest('a, button')) playSfx('click');
-    if (e.target.closest && e.target.closest('[data-back]')) goBack();
   });
   syncVisualViewport();
   if (window.visualViewport) {
