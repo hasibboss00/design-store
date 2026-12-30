@@ -1,0 +1,1309 @@
+'use strict';
+/* Design Store — customer storefront + admin (single-page app). */
+
+/* ---------- professional SVG icons (Lucide-style, one stroke system) ---------- */
+const ICONS = {
+  menu: '<line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>',
+  home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22v-8h6v8"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  cart: '<circle cx="8" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  heart: '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+  image: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/>',
+  play: '<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9.5 5 2.5-5 2.5z" fill="currentColor" stroke="none"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/>',
+  star: '<path d="m12 2.5 3 6.2 6.8.9-5 4.7 1.3 6.7L12 17.8 5.9 21l1.3-6.7-5-4.7 6.8-.9z"/>',
+  'pen-tool': '<path d="m12 19 7-7 3 3-7 7-3-3z"/><path d="m18 13-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/>',
+  zap: '<path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5z"/>',
+  shield: '<path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4"/>',
+  trash: '<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2m3 0-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  'arrow-right': '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  'arrow-left': '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  download: '<path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  package: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  settings: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+  'bar-chart': '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  'layout-dashboard': '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  'shopping-bag': '<path d="M6 7h15l-1.2 12.2A2 2 0 0 1 17.8 21H6.2a2 2 0 0 1-2-1.8L3 7z"/><path d="M3 7h18M9 10V6a3 3 0 0 1 6 0v4"/>',
+  'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+  pencil: '<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  'message-circle': '<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/>',
+  instagram: '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  'external-link': '<path d="M15 3h6v6M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
+  wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+};
+function icon(name, size) {
+  const s = size || 22;
+  return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.grid) + '</svg>';
+}
+function bagLogo(size) {
+  const s = size || 42;
+  return '<svg class="logo-bag" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<defs><linearGradient id="bagG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fc3ff"/><stop offset=".55" stop-color="#0b7bff"/><stop offset="1" stop-color="#083fc4"/></linearGradient>' +
+    '<linearGradient id="bagHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>' +
+    '<path d="M23 26v-5a9 9 0 0 1 18 0v5" fill="none" stroke="#0b4fd6" stroke-width="5" stroke-linecap="round"/>' +
+    '<path d="M12 22h40l-3.2 33.2A7 7 0 0 1 41.8 61H22.2a7 7 0 0 1-7-5.8L12 22z" fill="url(#bagG)"/>' +
+    '<path d="M12 22h40l-.8 8H12.8z" fill="url(#bagHi)"/></svg>';
+}
+function heroBagArt() {
+  return '<svg viewBox="0 0 320 260" aria-hidden="true">' +
+    '<defs>' +
+    '<linearGradient id="hb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3f6e"/><stop offset=".5" stop-color="#101f42"/><stop offset="1" stop-color="#050d22"/></linearGradient>' +
+    '<linearGradient id="hbSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0a1733"/><stop offset="1" stop-color="#1d3468"/></linearGradient>' +
+    '<linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38b6ff"/><stop offset="1" stop-color="#0b5cff"/></linearGradient>' +
+    '<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+    '</defs>' +
+    '<ellipse cx="168" cy="232" rx="104" ry="16" fill="#02081a" opacity=".55"/>' +
+    '<path d="M30 168 C90 224 250 226 302 128 L312 146 C252 246 84 246 20 188 Z" fill="url(#ribbon)" opacity=".95"/>' +
+    '<path d="M118 78 v-14 a34 34 0 0 1 68 0 v14" fill="none" stroke="#2f8bff" stroke-width="10" stroke-linecap="round"/>' +
+    '<path d="M196 70 v-10 a30 30 0 0 1 52 10" fill="none" stroke="#1c63e8" stroke-width="9" stroke-linecap="round"/>' +
+    '<path d="M84 74 h138 l14 140 a10 10 0 0 1-10 11 H98 a10 10 0 0 1-10-11 Z" fill="url(#hb)"/>' +
+    '<path d="M222 74 l34 18 -8 122 a10 10 0 0 1-10 9 h-12 Z" fill="url(#hbSide)"/>' +
+    '<path d="M84 74 h138 l3 34 H87 Z" fill="url(#gloss)"/>' +
+    '<g transform="translate(118,116) scale(3.1)" fill="none" stroke="#eaf4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<circle cx="8" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></g>' +
+    '<path d="M286 42 l3.2 8.8L298 54l-8.8 3.2L286 66l-3.2-8.8L274 54l8.8-3.2z" fill="#bfe3ff"/>' +
+    '<circle cx="52" cy="66" r="3.4" fill="#7fd0ff"/><circle cx="298" cy="96" r="2.6" fill="#7fd0ff"/>' +
+    '</svg>';
+}
+
+/* ---------- product preview art (CSS/SVG, no external images) ---------- */
+let artSeq = 0;
+function productArt(p) {
+  if (p.image) return '<img src="' + p.image + '" alt="' + esc(p.name) + '" loading="lazy">';
+  const id = 'ag' + (++artSeq);
+  const art = p.art || 'generic';
+  const defs = (c1, c2, c3) => '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + c1 + '"/><stop offset=".55" stop-color="' + c2 + '"/><stop offset="1" stop-color="' + (c3 || c2) + '"/></linearGradient></defs>';
+  const wrap = (inner) => '<svg viewBox="0 0 320 210" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(p.name) + '">' + inner + '</svg>';
+  if (art === 'youtube') return wrap(defs('#3d0505', '#8f0d18', '#1a0202') +
+    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="278" cy="24" r="86" fill="#ff2233" opacity=".22"/><circle cx="26" cy="196" r="70" fill="#ff2233" opacity=".16"/>' +
+    '<rect x="96" y="34" width="104" height="72" rx="18" fill="#ff1f2e"/><path d="M138 52l34 18-34 18z" fill="#fff"/>' +
+    '<text x="160" y="146" text-anchor="middle" font-family="Nunito,sans-serif" font-size="37" font-weight="900" fill="#fff">YouTube</text>' +
+    '<text x="160" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-size="31" font-weight="900" fill="#ff4655">Thumbnail</text>');
+  if (art === 'facebook') return wrap(defs('#0b5cff', '#063a9e', '#041f57') +
+    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="292" cy="196" r="92" fill="#38b6ff" opacity=".25"/>' +
+    '<circle cx="104" cy="105" r="56" fill="#1877f2"/><text x="104" y="140" text-anchor="middle" font-family="Nunito,sans-serif" font-size="86" font-weight="900" fill="#fff">f</text>' +
+    '<text x="182" y="98" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#fff">Facebook</text>' +
+    '<text x="182" y="132" font-family="Nunito,sans-serif" font-size="24" font-weight="800" fill="#bcd9ff">Post Design</text>');
+  if (art === 'eid') return wrap(defs('#7b1fa2', '#4a0e6e', '#24043d') +
+    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="272" cy="42" r="24" fill="#ffd54f" opacity=".9"/><circle cx="262" cy="36" r="21" fill="#5e1785"/>' +
+    '<text x="34" y="84" font-family="Nunito,sans-serif" font-size="46" font-weight="900" fill="#fff">EID</text>' +
+    '<text x="34" y="128" font-family="Nunito,sans-serif" font-size="40" font-weight="900" fill="#f3d9ff">POSTER</text>' +
+    '<path d="M150 210v-38a34 34 0 0 1 68 0v38zM176 138v-16m0 0-7 9m7-9 7 9" fill="#17032b" stroke="#17032b" stroke-width="5"/>' +
+    '<path d="M238 210v-58h14v58zM228 210v-44h12v44zM96 210v-30a20 20 0 0 1 40 0v30z" fill="#17032b"/>');
+  if (art === 'instagram') return wrap(defs('#feda75', '#d62976', '#4f5bd5') +
+    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="300" cy="20" r="70" fill="#fff" opacity=".14"/>' +
+    '<rect x="56" y="48" width="104" height="104" rx="30" fill="none" stroke="#fff" stroke-width="9"/><circle cx="108" cy="100" r="26" fill="none" stroke="#fff" stroke-width="9"/><circle cx="140" cy="68" r="7" fill="#fff"/>' +
+    '<text x="182" y="98" font-family="Nunito,sans-serif" font-size="28" font-weight="900" fill="#fff">Instagram</text>' +
+    '<text x="182" y="134" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#ffe3f1">Story</text>');
+  if (art === 'logo') return wrap(defs('#0a1f4d', '#0b3fa8', '#38b6ff') +
+    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="160" cy="92" r="52" fill="none" stroke="#7fd0ff" stroke-width="4" stroke-dasharray="6 8"/>' +
+    '<path d="M160 52l34 40-34 40-34-40z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="92" r="11" fill="#7fd0ff"/>' +
+    '<text x="160" y="182" text-anchor="middle" font-family="Nunito,sans-serif" font-size="25" font-weight="900" fill="#fff" letter-spacing="3">LOGO PACK</text>');
+  if (art === 'bundle') return wrap(defs('#0b5cff', '#5b2ee5', '#c2189e') +
+    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="34" cy="26" r="66" fill="#fff" opacity=".13"/><circle cx="300" cy="196" r="76" fill="#fff" opacity=".12"/>' +
+    '<g transform="translate(122,34) scale(3.2)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></g>' +
+    '<text x="160" y="168" text-anchor="middle" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#fff">MEGA BUNDLE</text>' +
+    '<text x="160" y="194" text-anchor="middle" font-family="Nunito,sans-serif" font-size="15" font-weight="800" fill="#d9e8ff">Posters • Thumbnails • Stories</text>');
+  return wrap(defs('#0a1f4d', '#0b5cff', '#38b6ff') +
+    '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="272" cy="30" r="76" fill="#fff" opacity=".14"/>' +
+    '<g transform="translate(118,48) scale(3.5)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></g>' +
+    '<text x="160" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-size="21" font-weight="900" fill="#fff">Premium Design</text>');
+}
+
+/* ---------- state ---------- */
+const $ = (sel, el) => (el || document).querySelector(sel);
+const $$ = (sel, el) => [...(el || document).querySelectorAll(sel)];
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function taka(n) { return '৳' + Number(n || 0).toLocaleString('en-IN'); }
+function discountPct(p) { return p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0; }
+function loadLocal(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
+}
+function saveLocal(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+
+const state = {
+  settings: null, categories: [], products: [], admin: false,
+  cart: loadLocal('ds_cart', []),
+  wishlist: loadLocal('ds_wishlist', []),
+  myOrders: loadLocal('ds_my_orders', []), // [{code, phone}]
+  profile: loadLocal('ds_profile', { name: '', phone: '' }),
+  route: { name: 'home', params: {}, query: {} },
+  adminData: null, adminView: 'dashboard', settingsTab: 'general', chartDays: 30,
+  orderFilter: 'all', checkoutMethod: 'bkash', lastOrder: null,
+};
+function productById(id) { return state.products.find((p) => p.id === id); }
+function categoryById(id) { return state.categories.find((c) => c.id === id); }
+
+async function api(path, options) {
+  const res = await fetch(path, {
+    method: (options && options.method) || 'GET',
+    headers: { 'Content-Type': 'application/json' },
+    body: options && options.body ? JSON.stringify(options.body) : undefined,
+  });
+  let data = {};
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.');
+  return data;
+}
+let toastTimer = null;
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function openModal(html) {
+  $('#modal-root').innerHTML = '<div class="modal-scrim" data-close-modal><div class="modal" role="dialog">' + html + '</div></div>';
+  $('.modal-scrim').addEventListener('click', (e) => { if (e.target.classList.contains('modal-scrim')) closeModal(); });
+}
+function closeModal() { $('#modal-root').innerHTML = ''; }
+function confirmModal(title, text, confirmLabel, onConfirm) {
+  openModal('<h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' +
+    '<div style="display:flex;gap:10px;margin-top:18px"><button class="btn btn-ghost" style="flex:1" id="cm-cancel">Cancel</button>' +
+    '<button class="btn btn-primary" style="flex:1" id="cm-ok">' + esc(confirmLabel) + '</button></div>');
+  $('#cm-cancel').onclick = closeModal;
+  $('#cm-ok').onclick = () => { closeModal(); onConfirm(); };
+}
+
+/* ---------- chrome: header / drawer / bottom nav ---------- */
+function logoHtml() {
+  const s = state.settings || {};
+  return '<a class="logo" href="#/">' + bagLogo(42) +
+    '<span><span class="logo-name">' + esc(s.storeName || 'Design Store.') + '</span><br>' +
+    '<span class="logo-tag">' + esc(s.tagline || 'Create • Design • Inspire') + '</span></span></a>';
+}
+function headerHtml(backHref) {
+  return '<header class="header"><div class="header-in">' +
+    (backHref
+      ? '<a class="icon-btn" href="' + backHref + '" aria-label="Back">' + icon('chevron-left', 24) + '</a>'
+      : '<button class="icon-btn" id="drawer-btn" aria-label="Menu">' + icon('menu', 23) + '</button>') +
+    logoHtml() + '<div class="header-spacer"></div>' +
+    (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 17) + 'Admin</a>' : '') +
+    '</div></header>' +
+    '<div class="drawer-scrim" id="drawer-scrim"></div>' +
+    '<nav class="drawer" id="drawer">' + logoHtml() +
+    drawerLink('#/', 'home', 'Home') +
+    drawerLink('#/products', 'grid', 'All Products') +
+    drawerLink('#/products', 'image', 'Categories') +
+    drawerLink('#/products?focus=search', 'search', 'Search') +
+    drawerLink('#/orders', 'package', 'My Orders') +
+    drawerLink('#/downloads', 'download', 'My Downloads') +
+    drawerLink('#/wishlist', 'heart', 'Wishlist') +
+    drawerLink('#/support', 'message-circle', 'Support') +
+    (state.admin ? drawerLink('#/admin', 'shield', 'Admin Panel') : '') +
+    '</nav>';
+}
+function drawerLink(href, ic, label) {
+  return '<a href="' + href + '" data-drawer-link>' + icon(ic, 21) + esc(label) + '</a>';
+}
+function bottomNavHtml(active) {
+  const cartCount = state.cart.length;
+  const item = (href, ic, label, key) =>
+    '<a class="nav-item' + (active === key ? ' active' : '') + '" href="' + href + '">' + icon(ic, 24) + label +
+    (key === 'cart' && cartCount ? '<span class="nav-badge">' + cartCount + '</span>' : '') + '</a>';
+  return '<nav class="bottom-nav"><div class="bottom-nav-in">' +
+    item('#/', 'home', 'Home', 'home') +
+    item('#/products', 'grid', 'Category', 'category') +
+    '<a class="nav-item' + (active === 'search' ? ' active' : '') + '" href="#/products?focus=search" aria-label="Search">' +
+      '<span class="nav-search">' + icon('search', 26) + '</span>Search</a>' +
+    item('#/cart', 'cart', 'Cart', 'cart') +
+    item('#/account', 'user', 'Account', 'account') +
+    '</div></nav>';
+}
+function footerHtml() {
+  const s = state.settings || {};
+  return '<footer class="footer">' + logoHtml() +
+    '<div>Premium designs with Drive access after payment confirmation.</div>' +
+    '<div style="margin-top:6px">© ' + new Date().getFullYear() + ' ' + esc(s.storeName || 'Design Store.') + '</div></footer>';
+}
+function bindChrome() {
+  const btn = $('#drawer-btn');
+  if (btn) {
+    const drawer = $('#drawer'), scrim = $('#drawer-scrim');
+    const close = () => { drawer.classList.remove('open'); scrim.classList.remove('open'); };
+    btn.onclick = () => { drawer.classList.add('open'); scrim.classList.add('open'); };
+    scrim.onclick = close;
+    $$('[data-drawer-link]').forEach((a) => a.addEventListener('click', close));
+  }
+}
+function pageShell(active, inner, backHref) {
+  return headerHtml(backHref) + '<main class="wrap">' + inner + footerHtml() + '</main>' + bottomNavHtml(active);
+}
+
+/* ---------- product cards ---------- */
+function cardHtml(p) {
+  const pct = discountPct(p);
+  const inCart = state.cart.includes(p.id);
+  const wished = state.wishlist.includes(p.id);
+  const cat = categoryById(p.categoryId);
+  return '<article class="card rise">' +
+    '<a class="card-media" href="#/product/' + p.id + '">' + productArt(p) +
+    (pct ? '<span class="badge-off">-' + pct + '%</span>' : '') + '</a>' +
+    '<button class="heart-btn' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist">' + icon('heart', 19) + '</button>' +
+    '<div class="card-body">' +
+    (cat ? '<div class="card-cat">' + esc(cat.name) + '</div>' : '') +
+    '<a class="card-name" href="#/product/' + p.id + '">' + esc(p.name) + '</a>' +
+    (p.stock
+      ? '<div class="price-row"><span class="price">' + taka(p.price) + '</span>' +
+        (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
+        '<button class="cart-btn' + (inCart ? ' in' : '') + '" data-add-cart="' + p.id + '" aria-label="Add to cart">' + icon(inCart ? 'check' : 'cart', 21) + '</button></div>'
+      : '<div class="price-row"><span class="price">' + taka(p.price) + '</span><span class="stock-out" style="margin-left:auto">Out of stock</span></div>') +
+    '</div></article>';
+}
+function bindCards(root) {
+  $$('[data-add-cart]', root).forEach((b) => b.onclick = (e) => {
+    e.preventDefault();
+    const id = b.getAttribute('data-add-cart');
+    if (state.cart.includes(id)) { location.hash = '#/cart'; return; }
+    state.cart.push(id); saveLocal('ds_cart', state.cart);
+    toast('Added to cart');
+    render();
+  });
+  $$('[data-wish]', root).forEach((b) => b.onclick = (e) => {
+    e.preventDefault();
+    const id = b.getAttribute('data-wish');
+    if (state.wishlist.includes(id)) {
+      state.wishlist = state.wishlist.filter((x) => x !== id);
+      toast('Removed from wishlist');
+    } else {
+      state.wishlist.push(id);
+      toast('Saved to wishlist');
+    }
+    saveLocal('ds_wishlist', state.wishlist);
+    render();
+  });
+}
+function sortProducts(list, sort) {
+  const arr = [...list];
+  if (sort === 'discount') arr.sort((a, b) => discountPct(b) - discountPct(a));
+  else if (sort === 'price-low') arr.sort((a, b) => a.price - b.price);
+  else if (sort === 'price-high') arr.sort((a, b) => b.price - a.price);
+  else if (sort === 'newest') arr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  return arr;
+}
+function sortSelectHtml(id, value) {
+  const opts = [
+    ['discount', 'Highest Discount First'], ['newest', 'Newest First'],
+    ['price-low', 'Price: Low to High'], ['price-high', 'Price: High to Low'],
+  ];
+  return '<span class="sort-pill"><select id="' + id + '" aria-label="Sort products">' +
+    opts.map(([v, l]) => '<option value="' + v + '"' + (v === value ? ' selected' : '') + '>' + l + '</option>').join('') +
+    '</select></span>';
+}
+
+/* ---------- home ---------- */
+function homeHtml() {
+  const s = state.settings;
+  const flash = sortProducts(state.products.filter((p) => p.stock && discountPct(p) > 0), 'discount');
+  const tiles = state.categories.slice(0, 5);
+  let html = '<section class="hero rise"><div class="hero-in"><div class="hero-text">' +
+    '<h1>' + esc(s.heroTitle) + '<span class="accent">' + esc(s.heroAccent) + '</span></h1>' +
+    '<p>' + esc(s.heroSub) + '</p>' +
+    '<a class="btn btn-outline" href="#/products">Explore Store ' + icon('arrow-right', 18) + '</a>' +
+    '</div><div class="hero-art">' + heroBagArt() + '</div></div></section>';
+
+  html += '<section class="section"><div class="section-head"><span class="head-icon">' + icon('grid', 24) + '</span>' +
+    '<h2>Categories</h2><div class="spacer"></div><a class="view-all" href="#/products">View All ' + icon('arrow-right', 17) + '</a></div>' +
+    '<div class="cat-row">' + tiles.map((c) =>
+      '<a class="cat-tile" href="#/products?cat=' + c.id + '"><span class="cat-icon">' + icon(c.icon || 'grid', 24) + '</span><span>' + esc(c.name) + '</span></a>'
+    ).join('') + '</div></section>';
+
+  if (flash.length) {
+    html += '<section class="section"><div class="section-head"><span class="head-icon">' + icon('zap', 24) + '</span>' +
+      '<h2>Flash Sale</h2><div class="spacer"></div>' + sortSelectHtml('flash-sort', state.flashSort || 'discount') + '</div>' +
+      '<div class="grid" id="flash-grid">' + sortProducts(flash, state.flashSort || 'discount').slice(0, 8).map(cardHtml).join('') + '</div></section>';
+  }
+
+  for (const cat of state.categories) {
+    const items = state.products.filter((p) => p.categoryId === cat.id);
+    if (!items.length) continue;
+    html += '<section class="section"><div class="section-head"><span class="head-icon">' + icon(cat.icon || 'grid', 24) + '</span>' +
+      '<h2>' + esc(cat.name) + '</h2><div class="spacer"></div>' +
+      '<a class="view-all" href="#/products?cat=' + cat.id + '">See All ' + icon('arrow-right', 17) + '</a></div>' +
+      '<div class="grid">' + items.slice(0, 4).map(cardHtml).join('') + '</div></section>';
+  }
+  if (!state.products.length) {
+    html += '<div class="panel empty" style="margin-top:26px"><div class="empty-icon">' + icon('package', 32) + '</div>' +
+      '<h3>No designs yet</h3><p>New premium designs are coming soon.</p></div>';
+  }
+  return pageShell('home', html);
+}
+function bindHome() {
+  bindChrome(); bindCards(document);
+  const sel = $('#flash-sort');
+  if (sel) sel.onchange = () => { state.flashSort = sel.value; render(); };
+}
+
+/* ---------- products ---------- */
+function productsHtml() {
+  const q = state.route.query;
+  const catId = q.cat || 'all';
+  const search = (q.q || '').toLowerCase();
+  const sort = q.sort || 'discount';
+  const page = Math.max(1, Number(q.page || 1));
+  const perPage = 12;
+  let list = state.products.filter((p) =>
+    (catId === 'all' || p.categoryId === catId) &&
+    (!search || p.name.toLowerCase().includes(search) || (p.details || '').toLowerCase().includes(search)));
+  list = sortProducts(list, sort);
+  const pages = Math.ceil(list.length / perPage);
+  const pageItems = list.slice((page - 1) * perPage, page * perPage);
+
+  let html = '<section class="hero rise" style="margin-top:16px"><div class="hero-in"><div class="hero-text">' +
+    '<h1>Our Products</h1><p>Premium quality designs for you</p></div>' +
+    '<div class="hero-art">' + heroBagArt() + '</div></div></section>';
+
+  html += '<div style="margin-top:18px"><div class="search-bar">' +
+    '<input id="search-input" type="search" placeholder="Search products..." value="' + esc(q.q || '') + '" aria-label="Search products">' +
+    '<button class="icon-btn" id="search-go" aria-label="Search">' + icon('search', 20) + '</button></div>' +
+    '<div class="chips">' +
+    '<button class="chip' + (catId === 'all' ? ' active' : '') + '" data-chip="all">All</button>' +
+    state.categories.map((c) => '<button class="chip' + (catId === c.id ? ' active' : '') + '" data-chip="' + c.id + '">' + esc(c.name) + '</button>').join('') +
+    '</div></div>';
+
+  html += '<div class="section-head" style="margin-top:16px"><h2 style="font-size:19px">' +
+    (catId === 'all' ? 'All Designs' : esc((categoryById(catId) || {}).name || 'Designs')) +
+    ' <span style="color:var(--muted);font-size:14px">(' + list.length + ')</span></h2><div class="spacer"></div>' +
+    sortSelectHtml('products-sort', sort) + '</div>';
+
+  if (!pageItems.length) {
+    html += '<div class="panel empty"><div class="empty-icon">' + icon('search', 32) + '</div>' +
+      '<h3>No designs found</h3><p>Try a different search or category.</p></div>';
+  } else {
+    html += '<div class="grid">' + pageItems.map(cardHtml).join('') + '</div>';
+  }
+  if (pages > 1) {
+    html += '<div class="pagination">' +
+      '<button class="page-btn" data-page="' + Math.max(1, page - 1) + '" aria-label="Previous">' + icon('chevron-left', 19) + '</button>' +
+      Array.from({ length: pages }, (_, i) =>
+        '<button class="page-btn' + (page === i + 1 ? ' active' : '') + '" data-page="' + (i + 1) + '">' + (i + 1) + '</button>').join('') +
+      '<button class="page-btn" data-page="' + Math.min(pages, page + 1) + '" aria-label="Next">' + icon('arrow-right', 18) + '</button></div>';
+  }
+  return pageShell(q.focus === 'search' ? 'search' : 'category', html);
+}
+function productsUrl(patch) {
+  const q = { ...state.route.query, ...patch };
+  Object.keys(q).forEach((k) => { if (!q[k] || q[k] === 'all' && k === 'cat') delete q[k]; });
+  const qs = new URLSearchParams(q).toString();
+  return '#/products' + (qs ? '?' + qs : '');
+}
+function bindProducts() {
+  bindChrome(); bindCards(document);
+  const input = $('#search-input');
+  let timer = null;
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const val = input.value;
+      history.replaceState(null, '', productsUrl({ q: val, page: '' }));
+      state.route.query.q = val;
+      const keepFocus = document.activeElement === input;
+      render();
+      if (keepFocus) { const el = $('#search-input'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }, 350);
+  });
+  $('#search-go').onclick = () => { location.hash = productsUrl({ q: input.value, page: '' }); };
+  if (state.route.query.focus === 'search') setTimeout(() => input.focus(), 60);
+  $$('[data-chip]').forEach((b) => b.onclick = () => { location.hash = productsUrl({ cat: b.getAttribute('data-chip'), page: '' }); });
+  $('#products-sort').onchange = (e) => { location.hash = productsUrl({ sort: e.target.value, page: '' }); };
+  $$('[data-page]').forEach((b) => b.onclick = () => { location.hash = productsUrl({ page: b.getAttribute('data-page') }); window.scrollTo(0, 0); });
+}
+
+/* ---------- product detail ---------- */
+function detailHtml(p) {
+  const pct = discountPct(p);
+  const wished = state.wishlist.includes(p.id);
+  const related = state.products.filter((x) => x.id !== p.id && x.categoryId === p.categoryId).slice(0, 4);
+  const fallbackRelated = related.length ? related : state.products.filter((x) => x.id !== p.id).slice(0, 4);
+  let html = '<div class="detail-media rise" style="margin-top:16px">' + productArt(p) +
+    '<button class="heart-btn' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist" style="width:46px;height:46px">' + icon('heart', 21) + '</button></div>' +
+    '<h1 class="detail-name">' + esc(p.name) + '</h1>' +
+    '<div class="detail-price"><span class="price">' + taka(p.price) + '</span>' +
+    (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
+    (pct ? '<span class="pill-off">-' + pct + '%</span>' : '') +
+    (p.stock ? '' : '<span class="stock-out">Out of stock</span>') + '</div>';
+
+  if (p.includes && p.includes.length) {
+    html += '<h2 style="color:var(--navy);font-size:19px;margin:22px 0 4px">Product Includes:</h2><ul class="includes">' +
+      p.includes.map((i) => '<li>' + icon('check', 20) + esc(i) + '</li>').join('') + '</ul>';
+  }
+  if (p.details) {
+    html += '<h2 style="color:var(--navy);font-size:19px;margin:24px 0 8px">Details</h2><p class="details-text">' + esc(p.details) + '</p>';
+  }
+  html += '<div class="secure-card">' + icon('shield', 30) +
+    '<div><b>Secure Payment</b><span>Pay with bKash, Nagad or Rocket. Drive access opens here after payment confirmation.</span></div></div>';
+
+  if (fallbackRelated.length) {
+    html += '<section class="section"><div class="section-head"><h2>You may also like</h2></div>' +
+      '<div class="grid">' + fallbackRelated.map(cardHtml).join('') + '</div></section>';
+  }
+  const buyBar = '<div class="sticky-buy"><div class="sticky-buy-in">' +
+    (p.stock
+      ? '<button class="btn btn-ghost" id="detail-add">' + icon('cart', 19) + 'Add to Cart</button>' +
+        '<button class="btn btn-primary" id="detail-buy">Buy Now</button>'
+      : '<button class="btn btn-ghost" disabled>Out of Stock</button>') +
+    '</div></div>';
+  return headerHtml('#/products') + '<main class="wrap" style="padding-bottom:130px">' + html + footerHtml() + '</main>' + buyBar;
+}
+function bindDetail(p) {
+  bindChrome(); bindCards(document);
+  const add = $('#detail-add'), buy = $('#detail-buy');
+  if (add) add.onclick = () => {
+    if (!state.cart.includes(p.id)) { state.cart.push(p.id); saveLocal('ds_cart', state.cart); }
+    toast('Added to cart'); render();
+  };
+  if (buy) buy.onclick = () => {
+    if (!state.cart.includes(p.id)) { state.cart.push(p.id); saveLocal('ds_cart', state.cart); }
+    location.hash = '#/checkout';
+  };
+}
+
+/* ---------- cart ---------- */
+function cartItems() {
+  return state.cart.map(productById).filter(Boolean);
+}
+function cartTotals() {
+  const items = cartItems();
+  const subtotal = items.reduce((s, p) => s + (p.oldPrice || p.price), 0);
+  const total = items.reduce((s, p) => s + p.price, 0);
+  return { items, subtotal, total, discount: subtotal - total };
+}
+function cartHtml() {
+  const { items, subtotal, total, discount } = cartTotals();
+  let html = '<h1 class="page-title">Your Cart</h1><p class="page-sub">Review your items before checkout</p>';
+  if (!items.length) {
+    html += '<div class="panel empty"><div class="empty-icon">' + icon('cart', 32) + '</div>' +
+      '<h3>Your cart is empty</h3><p>Add a premium design to get started.</p>' +
+      '<a class="btn btn-primary" href="#/products" style="margin-top:14px">Explore Store</a></div>';
+    return pageShell('cart', html);
+  }
+  html += '<div class="panel" style="padding:6px 8px">' + items.map((p) =>
+    '<div class="cart-item"><a class="cart-thumb" href="#/product/' + p.id + '">' + productArt(p) + '</a>' +
+    '<div class="cart-item-main"><div class="cart-item-name">' + esc(p.name) + '</div>' +
+    '<div style="margin-top:5px"><span class="price" style="font-size:17px">' + taka(p.price) + '</span> ' +
+    (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') + '</div></div>' +
+    '<button class="trash-btn" data-remove-cart="' + p.id + '" aria-label="Remove">' + icon('trash', 20) + '</button></div>'
+  ).join('') + '</div>';
+  html += '<div class="panel" style="margin-top:16px">' +
+    '<div class="summary-row"><span>Subtotal</span><span>' + taka(subtotal) + '</span></div>' +
+    (discount > 0 ? '<div class="summary-row"><span>Discount</span><span class="neg">-' + taka(discount) + '</span></div>' : '') +
+    '<div class="summary-row total"><span>Total</span><span>' + taka(total) + '</span></div>' +
+    '<a class="btn btn-primary btn-block" href="#/checkout" style="margin-top:16px;padding:16px">Proceed to Checkout ' + icon('arrow-right', 18) + '</a>' +
+    '<a class="btn btn-ghost btn-block" href="#/products" style="margin-top:11px;padding:15px">Continue Shopping</a></div>';
+  return pageShell('cart', html);
+}
+function bindCart() {
+  bindChrome();
+  $$('[data-remove-cart]').forEach((b) => b.onclick = () => {
+    state.cart = state.cart.filter((id) => id !== b.getAttribute('data-remove-cart'));
+    saveLocal('ds_cart', state.cart);
+    toast('Removed from cart');
+    render();
+  });
+}
+
+/* ---------- checkout ---------- */
+const PAY_METHODS = [
+  { key: 'bkash', label: 'bKash', short: 'bK', cls: 'pay-bkash' },
+  { key: 'nagad', label: 'Nagad', short: 'N', cls: 'pay-nagad' },
+  { key: 'rocket', label: 'Rocket', short: 'R', cls: 'pay-rocket' },
+];
+function stepsHtml(active) {
+  const steps = ['Order', 'Payment', 'Done'];
+  return '<div class="steps">' + steps.map((label, i) => {
+    const n = i + 1;
+    const cls = n < active ? 'done' : n === active ? 'active' : '';
+    return '<div class="step ' + cls + '"><div class="step-dot">' + (n < active ? icon('check', 15) : n) + '</div>' +
+      '<div class="step-label">' + label + '</div></div>';
+  }).join('') + '</div>';
+}
+function checkoutHtml() {
+  const { items, subtotal, total, discount } = cartTotals();
+  let html = '<h1 class="page-title">Checkout</h1><p class="page-sub">Complete your purchase</p>' + stepsHtml(2);
+  if (!items.length) {
+    html += '<div class="panel empty"><div class="empty-icon">' + icon('cart', 32) + '</div>' +
+      '<h3>Your cart is empty</h3><p>Add a design before checkout.</p>' +
+      '<a class="btn btn-primary" href="#/products" style="margin-top:14px">Explore Store</a></div>';
+    return pageShell('cart', html);
+  }
+  const s = state.settings;
+  const method = PAY_METHODS.find((m) => m.key === state.checkoutMethod) || PAY_METHODS[0];
+  const payNumber = s[method.key] || '';
+  const anyNumber = s.bkash || s.nagad || s.rocket;
+
+  html += '<div class="panel" style="margin-bottom:16px"><h3 style="margin:0 0 12px;color:var(--navy)">Your Order</h3>' +
+    items.map((p) => '<div class="summary-row"><span>' + esc(p.name) + '</span><span>' + taka(p.price) + '</span></div>').join('') +
+    (discount > 0 ? '<div class="summary-row"><span>Subtotal</span><span>' + taka(subtotal) + '</span></div>' +
+      '<div class="summary-row"><span>Discount</span><span class="neg">-' + taka(discount) + '</span></div>' : '') +
+    '<div class="summary-row total"><span>Total to Pay</span><span>' + taka(total) + '</span></div></div>';
+
+  html += '<form id="checkout-form" class="panel" novalidate>' +
+    '<div id="checkout-error"></div>' +
+    '<div class="field"><label for="co-name">Your Name</label>' +
+    '<input id="co-name" autocomplete="name" placeholder="Full name" value="' + esc(state.profile.name || '') + '"></div>' +
+    '<div class="field"><label for="co-phone">Phone / WhatsApp Number</label>' +
+    '<input id="co-phone" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX" value="' + esc(state.profile.phone || '') + '"></div>' +
+    '<div class="field"><label>Payment Method</label>' +
+    PAY_METHODS.map((m) =>
+      '<button type="button" class="pay-option' + (state.checkoutMethod === m.key ? ' selected' : '') + '" data-pay-method="' + m.key + '">' +
+      '<span class="pay-logo ' + m.cls + '">' + m.short + '</span>' +
+      '<span><b>' + m.label + '</b><small>Send Money</small></span><span class="radio-dot"></span></button>'
+    ).join('') + '</div>';
+
+  if (!anyNumber) {
+    html += '<div class="warn-box">' + icon('clock', 20) +
+      '<span>Payment numbers are not set yet. Please contact support before paying, or try again shortly.</span></div>';
+  } else if (payNumber) {
+    html += '<div class="pay-number-box"><div style="font-weight:800;color:var(--muted);font-size:13px">Send ' + taka(total) + ' to this ' + method.label + ' number (Send Money)</div>' +
+      '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px"><span class="num">' + esc(payNumber) + '</span>' +
+      '<button type="button" class="copy-btn" id="copy-pay-number">' + icon('copy', 15) + 'Copy</button></div></div>';
+  } else {
+    html += '<div class="warn-box">' + icon('clock', 20) +
+      '<span>The ' + method.label + ' number is not set yet. Please choose another payment method.</span></div>';
+  }
+
+  html += '<div class="field"><label for="co-sender">Sender Number (the number you paid from)</label>' +
+    '<input id="co-sender" inputmode="tel" placeholder="01XXXXXXXXX"></div>' +
+    '<div class="field"><label for="co-trx">Transaction ID (TrxID)</label>' +
+    '<input id="co-trx" placeholder="e.g. 9HX7K2LMNP" autocapitalize="characters"></div>' +
+    '<button class="btn btn-primary btn-block" id="pay-now" style="padding:16px;font-size:16.5px">Pay Now ' + icon('arrow-right', 18) + '</button>' +
+    '<p style="text-align:center;color:var(--muted);font-weight:600;font-size:13.5px;margin:14px 0 2px">After you submit, your order stays <b>Pending verification</b>. Drive access opens here once payment is confirmed.</p>' +
+    '</form>';
+  return pageShell('cart', html, '#/cart');
+}
+function bindCheckout() {
+  bindChrome();
+  $$('[data-pay-method]').forEach((b) => b.onclick = () => {
+    state.checkoutMethod = b.getAttribute('data-pay-method');
+    const keep = {
+      name: $('#co-name').value, phone: $('#co-phone').value,
+      sender: $('#co-sender').value, trx: $('#co-trx').value,
+    };
+    render();
+    $('#co-name').value = keep.name; $('#co-phone').value = keep.phone;
+    $('#co-sender').value = keep.sender; $('#co-trx').value = keep.trx;
+  });
+  const copyBtn = $('#copy-pay-number');
+  if (copyBtn) copyBtn.onclick = async () => {
+    const num = state.settings[state.checkoutMethod] || '';
+    try { await navigator.clipboard.writeText(num); toast('Number copied'); }
+    catch (e) { toast(num); }
+  };
+  const form = $('#checkout-form');
+  if (!form) return;
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $('#pay-now');
+    const errBox = $('#checkout-error');
+    errBox.innerHTML = '';
+    btn.disabled = true; btn.textContent = 'Submitting…';
+    try {
+      const data = await api('/api/orders', {
+        method: 'POST',
+        body: {
+          name: $('#co-name').value, phone: $('#co-phone').value,
+          method: state.checkoutMethod, sender: $('#co-sender').value,
+          trxId: $('#co-trx').value, productIds: state.cart,
+          idempotencyKey: state.checkoutKey || (state.checkoutKey = 'ck-' + Date.now() + '-' + Math.random().toString(36).slice(2)),
+        },
+      });
+      state.profile = { name: $('#co-name').value.trim(), phone: $('#co-phone').value.trim() };
+      saveLocal('ds_profile', state.profile);
+      if (!state.myOrders.some((o) => o.code === data.order.code)) {
+        state.myOrders.unshift({ code: data.order.code, phone: state.profile.phone });
+        saveLocal('ds_my_orders', state.myOrders);
+      }
+      state.cart = []; saveLocal('ds_cart', state.cart);
+      state.checkoutKey = null;
+      state.lastOrder = data.order;
+      location.hash = '#/order-done';
+    } catch (err) {
+      errBox.innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
+      btn.disabled = false;
+      btn.innerHTML = 'Pay Now ' + icon('arrow-right', 18);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+}
+function orderDoneHtml() {
+  const o = state.lastOrder;
+  if (!o) { location.hash = '#/orders'; return pageShell('account', ''); }
+  const html = stepsHtml(3) +
+    '<div class="panel success-hero rise"><div class="success-ring">' + icon('check', 40) + '</div>' +
+    '<h1 style="color:var(--navy);margin:0 0 8px;font-size:24px">Order Received!</h1>' +
+    '<p style="color:var(--muted);font-weight:600;margin:0 0 18px">Your payment is being verified. Once confirmed, your Drive access will open in <b>My Downloads</b>.</p>' +
+    '<div class="order-code">' + esc(o.code) +
+    '<button class="copy-btn" id="copy-order-code">' + icon('copy', 15) + 'Copy</button></div>' +
+    '<p style="color:var(--muted);font-weight:600;font-size:13.5px;margin:14px 0 0">Save this order code. With your phone number you can find your order on any device.</p>' +
+    '<div style="display:flex;gap:11px;margin-top:20px;flex-wrap:wrap">' +
+    '<a class="btn btn-primary" href="#/downloads" style="flex:1">My Downloads</a>' +
+    '<a class="btn btn-ghost" href="#/products" style="flex:1">Continue Shopping</a></div></div>' +
+    '<div style="margin-top:16px">' + orderCardHtml(o) + '</div>';
+  return pageShell('account', html);
+}
+function bindOrderDone() {
+  bindChrome();
+  const b = $('#copy-order-code');
+  if (b) b.onclick = async () => {
+    try { await navigator.clipboard.writeText(state.lastOrder.code); toast('Order code copied'); } catch (e) { toast(state.lastOrder.code); }
+  };
+}
+
+/* ---------- orders / downloads / account ---------- */
+function statusPill(status) {
+  if (status === 'confirmed') return '<span class="status-pill status-confirmed">' + icon('check', 13) + 'Confirmed</span>';
+  if (status === 'rejected') return '<span class="status-pill status-rejected">' + icon('x', 13) + 'Rejected</span>';
+  return '<span class="status-pill status-pending">' + icon('clock', 13) + 'Pending verification</span>';
+}
+function fmtDate(ts) {
+  return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+function orderCardHtml(o) {
+  let html = '<div class="panel order-card"><div class="order-head"><b>' + esc(o.code) + '</b>' + statusPill(o.status) +
+    '<span style="margin-left:auto;font-weight:900;color:var(--navy)">' + taka(o.total) + '</span></div>' +
+    '<div class="order-meta">' + fmtDate(o.createdAt) + ' • ' + esc(o.payment.method) + ' • TrxID ' + esc(o.payment.trxId) + '</div>' +
+    '<div style="margin-top:12px;display:grid;gap:9px">' +
+    o.items.map((it) =>
+      '<div style="display:flex;align-items:center;gap:11px"><span class="cart-thumb" style="width:56px;height:42px">' +
+      productArt({ image: it.image, art: it.art, name: it.name }) + '</span>' +
+      '<span style="font-weight:800;color:var(--navy);font-size:14px;flex:1">' + esc(it.name) + '</span>' +
+      '<span style="font-weight:800;color:var(--muted)">' + taka(it.price) + '</span></div>'
+    ).join('') + '</div>';
+  if (o.status === 'confirmed') {
+    html += o.items.filter((it) => it.driveLink).map((it) =>
+      '<a class="btn drive-btn" href="' + esc(it.driveLink) + '" target="_blank" rel="noopener">' +
+      icon('download', 19) + 'Open Drive Access' + (o.items.length > 1 ? ' — ' + esc(it.name.replace(/^Sample:\s*/, '')) : '') + '</a>'
+    ).join('');
+  } else if (o.status === 'pending') {
+    html += '<p style="color:var(--muted);font-weight:600;font-size:13.5px;margin:13px 0 0">Drive access will appear here after payment confirmation.</p>';
+  } else {
+    html += '<p style="color:#b30f2e;font-weight:700;font-size:13.5px;margin:13px 0 0">This order was rejected. Please contact support if you already paid.</p>';
+  }
+  return html + '</div>';
+}
+async function fetchMyOrders() {
+  const out = [];
+  for (const rec of state.myOrders) {
+    try {
+      const data = await api('/api/orders/lookup', { method: 'POST', body: { code: rec.code, phone: rec.phone } });
+      out.push(data.order);
+    } catch (e) { /* order gone (e.g. data reset) — skip silently */ }
+  }
+  return out;
+}
+function findOrderHtml() {
+  return '<div class="panel" style="margin-bottom:16px"><h3 style="margin:0 0 6px;color:var(--navy)">Find My Order</h3>' +
+    '<p style="color:var(--muted);font-weight:600;margin:0 0 14px;font-size:14px">Ordered on another phone? Enter your order code and phone number.</p>' +
+    '<div id="find-error"></div>' +
+    '<div class="field"><label for="find-code">Order Code</label><input id="find-code" placeholder="DS-XXXXXXXX" autocapitalize="characters"></div>' +
+    '<div class="field"><label for="find-phone">Phone Number</label><input id="find-phone" inputmode="tel" placeholder="01XXXXXXXXX" value="' + esc(state.profile.phone || '') + '"></div>' +
+    '<button class="btn btn-primary btn-block" id="find-go">Find Order</button></div>';
+}
+function bindFindOrder() {
+  const btn = $('#find-go');
+  if (!btn) return;
+  btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = 'Searching…';
+    try {
+      const code = $('#find-code').value.trim().toUpperCase();
+      const phone = $('#find-phone').value.trim();
+      const data = await api('/api/orders/lookup', { method: 'POST', body: { code, phone } });
+      if (!state.myOrders.some((o) => o.code === data.order.code)) {
+        state.myOrders.unshift({ code: data.order.code, phone });
+        saveLocal('ds_my_orders', state.myOrders);
+      }
+      toast('Order found');
+      render();
+    } catch (err) {
+      $('#find-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
+      btn.disabled = false; btn.textContent = 'Find Order';
+    }
+  };
+}
+async function ordersPageHtml(downloadsOnly) {
+  const orders = await fetchMyOrders();
+  const list = downloadsOnly ? orders.filter((o) => o.status === 'confirmed') : orders;
+  let html = '<h1 class="page-title">' + (downloadsOnly ? 'My Downloads' : 'My Orders') + '</h1>' +
+    '<p class="page-sub">' + (downloadsOnly
+      ? 'Your confirmed designs — open Drive access anytime.'
+      : 'Track your orders and payment status.') + '</p>' + findOrderHtml();
+  if (!list.length) {
+    html += '<div class="panel empty"><div class="empty-icon">' + icon(downloadsOnly ? 'download' : 'package', 32) + '</div>' +
+      '<h3>' + (downloadsOnly ? 'No downloads yet' : 'No orders yet') + '</h3>' +
+      '<p>' + (downloadsOnly
+        ? 'When your payment is confirmed, your Drive access will appear here.'
+        : 'Your orders will appear here after checkout.') + '</p>' +
+      '<a class="btn btn-primary" href="#/products" style="margin-top:14px">Explore Store</a></div>';
+  } else {
+    html += list.map(orderCardHtml).join('');
+  }
+  return pageShell('account', html);
+}
+async function accountHtml() {
+  const orders = await fetchMyOrders();
+  const name = state.profile.name || (orders[0] && orders[0].customer.name) || 'Guest';
+  const phone = state.profile.phone || (orders[0] && orders[0].customer.phone) || '';
+  const quick = [
+    ['#/orders', 'package', 'My Orders'], ['#/wishlist', 'heart', 'Wishlist'],
+    ['#/downloads', 'download', 'Downloads'], ['#/support', 'message-circle', 'Support'],
+  ];
+  let html = '<h1 class="page-title">My Account</h1><p class="page-sub">Manage your account easily</p>' +
+    '<div class="panel profile-card"><div class="avatar">' + esc((name || 'G').trim().charAt(0).toUpperCase()) + '</div>' +
+    '<div><div style="font-size:20px;font-weight:900;color:var(--navy)">' + esc(name) + '</div>' +
+    '<div style="color:var(--muted);font-weight:700">' + esc(phone || 'No phone saved yet') + '</div>' +
+    '<div style="color:var(--muted);font-weight:700;font-size:13.5px;margin-top:3px">' + orders.length + ' order' + (orders.length === 1 ? '' : 's') + '</div></div></div>' +
+    '<h2 style="color:var(--navy);font-size:19px;margin:24px 0 12px">Quick Access</h2>' +
+    '<div class="quick-grid">' + quick.map(([href, ic, label]) =>
+      '<a class="quick-tile" href="' + href + '"><span class="cat-icon">' + icon(ic, 24) + '</span><span>' + label + '</span></a>').join('') + '</div>';
+  if (orders.length) {
+    html += '<div class="section-head" style="margin-top:26px"><h2 style="font-size:19px">Recent Orders</h2><div class="spacer"></div>' +
+      '<a class="view-all" href="#/orders">View All ' + icon('arrow-right', 17) + '</a></div>' +
+      orders.slice(0, 3).map(orderCardHtml).join('');
+  } else {
+    html += '<div style="margin-top:22px">' + findOrderHtml() + '</div>';
+  }
+  if (state.admin) {
+    html += '<a class="btn btn-primary btn-block" href="#/admin" style="margin-top:18px;padding:15px">' + icon('shield', 18) + 'Open Admin Panel</a>';
+  }
+  return pageShell('account', html);
+}
+function wishlistHtml() {
+  const items = state.wishlist.map(productById).filter(Boolean);
+  let html = '<h1 class="page-title">Wishlist</h1><p class="page-sub">Designs you saved for later</p>';
+  if (!items.length) {
+    html += '<div class="panel empty"><div class="empty-icon">' + icon('heart', 32) + '</div>' +
+      '<h3>Your wishlist is empty</h3><p>Tap the heart on any design to save it here.</p>' +
+      '<a class="btn btn-primary" href="#/products" style="margin-top:14px">Explore Store</a></div>';
+  } else {
+    html += '<div class="grid">' + items.map(cardHtml).join('') + '</div>';
+  }
+  return pageShell('account', html);
+}
+function supportHtml() {
+  const s = state.settings;
+  const wa = (s.supportWhatsApp || '').replace(/\D/g, '');
+  let html = '<h1 class="page-title">Support</h1><p class="page-sub">We are here to help you</p>' +
+    '<div class="panel"><h3 style="margin:0 0 10px;color:var(--navy)">How buying works</h3>' +
+    '<ul class="includes">' +
+    '<li>' + icon('check', 20) + 'Choose a design and tap Buy Now.</li>' +
+    '<li>' + icon('check', 20) + 'Send Money with bKash, Nagad or Rocket to the number shown at checkout.</li>' +
+    '<li>' + icon('check', 20) + 'Enter your sender number and TrxID, then submit.</li>' +
+    '<li>' + icon('check', 20) + 'After payment confirmation, your Drive access opens in My Downloads.</li></ul></div>';
+  if (wa) {
+    html += '<a class="btn btn-primary btn-block" style="margin-top:16px;padding:16px" target="_blank" rel="noopener" href="https://wa.me/' + wa + '">' +
+      icon('message-circle', 19) + 'Chat on WhatsApp</a>';
+  } else {
+    html += '<div class="warn-box" style="margin-top:16px">' + icon('clock', 20) +
+      '<span>Support WhatsApp number is not set yet. The store owner can add it from Admin → Settings.</span></div>';
+  }
+  return pageShell('account', html);
+}
+
+/* ---------- admin ---------- */
+async function loadAdminData() {
+  state.adminData = await api('/api/admin/state');
+  // keep storefront data fresh too
+  state.products = state.adminData.products.map((p) => { const c = { ...p }; delete c.driveLink; return c; });
+  state.categories = state.adminData.categories;
+}
+function adminLoginHtml() {
+  return '<div class="login-wrap"><div class="panel" style="padding:30px 24px">' +
+    '<div style="display:flex;justify-content:center;margin-bottom:8px">' + logoHtml() + '</div>' +
+    '<h1 style="text-align:center;color:var(--navy);font-size:23px;margin:14px 0 4px">Admin Login</h1>' +
+    '<p style="text-align:center;color:var(--muted);font-weight:600;margin:0 0 20px">Enter the admin password to continue.</p>' +
+    '<div id="login-error"></div>' +
+    '<form id="login-form"><div class="field"><label for="admin-password">Password</label>' +
+    '<input id="admin-password" type="password" autocomplete="current-password" placeholder="Admin password"></div>' +
+    '<button class="btn btn-primary btn-block" id="login-btn" style="padding:15px">Login</button></form>' +
+    '<a href="#/" style="display:block;text-align:center;margin-top:16px;color:var(--blue);font-weight:800">← Back to store</a>' +
+    '</div></div>';
+}
+function bindAdminLogin() {
+  $('#login-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $('#login-btn');
+    btn.disabled = true; btn.textContent = 'Checking…';
+    try {
+      await api('/api/admin/login', { method: 'POST', body: { password: $('#admin-password').value } });
+      state.admin = true;
+      toast('Welcome back, Admin');
+      render();
+    } catch (err) {
+      $('#login-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
+      btn.disabled = false; btn.textContent = 'Login';
+    }
+  };
+}
+function adminShellHtml(inner) {
+  const d = state.adminData;
+  const pending = d ? d.stats.pendingOrders : 0;
+  const nav = [
+    ['dashboard', 'layout-dashboard', 'Dashboard'],
+    ['products', 'shopping-bag', 'Products'],
+    ['orders', 'package', 'Orders'],
+    ['customers', 'users', 'Customers'],
+    ['categories', 'grid', 'Categories'],
+    ['settings', 'settings', 'Settings'],
+  ];
+  return '<div class="admin-shell"><aside class="admin-side">' + logoHtml() +
+    '<nav class="admin-nav">' + nav.map(([key, ic, label]) =>
+      '<a href="#/admin" data-admin-view="' + key + '" class="' + (state.adminView === key ? 'active' : '') + '">' +
+      icon(ic, 20) + label + (key === 'orders' && pending ? '<span class="admin-badge">' + pending + '</span>' : '') + '</a>'
+    ).join('') +
+    '<a href="#/">' + icon('home', 20) + 'View Store</a>' +
+    '<a href="#/admin" id="admin-logout">' + icon('log-out', 20) + 'Logout</a>' +
+    '</nav></aside><main class="admin-main">' + inner + '</main></div>';
+}
+function bindAdminShell() {
+  $$('[data-admin-view]').forEach((a) => a.onclick = (e) => {
+    e.preventDefault();
+    state.adminView = a.getAttribute('data-admin-view');
+    render();
+  });
+  const out = $('#admin-logout');
+  if (out) out.onclick = async (e) => {
+    e.preventDefault();
+    await api('/api/admin/logout', { method: 'POST' });
+    state.admin = false; state.adminData = null;
+    toast('Logged out');
+    location.hash = '#/';
+  };
+}
+function salesChartSvg(series, days) {
+  const data = series.slice(-days);
+  const max = Math.max(100, ...data.map((d) => d.sales));
+  const w = 720, h = 210, pad = 34;
+  const x = (i) => pad + (i / Math.max(1, data.length - 1)) * (w - pad * 2);
+  const y = (v) => h - 28 - (v / max) * (h - 58);
+  const points = data.map((d, i) => x(i).toFixed(1) + ',' + y(d.sales).toFixed(1)).join(' ');
+  const area = pad + ',' + (h - 28) + ' ' + points + ' ' + x(data.length - 1).toFixed(1) + ',' + (h - 28);
+  const labelIdx = [0, Math.floor(data.length / 2), data.length - 1];
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto" role="img" aria-label="Sales chart">' +
+    '<defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b5cff" stop-opacity=".28"/><stop offset="1" stop-color="#0b5cff" stop-opacity="0"/></linearGradient></defs>' +
+    [0.25, 0.55, 0.85].map((f) => '<line x1="' + pad + '" x2="' + (w - pad) + '" y1="' + (h - 28 - f * (h - 58)) + '" y2="' + (h - 28 - f * (h - 58)) + '" stroke="#e3ebf7" stroke-width="1.5"/>').join('') +
+    '<polygon points="' + area + '" fill="url(#chartFill)"/>' +
+    '<polyline points="' + points + '" fill="none" stroke="#0b5cff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    data.map((d, i) => d.sales > 0 ? '<circle cx="' + x(i) + '" cy="' + y(d.sales) + '" r="4.5" fill="#fff" stroke="#0b5cff" stroke-width="3"><title>' + d.date + ': ' + taka(d.sales) + '</title></circle>' : '').join('') +
+    labelIdx.map((i) => '<text x="' + x(i) + '" y="' + (h - 6) + '" text-anchor="middle" font-family="Nunito,sans-serif" font-size="13" font-weight="700" fill="#64748f">' +
+      new Date(data[i].date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</text>').join('') +
+    '<text x="' + pad + '" y="18" font-family="Nunito,sans-serif" font-size="13" font-weight="800" fill="#64748f">Max ' + taka(max) + ' / day</text></svg>';
+}
+function adminDashboardHtml() {
+  const d = state.adminData, st = d.stats;
+  const cards = [
+    ['wallet', 'Total Sales', taka(st.totalSales)],
+    ['package', 'Total Orders', st.totalOrders],
+    ['clock', 'Pending Orders', st.pendingOrders],
+    ['users', 'Customers', st.customers],
+  ];
+  let html = '<h1>Dashboard</h1><p class="sub">Welcome back, Admin!</p>' +
+    '<div class="stat-grid">' + cards.map(([ic, label, value]) =>
+      '<div class="stat-card"><div class="stat-icon">' + icon(ic, 23) + '</div>' +
+      '<div class="stat-label">' + label + '</div><div class="stat-value">' + value + '</div></div>').join('') + '</div>' +
+    '<div class="panel chart-card"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">' +
+    '<h3 style="margin:0;color:var(--navy)">Sales Overview</h3><div style="flex:1"></div>' +
+    '<span class="range-toggle">' + [7, 30, 90].map((n) =>
+      '<button data-chart-days="' + n + '" class="' + (state.chartDays === n ? 'active' : '') + '">' + n + 'd</button>').join('') + '</span></div>' +
+    salesChartSvg(st.series, state.chartDays) +
+    (st.totalSales === 0 ? '<p style="color:var(--muted);font-weight:600;margin:10px 0 0">No confirmed sales yet — the chart will fill in as orders are confirmed.</p>' : '') +
+    '</div>';
+  const pending = d.orders.filter((o) => o.status === 'pending');
+  if (pending.length) {
+    html += '<h2 style="color:var(--navy);margin:26px 0 12px;font-size:20px">Waiting for Payment Confirmation (' + pending.length + ')</h2>' +
+      pending.slice(0, 5).map(adminOrderCardHtml).join('');
+  }
+  return adminShellHtml(html);
+}
+function adminOrderCardHtml(o) {
+  let html = '<div class="panel order-card"><div class="order-head"><b>' + esc(o.code) + '</b>' + statusPill(o.status) +
+    '<span style="margin-left:auto;font-weight:900;color:var(--navy)">' + taka(o.total) + '</span></div>' +
+    '<div class="order-meta">' + fmtDate(o.createdAt) + ' • ' + esc(o.customer.name) + ' • ' + esc(o.customer.phone) + '</div>' +
+    '<div class="order-meta">Payment: <b>' + esc(o.payment.method) + '</b> • Sender ' + esc(o.payment.sender) + ' • TrxID <b>' + esc(o.payment.trxId) + '</b></div>' +
+    '<div style="margin-top:10px;display:grid;gap:7px">' + o.items.map((it) =>
+      '<div style="display:flex;gap:10px;align-items:center"><span class="cart-thumb" style="width:52px;height:38px">' +
+      productArt({ image: it.image, art: it.art, name: it.name }) + '</span>' +
+      '<span style="font-weight:800;color:var(--navy);font-size:14px;flex:1">' + esc(it.name) + '</span>' +
+      '<span style="font-weight:800;color:var(--muted)">' + taka(it.price) + '</span></div>').join('') + '</div>' +
+    '<div style="display:flex;gap:9px;margin-top:15px;flex-wrap:wrap">';
+  if (o.status !== 'confirmed') {
+    html += '<button class="small-btn green" data-order-status="confirmed" data-order-id="' + o.id + '" style="padding:11px 18px">' + icon('check', 16) + 'Payment Confirm</button>';
+  }
+  if (o.status === 'confirmed') {
+    html += '<button class="small-btn amber" data-order-status="pending" data-order-id="' + o.id + '" style="padding:11px 18px">Revoke Access</button>';
+  }
+  if (o.status !== 'rejected') {
+    html += '<button class="small-btn red" data-order-status="rejected" data-order-id="' + o.id + '" style="padding:11px 18px">' + icon('x', 16) + 'Reject</button>';
+  } else {
+    html += '<button class="small-btn grey" data-order-status="pending" data-order-id="' + o.id + '" style="padding:11px 18px">Move to Pending</button>';
+  }
+  html += '<a class="small-btn blue" style="padding:11px 18px" target="_blank" rel="noopener" href="https://wa.me/' +
+    esc(o.customer.phone.replace(/\D/g, '').replace(/^0/, '880')) + '">' + icon('message-circle', 16) + 'WhatsApp Customer</a>';
+  return html + '</div></div>';
+}
+function bindAdminOrders() {
+  $$('[data-order-status]').forEach((b) => b.onclick = async () => {
+    const status = b.getAttribute('data-order-status');
+    const id = b.getAttribute('data-order-id');
+    const doIt = async () => {
+      try {
+        await api('/api/admin/orders/' + id + '/status', { method: 'POST', body: { status } });
+        toast(status === 'confirmed' ? 'Payment confirmed — Drive access opened for the customer'
+          : status === 'rejected' ? 'Order rejected' : 'Access revoked — order is pending again');
+        await loadAdminData();
+        render();
+      } catch (err) { toast(err.message); }
+    };
+    if (status === 'rejected') confirmModal('Reject this order?', 'The customer will not get Drive access for this order.', 'Reject Order', doIt);
+    else doIt();
+  });
+}
+function adminOrdersHtml() {
+  const d = state.adminData;
+  const filters = [['all', 'All'], ['pending', 'Pending'], ['confirmed', 'Confirmed'], ['rejected', 'Rejected']];
+  const list = d.orders.filter((o) => state.orderFilter === 'all' || o.status === state.orderFilter);
+  let html = '<h1>Orders</h1><p class="sub">Confirm payment to open Drive access for the customer.</p>' +
+    '<div class="filter-row">' + filters.map(([key, label]) =>
+      '<button class="chip' + (state.orderFilter === key ? ' active' : '') + '" data-order-filter="' + key + '">' + label +
+      ' (' + (key === 'all' ? d.orders.length : d.orders.filter((o) => o.status === key).length) + ')</button>').join('') + '</div>';
+  html += list.length ? list.map(adminOrderCardHtml).join('')
+    : '<div class="panel empty"><div class="empty-icon">' + icon('package', 32) + '</div><h3>No orders here</h3><p>Orders will appear here after customers check out.</p></div>';
+  return adminShellHtml(html);
+}
+function adminProductsHtml() {
+  const d = state.adminData;
+  let html = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>Products Management</h1>' +
+    '<p class="sub" style="margin-bottom:0">' + d.products.length + ' products</p></div><div style="flex:1"></div>' +
+    '<button class="btn btn-primary" id="add-product-btn">' + icon('plus', 18) + 'Add Product</button></div>' +
+    '<div class="table-wrap" style="margin-top:20px"><table><thead><tr>' +
+    '<th>Image</th><th>Name</th><th>Price</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
+    d.products.map((p) => {
+      const cat = d.categories.find((c) => c.id === p.categoryId);
+      return '<tr><td><span class="td-thumb">' + productArt(p) + '</span></td>' +
+        '<td><b style="color:var(--navy)">' + esc(p.name) + '</b><div style="color:var(--muted);font-size:12.5px">' + esc(cat ? cat.name : '') + (p.sample ? ' • Sample' : '') + '</div></td>' +
+        '<td>' + taka(p.price) + (p.oldPrice > p.price ? '<div style="color:var(--muted);font-size:12.5px;text-decoration:line-through">' + taka(p.oldPrice) + '</div>' : '') + '</td>' +
+        '<td>' + (p.stock ? '<span class="active-pill">Active</span>' : '<span class="inactive-pill">Out of stock</span>') + '</td>' +
+        '<td><div class="row-actions">' +
+        '<button class="small-btn blue" data-edit-product="' + p.id + '">' + icon('pencil', 15) + 'Edit</button>' +
+        '<button class="small-btn grey" data-dup-product="' + p.id + '">Duplicate</button>' +
+        '<button class="small-btn red" data-del-product="' + p.id + '">' + icon('trash', 15) + '</button>' +
+        '</div></td></tr>';
+    }).join('') + '</tbody></table></div>';
+  return adminShellHtml(html);
+}
+function productFormHtml(p) {
+  const d = state.adminData;
+  const isNew = !p;
+  p = p || { name: '', categoryId: d.categories[0] ? d.categories[0].id : '', price: '', oldPrice: '', details: '', includes: ['High Quality Designs', 'Editable Files'], driveLink: '', stock: true, art: 'generic', image: '' };
+  return '<h3>' + (isNew ? 'Add Product' : 'Edit Product') + '</h3>' +
+    '<form id="product-form"><div id="product-error"></div>' +
+    '<div class="field"><label>Product Name</label><input id="pf-name" value="' + esc(p.name) + '" placeholder="e.g. Eid Poster Design Pack"></div>' +
+    '<div class="form-grid">' +
+    '<div class="field"><label>Category</label><select id="pf-category">' +
+    d.categories.map((c) => '<option value="' + c.id + '"' + (p.categoryId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>Preview Style (if no image)</label><select id="pf-art">' +
+    [['generic', 'Generic'], ['youtube', 'YouTube'], ['facebook', 'Facebook'], ['eid', 'Eid Poster'], ['instagram', 'Instagram'], ['logo', 'Logo'], ['bundle', 'Bundle']]
+      .map(([v, l]) => '<option value="' + v + '"' + (p.art === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>Price (৳)</label><input id="pf-price" type="number" min="0" inputmode="numeric" value="' + esc(p.price) + '"></div>' +
+    '<div class="field"><label>Old Price (৳, for discount)</label><input id="pf-old-price" type="number" min="0" inputmode="numeric" value="' + esc(p.oldPrice || '') + '"></div>' +
+    '</div>' +
+    '<div class="field"><label>Product Image (optional — upload from phone)</label>' +
+    '<input id="pf-image-file" type="file" accept="image/png,image/jpeg,image/webp">' +
+    (p.image ? '<div style="margin-top:10px" class="cart-thumb">' + productArt(p) + '</div>' : '') + '</div>' +
+    '<div class="field"><label>Details</label><textarea id="pf-details" rows="3" placeholder="What the customer gets...">' + esc(p.details || '') + '</textarea></div>' +
+    '<div class="field"><label>Product Includes (one per line)</label><textarea id="pf-includes" rows="3">' + esc((p.includes || []).join('\n')) + '</textarea></div>' +
+    '<div class="field"><label>Google Drive Link (hidden until payment confirmation)</label>' +
+    '<input id="pf-drive" value="' + esc(p.driveLink || '') + '" placeholder="https://drive.google.com/..."></div>' +
+    '<div class="switch-row"><span>In Stock (visible &amp; buyable)</span>' +
+    '<button type="button" class="switch' + (p.stock ? ' on' : '') + '" id="pf-stock" aria-label="In stock"></button></div>' +
+    '<div style="display:flex;gap:10px;margin-top:18px"><button type="button" class="btn btn-ghost" id="pf-cancel" style="flex:1">Cancel</button>' +
+    '<button class="btn btn-primary" id="pf-save" style="flex:1">' + (isNew ? 'Add Product' : 'Save Changes') + '</button></div></form>';
+}
+function bindProductForm(existing) {
+  let imageData = existing ? (existing.image || '') : '';
+  let stock = existing ? !!existing.stock : true;
+  const stockBtn = $('#pf-stock');
+  stockBtn.onclick = () => { stock = !stock; stockBtn.classList.toggle('on', stock); };
+  $('#pf-cancel').onclick = closeModal;
+  $('#pf-image-file').onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 1800000) { toast('Image is too large — please use one under 1.8 MB'); return; }
+    const reader = new FileReader();
+    reader.onload = () => { imageData = reader.result; toast('Image ready'); };
+    reader.readAsDataURL(file);
+  };
+  $('#product-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $('#pf-save');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    const body = {
+      name: $('#pf-name').value, categoryId: $('#pf-category').value, art: $('#pf-art').value,
+      price: Number($('#pf-price').value), oldPrice: Number($('#pf-old-price').value) || 0,
+      details: $('#pf-details').value,
+      includes: $('#pf-includes').value.split('\n').map((x) => x.trim()).filter(Boolean),
+      driveLink: $('#pf-drive').value, image: imageData, stock,
+    };
+    try {
+      if (existing) await api('/api/admin/products/' + existing.id, { method: 'PUT', body });
+      else await api('/api/admin/products', { method: 'POST', body });
+      closeModal();
+      toast(existing ? 'Product saved' : 'Product added');
+      await loadAdminData();
+      render();
+    } catch (err) {
+      $('#product-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
+      btn.disabled = false; btn.textContent = existing ? 'Save Changes' : 'Add Product';
+    }
+  };
+}
+function bindAdminProducts() {
+  $('#add-product-btn').onclick = () => { openModal(productFormHtml(null)); bindProductForm(null); };
+  $$('[data-edit-product]').forEach((b) => b.onclick = () => {
+    const p = state.adminData.products.find((x) => x.id === b.getAttribute('data-edit-product'));
+    openModal(productFormHtml(p)); bindProductForm(p);
+  });
+  $$('[data-dup-product]').forEach((b) => b.onclick = async () => {
+    await api('/api/admin/products/' + b.getAttribute('data-dup-product') + '/duplicate', { method: 'POST' });
+    toast('Product duplicated');
+    await loadAdminData(); render();
+  });
+  $$('[data-del-product]').forEach((b) => b.onclick = () => {
+    const p = state.adminData.products.find((x) => x.id === b.getAttribute('data-del-product'));
+    confirmModal('Delete product?', '"' + p.name + '" will be removed from the store.', 'Delete', async () => {
+      await api('/api/admin/products/' + p.id, { method: 'DELETE' });
+      toast('Product deleted');
+      await loadAdminData(); render();
+    });
+  });
+}
+function adminCategoriesHtml() {
+  const d = state.adminData;
+  let html = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>Categories</h1>' +
+    '<p class="sub" style="margin-bottom:0">Organise your designs</p></div><div style="flex:1"></div>' +
+    '<button class="btn btn-primary" id="add-category-btn">' + icon('plus', 18) + 'Add Category</button></div>' +
+    '<div class="table-wrap" style="margin-top:20px"><table><thead><tr><th>Category</th><th>Products</th><th>Action</th></tr></thead><tbody>' +
+    d.categories.map((c) => '<tr><td><span style="display:inline-flex;align-items:center;gap:11px"><span class="cat-icon" style="width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#eaf3ff,#dbeaff);color:var(--navy2)">' +
+      icon(c.icon || 'grid', 21) + '</span><b style="color:var(--navy)">' + esc(c.name) + '</b></span></td>' +
+      '<td>' + d.products.filter((p) => p.categoryId === c.id).length + '</td>' +
+      '<td><div class="row-actions"><button class="small-btn blue" data-edit-category="' + c.id + '">' + icon('pencil', 15) + 'Edit</button>' +
+      '<button class="small-btn red" data-del-category="' + c.id + '">' + icon('trash', 15) + '</button></div></td></tr>').join('') +
+    '</tbody></table></div>';
+  return adminShellHtml(html);
+}
+function categoryFormHtml(c) {
+  const icons = ['image', 'play', 'instagram', 'gift', 'star', 'pen-tool', 'grid', 'shopping-bag'];
+  return '<h3>' + (c ? 'Edit Category' : 'Add Category') + '</h3><form id="category-form"><div id="category-error"></div>' +
+    '<div class="field"><label>Category Name</label><input id="cf-name" value="' + esc(c ? c.name : '') + '" placeholder="e.g. Posters"></div>' +
+    '<div class="field"><label>Icon</label><select id="cf-icon">' +
+    icons.map((i) => '<option value="' + i + '"' + (c && c.icon === i ? ' selected' : '') + '>' + i + '</option>').join('') + '</select></div>' +
+    '<div style="display:flex;gap:10px;margin-top:6px"><button type="button" class="btn btn-ghost" id="cf-cancel" style="flex:1">Cancel</button>' +
+    '<button class="btn btn-primary" style="flex:1">Save</button></div></form>';
+}
+function bindAdminCategories() {
+  const open = (c) => {
+    openModal(categoryFormHtml(c));
+    $('#cf-cancel').onclick = closeModal;
+    $('#category-form').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const body = { name: $('#cf-name').value, icon: $('#cf-icon').value };
+        if (c) await api('/api/admin/categories/' + c.id, { method: 'PUT', body });
+        else await api('/api/admin/categories', { method: 'POST', body });
+        closeModal(); toast('Category saved');
+        await loadAdminData(); render();
+      } catch (err) { $('#category-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>'; }
+    };
+  };
+  $('#add-category-btn').onclick = () => open(null);
+  $$('[data-edit-category]').forEach((b) => b.onclick = () =>
+    open(state.adminData.categories.find((c) => c.id === b.getAttribute('data-edit-category'))));
+  $$('[data-del-category]').forEach((b) => b.onclick = () => {
+    const c = state.adminData.categories.find((x) => x.id === b.getAttribute('data-del-category'));
+    confirmModal('Delete category?', '"' + c.name + '" will be removed.', 'Delete', async () => {
+      try {
+        await api('/api/admin/categories/' + c.id, { method: 'DELETE' });
+        toast('Category deleted');
+        await loadAdminData(); render();
+      } catch (err) { toast(err.message); }
+    });
+  });
+}
+function adminCustomersHtml() {
+  const d = state.adminData;
+  let html = '<h1>Customers</h1><p class="sub">Everyone who has ordered from your store</p>';
+  if (!d.customers.length) {
+    html += '<div class="panel empty"><div class="empty-icon">' + icon('users', 32) + '</div><h3>No customers yet</h3><p>Customers will appear here after their first order.</p></div>';
+  } else {
+    html += '<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Orders</th><th>Total Spent</th><th>Last Order</th><th></th></tr></thead><tbody>' +
+      d.customers.map((c) => '<tr><td><b style="color:var(--navy)">' + esc(c.name) + '</b></td><td>' + esc(c.phone) + '</td>' +
+        '<td>' + c.orders + '</td><td>' + taka(c.spent) + '</td><td>' + fmtDate(c.lastAt) + '</td>' +
+        '<td><a class="small-btn blue" target="_blank" rel="noopener" href="https://wa.me/' + esc(c.phone.replace(/\D/g, '').replace(/^0/, '880')) + '">' +
+        icon('message-circle', 15) + 'WhatsApp</a></td></tr>').join('') + '</tbody></table></div>';
+  }
+  return adminShellHtml(html);
+}
+function adminSettingsHtml() {
+  const s = state.adminData.settings;
+  const tab = state.settingsTab;
+  const tabs = [['general', 'General'], ['payment', 'Payment'], ['notifications', 'Notifications'], ['appearance', 'Appearance']];
+  let body = '';
+  if (tab === 'general') {
+    body = '<div class="field"><label>Store Name</label><input id="set-storeName" value="' + esc(s.storeName) + '"></div>' +
+      '<div class="field"><label>Tagline</label><input id="set-tagline" value="' + esc(s.tagline) + '"></div>' +
+      '<div class="field"><label>Support WhatsApp Number</label><input id="set-supportWhatsApp" value="' + esc(s.supportWhatsApp) + '" placeholder="8801XXXXXXXXX"></div>';
+  } else if (tab === 'payment') {
+    body = '<p style="color:var(--muted);font-weight:600;margin-top:0">Customers send money to these numbers at checkout. Leave a number empty to hide that method\'s number.</p>' +
+      '<div class="field"><label>bKash Number (Send Money)</label><input id="set-bkash" value="' + esc(s.bkash) + '" placeholder="01XXXXXXXXX"></div>' +
+      '<div class="field"><label>Nagad Number (Send Money)</label><input id="set-nagad" value="' + esc(s.nagad) + '" placeholder="01XXXXXXXXX"></div>' +
+      '<div class="field"><label>Rocket Number (Send Money)</label><input id="set-rocket" value="' + esc(s.rocket) + '" placeholder="01XXXXXXXXX"></div>';
+  } else if (tab === 'notifications') {
+    body = '<div class="switch-row"><span>Notify me about new orders<br><small style="color:var(--muted);font-weight:600">Shown as a badge on Orders in this panel</small></span>' +
+      '<button type="button" class="switch' + (s.notifyNewOrder ? ' on' : '') + '" id="set-notify" aria-label="New order notifications"></button></div>';
+  } else {
+    body = '<div class="field"><label>Hero Title</label><input id="set-heroTitle" value="' + esc(s.heroTitle) + '"></div>' +
+      '<div class="field"><label>Hero Highlighted Text</label><input id="set-heroAccent" value="' + esc(s.heroAccent) + '"></div>' +
+      '<div class="field"><label>Hero Subtitle</label><input id="set-heroSub" value="' + esc(s.heroSub) + '"></div>';
+  }
+  const html = '<h1>Settings</h1><p class="sub">Manage your store settings</p>' +
+    '<div class="panel"><div class="tabs">' + tabs.map(([key, label]) =>
+      '<button class="tab' + (tab === key ? ' active' : '') + '" data-settings-tab="' + key + '">' + label + '</button>').join('') + '</div>' +
+    '<form id="settings-form"><div id="settings-error"></div>' + body +
+    '<button class="btn btn-primary btn-block" id="settings-save" style="margin-top:18px;padding:15px">Save Changes</button></form></div>';
+  return adminShellHtml(html);
+}
+function bindAdminSettings() {
+  $$('[data-settings-tab]').forEach((b) => b.onclick = () => { state.settingsTab = b.getAttribute('data-settings-tab'); render(); });
+  let notify = state.adminData.settings.notifyNewOrder;
+  const notifyBtn = $('#set-notify');
+  if (notifyBtn) notifyBtn.onclick = () => { notify = !notify; notifyBtn.classList.toggle('on', notify); };
+  $('#settings-form').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $('#settings-save');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    const body = { notifyNewOrder: notify };
+    ['storeName', 'tagline', 'supportWhatsApp', 'bkash', 'nagad', 'rocket', 'heroTitle', 'heroAccent', 'heroSub']
+      .forEach((k) => { const el = $('#set-' + k); if (el) body[k] = el.value; });
+    try {
+      const data = await api('/api/admin/settings', { method: 'PUT', body });
+      state.settings = { ...state.settings, ...data.settings };
+      toast('Settings saved');
+      await loadAdminData();
+      render();
+    } catch (err) {
+      $('#settings-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
+      btn.disabled = false; btn.textContent = 'Save Changes';
+    }
+  };
+}
+async function adminPageHtml() {
+  if (!state.admin) return adminLoginHtml();
+  if (!state.adminData) await loadAdminData();
+  if (state.adminView === 'products') return adminProductsHtml();
+  if (state.adminView === 'orders') return adminOrdersHtml();
+  if (state.adminView === 'customers') return adminCustomersHtml();
+  if (state.adminView === 'categories') return adminCategoriesHtml();
+  if (state.adminView === 'settings') return adminSettingsHtml();
+  return adminDashboardHtml();
+}
+function bindAdminPage() {
+  if (!state.admin) { bindAdminLogin(); return; }
+  bindAdminShell();
+  bindAdminOrders();
+  if (state.adminView === 'products') bindAdminProducts();
+  if (state.adminView === 'categories') bindAdminCategories();
+  if (state.adminView === 'settings') bindAdminSettings();
+  $$('[data-chart-days]').forEach((b) => b.onclick = () => { state.chartDays = Number(b.getAttribute('data-chart-days')); render(); });
+  $$('[data-order-filter]').forEach((b) => b.onclick = () => { state.orderFilter = b.getAttribute('data-order-filter'); render(); });
+}
+
+/* ---------- router ---------- */
+function parseRoute() {
+  const raw = location.hash.replace(/^#/, '') || '/';
+  const [pathPart, queryPart] = raw.split('?');
+  const query = Object.fromEntries(new URLSearchParams(queryPart || ''));
+  const parts = pathPart.split('/').filter(Boolean);
+  if (!parts.length) return { name: 'home', params: {}, query };
+  if (parts[0] === 'products') return { name: 'products', params: {}, query };
+  if (parts[0] === 'product' && parts[1]) return { name: 'detail', params: { id: parts[1] }, query };
+  if (parts[0] === 'cart') return { name: 'cart', params: {}, query };
+  if (parts[0] === 'checkout') return { name: 'checkout', params: {}, query };
+  if (parts[0] === 'order-done') return { name: 'order-done', params: {}, query };
+  if (parts[0] === 'orders') return { name: 'orders', params: {}, query };
+  if (parts[0] === 'downloads') return { name: 'downloads', params: {}, query };
+  if (parts[0] === 'account') return { name: 'account', params: {}, query };
+  if (parts[0] === 'wishlist') return { name: 'wishlist', params: {}, query };
+  if (parts[0] === 'support') return { name: 'support', params: {}, query };
+  if (parts[0] === 'admin') return { name: 'admin', params: {}, query };
+  return { name: 'home', params: {}, query };
+}
+let renderSeq = 0;
+async function render() {
+  const seq = ++renderSeq;
+  state.route = parseRoute();
+  const app = $('#app');
+  const r = state.route;
+  try {
+    let html, bind;
+    if (r.name === 'home') { html = homeHtml(); bind = bindHome; }
+    else if (r.name === 'products') { html = productsHtml(); bind = bindProducts; }
+    else if (r.name === 'detail') {
+      const p = productById(r.params.id);
+      if (!p) { html = pageShell('category', '<div class="panel empty" style="margin-top:26px"><div class="empty-icon">' + icon('search', 32) + '</div><h3>Design not found</h3><p>It may have been removed.</p><a class="btn btn-primary" href="#/products" style="margin-top:14px">All Products</a></div>'); bind = bindChrome; }
+      else { html = detailHtml(p); bind = () => bindDetail(p); }
+    }
+    else if (r.name === 'cart') { html = cartHtml(); bind = bindCart; }
+    else if (r.name === 'checkout') { html = checkoutHtml(); bind = bindCheckout; }
+    else if (r.name === 'order-done') { html = orderDoneHtml(); bind = bindOrderDone; }
+    else if (r.name === 'orders') { html = await ordersPageHtml(false); bind = () => { bindChrome(); bindFindOrder(); }; }
+    else if (r.name === 'downloads') { html = await ordersPageHtml(true); bind = () => { bindChrome(); bindFindOrder(); }; }
+    else if (r.name === 'account') { html = await accountHtml(); bind = () => { bindChrome(); bindFindOrder(); }; }
+    else if (r.name === 'wishlist') { html = wishlistHtml(); bind = () => { bindChrome(); bindCards(document); }; }
+    else if (r.name === 'support') { html = supportHtml(); bind = bindChrome; }
+    else if (r.name === 'admin') { html = await adminPageHtml(); bind = bindAdminPage; }
+    if (seq !== renderSeq) return;
+    app.innerHTML = html;
+    if (bind) bind();
+    document.title = (state.settings ? state.settings.storeName : 'Design Store.') +
+      (r.name === 'admin' ? ' — Admin' : ' — Premium designs, Drive access');
+  } catch (err) {
+    if (seq !== renderSeq) return;
+    app.innerHTML = '<div class="wrap"><div class="panel empty" style="margin-top:40px">' +
+      '<div class="empty-icon">' + icon('x', 32) + '</div><h3>Something went wrong</h3><p>' + esc(err.message) + '</p>' +
+      '<button class="btn btn-primary" onclick="location.reload()" style="margin-top:14px">Try Again</button></div></div>';
+  }
+}
+async function refreshStore() {
+  const data = await api('/api/store');
+  state.settings = data.settings;
+  state.categories = data.categories;
+  state.products = data.products;
+  state.admin = data.admin;
+  // prune cart/wishlist entries for deleted products
+  state.cart = state.cart.filter((id) => productById(id));
+  state.wishlist = state.wishlist.filter((id) => productById(id));
+}
+async function init() {
+  // /admin path (no hash) opens the admin screen directly
+  if (location.pathname === '/admin' && !location.hash) history.replaceState(null, '', '/#/admin');
+  try {
+    await refreshStore();
+  } catch (e) {
+    $('#app').innerHTML = '<div class="wrap"><div class="panel empty" style="margin-top:40px"><h3>Store is starting…</h3><p>Please wait a moment and refresh.</p><button class="btn btn-primary" onclick="location.reload()" style="margin-top:14px">Refresh</button></div></div>';
+    return;
+  }
+  window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
+  render();
+}
+init();

@@ -1,0 +1,457 @@
+'use strict';
+/*
+ * Design Store — production server (zero dependencies, Node >= 18).
+ *
+ * Core rule: a product's Google Drive link lives ONLY on the server.
+ * It is never included in any customer-facing API response until an
+ * admin confirms that customer's payment for that order.
+ *
+ * Env vars:
+ *   PORT            Render sets this automatically.
+ *   ADMIN_PASSWORD  Required. Password for /admin. Never commit it.
+ *   SESSION_SECRET  Optional. Cookie signing secret (derived from
+ *                   ADMIN_PASSWORD when not set).
+ *   DATA_FILE       Optional. Path of the JSON data file.
+ */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const store = require('./lib/store');
+
+const PORT = Number(process.env.PORT || 3000);
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const SESSION_SECRET = process.env.SESSION_SECRET
+  || (ADMIN_PASSWORD ? crypto.createHash('sha256').update('ds:' + ADMIN_PASSWORD).digest('hex') : 'unset');
+const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
+
+/* ---------------- helpers ---------------- */
+function sendJson(res, status, obj) {
+  const body = JSON.stringify(obj);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  res.end(body);
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let size = 0;
+    const chunks = [];
+    req.on('data', (c) => {
+      size += c.length;
+      if (size > 4 * 1024 * 1024) { reject(new Error('Body too large')); req.destroy(); return; }
+      chunks.push(c);
+    });
+    req.on('end', () => {
+      const raw = Buffer.concat(chunks).toString('utf8');
+      if (!raw) return resolve({});
+      try { resolve(JSON.parse(raw)); } catch (e) { reject(new Error('Invalid JSON')); }
+    });
+    req.on('error', reject);
+  });
+}
+function cleanStr(v, max) {
+  return typeof v === 'string' ? v.trim().slice(0, max || 500) : '';
+}
+function cleanPhone(v) {
+  return cleanStr(v, 30).replace(/[\s-]/g, '');
+}
+function phonesMatch(a, b) {
+  const na = cleanPhone(a).replace(/^\+?880/, '0');
+  const nb = cleanPhone(b).replace(/^\+?880/, '0');
+  return na.length >= 10 && na === nb;
+}
+function orderCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s = '';
+  const bytes = crypto.randomBytes(8);
+  for (let i = 0; i < 8; i++) s += chars[bytes[i] % chars.length];
+  return 'DS-' + s;
+}
+
+/* ---------------- admin auth ---------------- */
+function signSession() {
+  const exp = Date.now() + SESSION_MS;
+  const payload = Buffer.from(JSON.stringify({ admin: true, exp })).toString('base64url');
+  const sig = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  return payload + '.' + sig;
+}
+function isAdmin(req) {
+  if (!ADMIN_PASSWORD) return false;
+  const cookie = req.headers.cookie || '';
+  const m = cookie.match(/(?:^|;\s*)ds_admin=([^;]+)/);
+  if (!m) return false;
+  const [payload, sig] = decodeURIComponent(m[1]).split('.');
+  if (!payload || !sig) return false;
+  const expected = crypto.createHmac('sha256', SESSION_SECRET).update(payload).digest('base64url');
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return false;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    return data.admin === true && data.exp > Date.now();
+  } catch (e) { return false; }
+}
+const loginAttempts = new Map(); // ip -> {count, until}
+function loginRateLimited(ip) {
+  const rec = loginAttempts.get(ip);
+  return rec && rec.until > Date.now() && rec.count >= 10;
+}
+function noteLoginFailure(ip) {
+  const rec = loginAttempts.get(ip) || { count: 0, until: 0 };
+  if (rec.until <= Date.now()) { rec.count = 0; rec.until = Date.now() + 15 * 60 * 1000; }
+  rec.count += 1;
+  loginAttempts.set(ip, rec);
+}
+
+/* ---------------- public views (NEVER include driveLink) ---------------- */
+function publicProduct(p) {
+  return {
+    id: p.id, name: p.name, categoryId: p.categoryId,
+    price: p.price, oldPrice: p.oldPrice || 0, stock: !!p.stock,
+    art: p.art || 'generic', image: p.image || '',
+    details: p.details || '', includes: Array.isArray(p.includes) ? p.includes : [],
+    sample: !!p.sample, createdAt: p.createdAt || 0,
+  };
+}
+function publicSettings(s) {
+  return {
+    storeName: s.storeName, tagline: s.tagline,
+    bkash: s.bkash, nagad: s.nagad, rocket: s.rocket,
+    supportWhatsApp: s.supportWhatsApp,
+    heroTitle: s.heroTitle, heroAccent: s.heroAccent, heroSub: s.heroSub,
+    accent: s.accent,
+  };
+}
+function publicOrder(order, db) {
+  const confirmed = order.status === 'confirmed';
+  return {
+    code: order.code,
+    status: order.status, // pending | confirmed | rejected
+    total: order.total, subtotal: order.subtotal, discount: order.discount,
+    customer: { name: order.customer.name, phone: order.customer.phone },
+    payment: { method: order.payment.method, sender: order.payment.sender, trxId: order.payment.trxId },
+    createdAt: order.createdAt, confirmedAt: order.confirmedAt || null,
+    items: order.items.map((it) => {
+      const product = db.products.find((p) => p.id === it.productId);
+      const out = { productId: it.productId, name: it.name, price: it.price, oldPrice: it.oldPrice || 0, art: product ? product.art : 'generic', image: product ? (product.image || '') : '' };
+      // Drive access is attached ONLY after admin payment confirmation.
+      if (confirmed && product && product.driveLink) out.driveLink = product.driveLink;
+      return out;
+    }),
+  };
+}
+
+/* ---------------- API ---------------- */
+async function api(req, res, url) {
+  const db = store.db;
+  const route = url.pathname;
+  const method = req.method;
+
+  if (route === '/api/store' && method === 'GET') {
+    return sendJson(res, 200, {
+      settings: publicSettings(db.settings),
+      categories: [...db.categories].sort((a, b) => (a.sort || 0) - (b.sort || 0)),
+      products: db.products.map(publicProduct),
+      admin: isAdmin(req),
+    });
+  }
+  if (route === '/api/me' && method === 'GET') {
+    return sendJson(res, 200, { admin: isAdmin(req) });
+  }
+
+  if (route === '/api/orders' && method === 'POST') {
+    const body = await readBody(req);
+    const name = cleanStr(body.name, 80);
+    const phone = cleanPhone(body.phone);
+    const payMethod = cleanStr(body.method, 20).toLowerCase();
+    const sender = cleanPhone(body.sender);
+    const trxId = cleanStr(body.trxId, 40).toUpperCase();
+    const ids = Array.isArray(body.productIds) ? [...new Set(body.productIds.map(String))] : [];
+    if (!name) return sendJson(res, 400, { error: 'Please enter your name.' });
+    if (phone.replace(/\D/g, '').length < 10) return sendJson(res, 400, { error: 'Please enter a valid phone / WhatsApp number.' });
+    if (!['bkash', 'nagad', 'rocket'].includes(payMethod)) return sendJson(res, 400, { error: 'Please choose a payment method.' });
+    if (sender.replace(/\D/g, '').length < 10) return sendJson(res, 400, { error: 'Please enter the sender number you paid from.' });
+    if (trxId.length < 6) return sendJson(res, 400, { error: 'Please enter the transaction ID (TrxID).' });
+    if (!ids.length) return sendJson(res, 400, { error: 'Your cart is empty.' });
+
+    // Duplicate-order prevention: same TrxID never creates a second order.
+    const existing = db.orders.find((o) => o.payment.trxId === trxId && o.status !== 'rejected');
+    if (existing) {
+      if (phonesMatch(existing.customer.phone, phone)) {
+        return sendJson(res, 200, { ok: true, duplicate: true, order: publicOrder(existing, db) });
+      }
+      return sendJson(res, 409, { error: 'This TrxID has already been used for another order. Please check and try again.' });
+    }
+    const idem = cleanStr(body.idempotencyKey, 80);
+    if (idem) {
+      const byKey = db.orders.find((o) => o.idempotencyKey === idem);
+      if (byKey) return sendJson(res, 200, { ok: true, duplicate: true, order: publicOrder(byKey, db) });
+    }
+
+    // Server-side price validation — client prices are never trusted.
+    const items = [];
+    for (const id of ids) {
+      const p = db.products.find((x) => x.id === id);
+      if (!p) return sendJson(res, 400, { error: 'One product in your cart is no longer available.' });
+      if (!p.stock) return sendJson(res, 400, { error: '"' + p.name + '" is out of stock right now.' });
+      items.push({ productId: p.id, name: p.name, price: p.price, oldPrice: p.oldPrice || p.price });
+    }
+    const subtotal = items.reduce((s, i) => s + i.oldPrice, 0);
+    const total = items.reduce((s, i) => s + i.price, 0);
+    let code = orderCode();
+    while (db.orders.some((o) => o.code === code)) code = orderCode();
+    const order = {
+      id: store.uid('ord-'), code, items, subtotal, total, discount: subtotal - total,
+      customer: { name, phone },
+      payment: { method: payMethod, sender, trxId },
+      status: 'pending', createdAt: Date.now(), confirmedAt: null,
+      idempotencyKey: idem || null,
+    };
+    db.orders.unshift(order);
+    store.saveSoon();
+    return sendJson(res, 201, { ok: true, order: publicOrder(order, db) });
+  }
+
+  if (route === '/api/orders/lookup' && method === 'POST') {
+    const body = await readBody(req);
+    const code = cleanStr(body.code, 30).toUpperCase();
+    const phone = cleanPhone(body.phone);
+    const order = db.orders.find((o) => o.code === code);
+    // Code alone is not enough — phone must match too.
+    if (!order || !phonesMatch(order.customer.phone, phone)) {
+      return sendJson(res, 404, { error: 'Order not found. Check the order code and phone number.' });
+    }
+    return sendJson(res, 200, { ok: true, order: publicOrder(order, db) });
+  }
+
+  /* -------- admin -------- */
+  if (route === '/api/admin/login' && method === 'POST') {
+    if (!ADMIN_PASSWORD) return sendJson(res, 503, { error: 'Admin password is not set on the server yet (ADMIN_PASSWORD).' });
+    const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').toString().split(',')[0].trim();
+    if (loginRateLimited(ip)) return sendJson(res, 429, { error: 'Too many wrong attempts. Try again in 15 minutes.' });
+    const body = await readBody(req);
+    const given = typeof body.password === 'string' ? body.password : '';
+    const a = Buffer.from(given);
+    const b = Buffer.from(ADMIN_PASSWORD);
+    const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
+    if (!ok) { noteLoginFailure(ip); return sendJson(res, 401, { error: 'Wrong password.' }); }
+    loginAttempts.delete(ip);
+    const secure = (req.headers['x-forwarded-proto'] || '').includes('https');
+    res.setHeader('Set-Cookie',
+      'ds_admin=' + encodeURIComponent(signSession()) +
+      '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + Math.floor(SESSION_MS / 1000) + (secure ? '; Secure' : ''));
+    return sendJson(res, 200, { ok: true });
+  }
+  if (route === '/api/admin/logout' && method === 'POST') {
+    res.setHeader('Set-Cookie', 'ds_admin=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+    return sendJson(res, 200, { ok: true });
+  }
+
+  if (route.startsWith('/api/admin/')) {
+    if (!isAdmin(req)) return sendJson(res, 401, { error: 'Admin login required.' });
+
+    if (route === '/api/admin/state' && method === 'GET') {
+      const confirmed = db.orders.filter((o) => o.status === 'confirmed');
+      const customersMap = new Map();
+      for (const o of db.orders) {
+        const key = cleanPhone(o.customer.phone);
+        const c = customersMap.get(key) || { name: o.customer.name, phone: o.customer.phone, orders: 0, spent: 0, lastAt: 0 };
+        c.orders += 1; c.name = o.customer.name;
+        if (o.status === 'confirmed') c.spent += o.total;
+        c.lastAt = Math.max(c.lastAt, o.createdAt);
+        customersMap.set(key, c);
+      }
+      const dayMs = 24 * 60 * 60 * 1000;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const series = [];
+      for (let i = 89; i >= 0; i--) {
+        const start = today.getTime() - i * dayMs;
+        const sales = confirmed
+          .filter((o) => (o.confirmedAt || o.createdAt) >= start && (o.confirmedAt || o.createdAt) < start + dayMs)
+          .reduce((s, o) => s + o.total, 0);
+        series.push({ date: new Date(start).toISOString().slice(0, 10), sales });
+      }
+      return sendJson(res, 200, {
+        products: db.products, // admin sees driveLink
+        categories: [...db.categories].sort((a, b) => (a.sort || 0) - (b.sort || 0)),
+        orders: db.orders.map((o) => ({ ...publicOrder(o, db), id: o.id })),
+        customers: [...customersMap.values()].sort((a, b) => b.lastAt - a.lastAt),
+        settings: db.settings,
+        stats: {
+          totalSales: confirmed.reduce((s, o) => s + o.total, 0),
+          totalOrders: db.orders.length,
+          pendingOrders: db.orders.filter((o) => o.status === 'pending').length,
+          customers: customersMap.size,
+          series,
+        },
+      });
+    }
+
+    if (route === '/api/admin/products' && method === 'POST') {
+      const body = await readBody(req);
+      const p = sanitizeProduct(body, null);
+      if (p.error) return sendJson(res, 400, { error: p.error });
+      p.id = store.uid('p-'); p.createdAt = Date.now(); p.sample = false;
+      db.products.unshift(p); store.saveSoon();
+      return sendJson(res, 201, { ok: true, product: p });
+    }
+    const prodMatch = route.match(/^\/api\/admin\/products\/([^/]+)$/);
+    if (prodMatch && method === 'PUT') {
+      const idx = db.products.findIndex((x) => x.id === prodMatch[1]);
+      if (idx < 0) return sendJson(res, 404, { error: 'Product not found.' });
+      const body = await readBody(req);
+      const p = sanitizeProduct(body, db.products[idx]);
+      if (p.error) return sendJson(res, 400, { error: p.error });
+      db.products[idx] = { ...db.products[idx], ...p, id: db.products[idx].id };
+      store.saveSoon();
+      return sendJson(res, 200, { ok: true, product: db.products[idx] });
+    }
+    if (prodMatch && method === 'DELETE') {
+      const idx = db.products.findIndex((x) => x.id === prodMatch[1]);
+      if (idx < 0) return sendJson(res, 404, { error: 'Product not found.' });
+      db.products.splice(idx, 1); store.saveSoon();
+      return sendJson(res, 200, { ok: true });
+    }
+    const dupMatch = route.match(/^\/api\/admin\/products\/([^/]+)\/duplicate$/);
+    if (dupMatch && method === 'POST') {
+      const src = db.products.find((x) => x.id === dupMatch[1]);
+      if (!src) return sendJson(res, 404, { error: 'Product not found.' });
+      const copy = { ...JSON.parse(JSON.stringify(src)), id: store.uid('p-'), name: src.name + ' (Copy)', createdAt: Date.now() };
+      db.products.unshift(copy); store.saveSoon();
+      return sendJson(res, 201, { ok: true, product: copy });
+    }
+
+    if (route === '/api/admin/categories' && method === 'POST') {
+      const body = await readBody(req);
+      const name = cleanStr(body.name, 60);
+      if (!name) return sendJson(res, 400, { error: 'Category name is required.' });
+      const cat = { id: store.uid('cat-'), name, icon: cleanStr(body.icon, 30) || 'grid', sort: db.categories.length + 1 };
+      db.categories.push(cat); store.saveSoon();
+      return sendJson(res, 201, { ok: true, category: cat });
+    }
+    const catMatch = route.match(/^\/api\/admin\/categories\/([^/]+)$/);
+    if (catMatch && method === 'PUT') {
+      const cat = db.categories.find((c) => c.id === catMatch[1]);
+      if (!cat) return sendJson(res, 404, { error: 'Category not found.' });
+      const body = await readBody(req);
+      if (cleanStr(body.name, 60)) cat.name = cleanStr(body.name, 60);
+      if (cleanStr(body.icon, 30)) cat.icon = cleanStr(body.icon, 30);
+      if (Number.isFinite(body.sort)) cat.sort = body.sort;
+      store.saveSoon();
+      return sendJson(res, 200, { ok: true, category: cat });
+    }
+    if (catMatch && method === 'DELETE') {
+      if (db.products.some((p) => p.categoryId === catMatch[1])) {
+        return sendJson(res, 400, { error: 'This category still has products. Move or delete them first.' });
+      }
+      db.categories = db.categories.filter((c) => c.id !== catMatch[1]);
+      store.saveSoon();
+      return sendJson(res, 200, { ok: true });
+    }
+
+    const orderMatch = route.match(/^\/api\/admin\/orders\/([^/]+)\/status$/);
+    if (orderMatch && method === 'POST') {
+      const order = db.orders.find((o) => o.id === orderMatch[1] || o.code === orderMatch[1]);
+      if (!order) return sendJson(res, 404, { error: 'Order not found.' });
+      const body = await readBody(req);
+      const status = cleanStr(body.status, 20);
+      if (!['pending', 'confirmed', 'rejected'].includes(status)) {
+        return sendJson(res, 400, { error: 'Invalid status.' });
+      }
+      order.status = status;
+      order.confirmedAt = status === 'confirmed' ? Date.now() : null;
+      store.saveSoon();
+      return sendJson(res, 200, { ok: true, order: { ...publicOrder(order, db), id: order.id } });
+    }
+
+    if (route === '/api/admin/settings' && method === 'PUT') {
+      const body = await readBody(req);
+      const s = db.settings;
+      for (const k of ['storeName', 'tagline', 'bkash', 'nagad', 'rocket', 'supportWhatsApp', 'heroTitle', 'heroAccent', 'heroSub', 'accent']) {
+        if (typeof body[k] === 'string') s[k] = body[k].trim().slice(0, 200);
+      }
+      if (typeof body.notifyNewOrder === 'boolean') s.notifyNewOrder = body.notifyNewOrder;
+      store.saveSoon();
+      return sendJson(res, 200, { ok: true, settings: s });
+    }
+  }
+
+  return sendJson(res, 404, { error: 'Not found.' });
+}
+
+function sanitizeProduct(body, existing) {
+  const name = cleanStr(body.name, 120);
+  if (!name) return { error: 'Product name is required.' };
+  const price = Math.round(Number(body.price));
+  if (!Number.isFinite(price) || price < 0) return { error: 'Enter a valid price.' };
+  let oldPrice = Math.round(Number(body.oldPrice) || 0);
+  if (oldPrice < price) oldPrice = price;
+  const driveLink = cleanStr(body.driveLink, 600);
+  if (driveLink && !/^https:\/\//i.test(driveLink)) return { error: 'Drive link must start with https://' };
+  let image = typeof body.image === 'string' ? body.image : (existing ? existing.image : '');
+  if (image && !/^data:image\/(png|jpeg|jpg|webp);base64,/.test(image) && !/^https:\/\//i.test(image)) image = '';
+  if (image.length > 2_500_000) return { error: 'Image is too large. Please use a smaller image.' };
+  const includes = Array.isArray(body.includes)
+    ? body.includes.map((x) => cleanStr(String(x), 120)).filter(Boolean).slice(0, 10)
+    : (existing ? existing.includes : []);
+  return {
+    name,
+    categoryId: cleanStr(body.categoryId, 60) || (existing ? existing.categoryId : ''),
+    price, oldPrice,
+    stock: body.stock !== false,
+    art: cleanStr(body.art, 30) || (existing ? existing.art : 'generic'),
+    image,
+    details: cleanStr(body.details, 3000),
+    includes,
+    driveLink,
+    sample: existing ? !!existing.sample : false,
+  };
+}
+
+/* ---------------- static + SPA ---------------- */
+const MIME = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon', '.webp': 'image/webp',
+};
+function serveStatic(req, res, url) {
+  let filePath = path.join(PUBLIC_DIR, decodeURIComponent(url.pathname));
+  if (!filePath.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end('Forbidden'); }
+  fs.stat(filePath, (err, stat) => {
+    if (err || !stat.isFile()) {
+      // SPA fallback (covers /admin and any client route)
+      filePath = path.join(PUBLIC_DIR, 'index.html');
+    }
+    const ext = path.extname(filePath).toLowerCase();
+    res.writeHead(200, {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    });
+    fs.createReadStream(filePath).pipe(res);
+  });
+}
+
+const server = http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  try {
+    if (url.pathname === '/health') return sendJson(res, 200, { ok: true, service: 'design-store', time: new Date().toISOString() });
+    if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    return serveStatic(req, res, url);
+  } catch (e) {
+    console.error(e);
+    if (!res.headersSent) sendJson(res, 500, { error: 'Something went wrong. Please try again.' });
+  }
+});
+
+store.load();
+server.listen(PORT, () => {
+  console.log('Design Store listening on port ' + PORT);
+  if (!ADMIN_PASSWORD) console.warn('WARNING: ADMIN_PASSWORD is not set — /admin login is disabled until it is set.');
+});
