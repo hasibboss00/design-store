@@ -190,3 +190,21 @@ a literal reading of a rule.
   clear-scroll unchanged. Assets v36.
 - FPS honesty: headless SwiftShader only (~17-24fps measured);
   real GPU laptop / real phone not measured — never claim otherwise.
+
+## v37 (2026-12-30, Jan's load-animation reference)
+- Reference measured on a 240fps grid (native 720x1280, 30fps,
+  2.7s, 81 frames): card + main visual already present with green
+  glow under it; round nav pill widens from small centred to full
+  navigation ~0-0.8s, inner labels fade after; huge headline
+  fades translucent -> solid in place ~0.4-1.4s (no jump); small
+  copy/stats/side cards fade last ~1.2-1.8s, all still by ~1.8s.
+  Ease-out only, no spring/bounce/flash.
+- Applied: hero card + 3D fan present first; bottom
+  Home/Category/Search/Cart/Account bar widens from a small
+  centred pill (~0.8s), icons/labels fade in one by one with
+  Search last, then the bar works as before; UNLOCK fades solid
+  in place (letter stagger removed); kicker/sentence/button/
+  trust row fade last, still by ~1.8s. Once on first home load
+  only; scroll presentation unchanged and sharp. Reduced motion
+  shows everything at once; JS-off noscript keeps headline,
+  sentence, link and the five nav links. Assets v37.
