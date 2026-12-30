@@ -306,7 +306,7 @@ function morphButton(btn, doneLabel) {
   btn.classList.add('btn-morphing');
   btn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span>';
   return (ok) => {
-    if (ok === false) { btn.classList.add('btn-morph-error'); btn.innerHTML = '<span>আবার চেষ্টা করুন</span>'; setTimeout(() => { btn.disabled = false; btn.classList.remove('btn-morphing', 'btn-morph-error'); btn.innerHTML = original; }, 1400); return; }
+    if (ok === false) { btn.classList.add('btn-morph-error'); btn.innerHTML = '<span>Try Again</span>'; setTimeout(() => { btn.disabled = false; btn.classList.remove('btn-morphing', 'btn-morph-error'); btn.innerHTML = original; }, 1400); return; }
     btn.classList.add('btn-morph-done');
     btn.innerHTML = icon('check', 20) + (doneLabel ? '<span>' + esc(doneLabel) + '</span>' : '');
     setTimeout(() => { btn.disabled = false; btn.classList.remove('btn-morphing', 'btn-morph-done'); btn.innerHTML = original; }, 950);
@@ -907,16 +907,16 @@ function footerHtml() {
   const name = esc(s.storeName || 'App Store.');
   return '<footer class="footer light-footer"><div class="footer-in">' +
     '<div class="footer-brand">' + logoHtml() +
-    '<p>পছন্দের অ্যাপ বেছে নিন। পেমেন্ট নিশ্চিত হলেই Drive access পাবেন।</p></div>' +
+    '<p>Choose your premium app. Drive access opens after payment confirmation.</p></div>' +
     '<nav class="footer-links" aria-label="Store">' +
-    '<a href="#/products">সব অ্যাপ</a><a href="#/orders">আমার অর্ডার</a>' +
-    '<a href="#/downloads">আমার ডাউনলোড</a><a href="#/wishlist">সেভ করা অ্যাপ</a></nav>' +
+    '<a href="#/products">All Apps</a><a href="#/orders">My Orders</a>' +
+    '<a href="#/downloads">My Downloads</a><a href="#/wishlist">Saved Apps</a></nav>' +
     '<nav class="footer-links" aria-label="Help">' +
-    '<a href="#/support">সাপোর্ট</a><a href="#/account">অ্যাকাউন্ট</a>' +
-    (wa ? '<a target="_blank" rel="noopener" href="https://wa.me/' + wa + '">WhatsApp সাপোর্ট</a>' : '') +
+    '<a href="#/support">Support</a><a href="#/account">Account</a>' +
+    (wa ? '<a target="_blank" rel="noopener" href="https://wa.me/' + wa + '">WhatsApp Support</a>' : '') +
     '</nav></div>' +
     '<div class="footer-base">© ' + new Date().getFullYear() + ' ' + name +
-    ' · bKash, Nagad বা Rocket-এ পেমেন্ট করুন</div>' +
+    ' · Pay with bKash, Nagad or Rocket</div>' +
     '<div class="footer-watermark" aria-hidden="true">' + name + '</div></footer>';
 }
 function addRipple(el, e) {
@@ -965,8 +965,8 @@ function cardHtml(p, idx, variant) {
     (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
     (pct ? '<span class="app-off">-' + pct + '%</span>' : '') + '</span>' +
     (p.stock
-      ? (v === 'featured' ? '<span class="app-view">দেখুন ' + icon('arrow-right', 15) + '</span>' : '<span class="app-stock">স্টকে আছে</span>')
-      : '<span class="app-out-label">স্টক শেষ</span>') +
+      ? (v === 'featured' ? '<span class="app-view">View ' + icon('arrow-right', 15) + '</span>' : '<span class="app-stock">In Stock</span>')
+      : '<span class="app-out-label">Out of Stock</span>') +
     '</a></article>';
 }
 function bindCards(root) {
@@ -977,7 +977,7 @@ function bindCards(root) {
     state.cart.push(id); saveLocal('ds_cart', state.cart);
     playSfx('cart');
     const done = morphButton(b);
-    setTimeout(() => { done(true); toast('কার্টে রাখা হয়েছে'); }, REDUCED_MOTION ? 0 : 260);
+    setTimeout(() => { done(true); toast('Added to cart'); }, REDUCED_MOTION ? 0 : 260);
     setTimeout(render, REDUCED_MOTION ? 60 : 760);
   });
   $$('.app-tile', root).forEach((tile) => {
@@ -1030,8 +1030,8 @@ function sortProducts(list, sort) {
 }
 function sortSelectHtml(id, value) {
   const opts = [
-    ['discount', 'ছাড় আগে'], ['newest', 'নতুন আগে'],
-    ['price-low', 'দাম কম আগে'], ['price-high', 'দাম বেশি আগে'],
+    ['discount', 'Biggest Discount'], ['newest', 'Newest First'],
+    ['price-low', 'Price: Low to High'], ['price-high', 'Price: High to Low'],
   ];
   return '<span class="sort-pill"><select id="' + id + '" aria-label="Sort apps">' +
     opts.map(([v, l]) => '<option value="' + v + '"' + (v === value ? ' selected' : '') + '>' + l + '</option>').join('') +
@@ -1049,16 +1049,16 @@ function seeAllHtml(href) {
 function toolbarHtml(prefix, query, catId, stockOnly, sort) {
   return '<div class="shop-toolbar">' +
     '<div class="search-bar"><span class="search-ic">' + icon('search', 19) + '</span>' +
-    '<input id="' + prefix + '-search-input" type="search" placeholder="অ্যাপ খুঁজুন — Bangla / English" value="' +
+    '<input id="' + prefix + '-search-input" type="search" placeholder="Search apps" value="' +
     esc(query || '') + '" aria-label="Search apps"></div>' +
     '<div class="chips-wrap"><div class="chips" id="' + prefix + '-chips">' +
-    '<button class="chip' + (catId === 'all' ? ' active' : '') + '" data-' + prefix + '-chip="all">সব</button>' +
+    '<button class="chip' + (catId === 'all' ? ' active' : '') + '" data-' + prefix + '-chip="all">All</button>' +
     state.categories.map((c) => '<button class="chip' + (catId === c.id ? ' active' : '') +
       '" data-' + prefix + '-chip="' + c.id + '">' + esc(chipLabel(c.name)) + '</button>').join('') +
     '</div><span class="chips-fade" aria-hidden="true"></span></div>' +
     '<div class="toolbar-row">' +
     '<button type="button" class="stock-toggle' + (stockOnly ? ' on' : '') + '" id="' + prefix +
-    '-stock-toggle" aria-pressed="' + !!stockOnly + '"><span class="switch-mini"></span>স্টকে আছে</button>' +
+    '-stock-toggle" aria-pressed="' + !!stockOnly + '"><span class="switch-mini"></span>In Stock</button>' +
     sortSelectHtml(prefix + '-sort', sort || 'discount') +
     '</div></div>';
 }
@@ -1146,14 +1146,14 @@ function categoryIcon(name) {
 function homeCategoriesHtml() {
   if (!state.categories.length) return '';
   return '<section class="section light-section" id="home-categories" data-reveal>' +
-    '<div class="lux-head"><h2>ক্যাটাগরি</h2><p class="section-sub">পছন্দের ধরন বেছে নিন</p></div>' +
+    '<div class="lux-head"><h2>Categories</h2><p class="section-sub">Choose the type you need</p></div>' +
     '<div class="home-cat-grid">' +
     state.categories.map((c) => {
       const count = state.products.filter((p) => p.categoryId === c.id).length;
       return '<a class="home-cat-tile" href="#/products?cat=' + encodeURIComponent(c.id) + '">' +
         '<span class="home-cat-icon">' + icon(categoryIcon(c.name), 24) + '</span>' +
         '<span class="home-cat-name">' + esc(chipLabel(c.name)) + '</span>' +
-        (count ? '<span class="home-cat-count">' + count + 'টি অ্যাপ</span>' : '') +
+        (count ? '<span class="home-cat-count">' + count + (count === 1 ? ' app' : ' apps') + '</span>' : '') +
         '</a>';
     }).join('') + '</div></section>';
 }
@@ -1169,43 +1169,43 @@ function homeHtml() {
   if (featured.length) {
     html += '<section class="section light-section" data-reveal="zoom">' +
       '<div class="pin-wrap" id="featured-pin"><div class="pin-sticky">' +
-      '<div class="lux-head"><h2>Featured</h2><p class="section-sub">পাশে সরিয়ে আরও দেখুন</p></div>' +
+      '<div class="lux-head"><h2>Featured</h2><p class="section-sub">Swipe to see more</p></div>' +
       '<div class="featured-carousel" id="featured-carousel">' +
       featured.map((prod, i) => cardHtml(prod, i, 'featured')).join('') + '</div></div></div></section>';
   }
   const list = homeShopList();
   html += '<section class="section light-section" id="all-apps" data-reveal>' +
-    '<div class="lux-head"><h2>সব অ্যাপ</h2>' +
-    (list.length ? '<p class="section-sub">' + list.length + 'টি অ্যাপ দেখাচ্ছে</p>' : '') + '</div>' +
+    '<div class="lux-head"><h2>All Apps</h2>' +
+    (list.length ? '<p class="section-sub">' + 'Showing ' + list.length + (list.length === 1 ? ' app' : ' apps') + '</p>' : '') + '</div>' +
     (list.length
       ? '<div class="grid app-grid" id="home-grid">' + list.map((prod, i) => cardHtml(prod, i, 'grid')).join('') + '</div>'
       : '<div class="panel empty" id="home-grid"><div class="empty-icon">' + icon('search', 32) + '</div>' +
-        '<h3>কোনো অ্যাপ পাওয়া যায়নি</h3><p>অন্য নামে খুঁজুন, বা ক্যাটাগরি বদলে দেখুন।</p></div>') +
+        '<h3>No apps found</h3><p>Try another name, or choose a different category.</p></div>') +
     '</section>';
   const steps = [
-    ['অ্যাপ বেছে নিন', 'পছন্দের অ্যাপটা খুলে দাম দেখে নিন।'],
-    ['পেমেন্ট করুন', 'bKash, Nagad বা Rocket-এ Send Money করে প্রেরকের নম্বর ও TrxID দিন।'],
-    ['Drive access পান', 'পেমেন্ট যাচাই হলেই আপনার অর্ডারে Drive access খুলে যাবে।'],
+    ['Choose an app', 'Open the app you like and check the price.'],
+    ['Make payment', 'Send Money with bKash, Nagad or Rocket, then enter the sender number and TrxID.'],
+    ['Get Drive access', 'Once payment is verified, Drive access opens in your order.'],
   ];
   html += '<section class="section light-section" data-reveal="left">' +
-    '<div class="lux-head"><h2>কীভাবে কিনবেন</h2></div>' +
+    '<div class="lux-head"><h2>How to Buy</h2></div>' +
     '<ol class="how-card">' + steps.map(([t, d], i) =>
       '<li><span class="how-num">' + (i + 1) + '</span><div><h3>' + t + '</h3><p>' + d + '</p></div></li>').join('') +
     '</ol></section>';
   const faqs = [
-    ['পেমেন্টের পর access কখন পাবেন?', 'পেমেন্ট যাচাই শেষ হলেই। ততক্ষণ অর্ডার যাচাই চলছে অবস্থায় থাকবে এবং Drive বাটন দেখা যাবে না।'],
-    ['কীভাবে পেমেন্ট করবেন?', 'চেকআউটে দেখানো নম্বরে bKash, Nagad বা Rocket দিয়ে Send Money করুন, তারপর প্রেরকের নম্বর ও TrxID দিন।'],
-    ['অন্য ফোন থেকে অর্ডার খুঁজবেন কীভাবে?', 'আমার অর্ডার পেজে গিয়ে অর্ডার কোড ও অর্ডারের ফোন নম্বর দিলেই অর্ডার পেয়ে যাবেন।'],
+    ['When do I get access after payment?', 'As soon as payment verification is complete. Until then, your order stays in verification and the Drive button stays hidden.'],
+    ['How do I pay?', 'Send Money with bKash, Nagad or Rocket to the number shown at checkout, then enter the sender number and TrxID.'],
+    ['How do I find my order from another phone?', 'Go to My Orders and enter your order code and the phone number used for the order.'],
   ];
   html += '<section class="section light-section" data-reveal>' +
-    '<div class="lux-head"><h2>সাধারণ প্রশ্ন</h2></div>' +
+    '<div class="lux-head"><h2>Frequently Asked Questions</h2></div>' +
     '<div class="faq-list">' + faqs.map(([q, a], i) =>
       accordionHtml(q, '<p class="details-text" style="margin:0">' + esc(a) + '</p>', i === 0)).join('') +
     '</div></section>';
   html += '<section class="final-cta" data-reveal="zoom"><div class="final-cta-card">' +
-    '<h2>আপনার অ্যাপটা বেছে নিন</h2>' +
-    '<p>পেমেন্ট নিশ্চিত হলেই Drive access আপনার অর্ডারে খুলে যাবে।</p>' +
-    '<a class="btn btn-black btn-press" href="#all-apps" data-scroll-all><span>অ্যাপ দেখুন</span>' +
+    '<h2>Choose Your App</h2>' +
+    '<p>Drive access opens in your order after payment confirmation.</p>' +
+    '<a class="btn btn-black btn-press" href="#all-apps" data-scroll-all><span>View Apps</span>' +
     '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
     '</div></section>';
   return '<div class="scroll-bg" aria-hidden="true"></div>' + headerHtml(null, { home: true }) + '<main class="wrap home-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('home');
@@ -1596,13 +1596,28 @@ function productsUrl(patch) {
   const qs = new URLSearchParams(q).toString();
   return '#/products' + (qs ? '?' + qs : '');
 }
+/* v65 (Jan): back means previous PAGE, never undo. Search,
+   category, stock toggle, sort and page are state of this
+   same page, so they replace the current history entry
+   instead of pushing new ones — pressing back leaves the
+   page with the state exactly as it was, and returning
+   (forward, or back from a detail) shows it unchanged. */
+function replaceProductsState(patch) {
+  const url = productsUrl(patch);
+  history.replaceState(null, '', url);
+  if (routeStack.length) routeStack[routeStack.length - 1] = url;
+  state.route = parseRoute();
+  render();
+}
 function bindProducts() {
   bindChrome(); bindCards(document); assignGridLag(); initScrollLinked();
   const input = $('#products-search-input');
   let timer = null;
   const applySearch = () => {
     const val = input.value;
-    history.replaceState(null, '', productsUrl({ q: val, page: '' }));
+    const searchUrl = productsUrl({ q: val, page: '' });
+    history.replaceState(null, '', searchUrl);
+    if (routeStack.length) routeStack[routeStack.length - 1] = searchUrl;
     state.route.query.q = val;
     const grid = $('#products-grid');
     const finish = () => {
@@ -1617,7 +1632,7 @@ function bindProducts() {
   if (state.route.query.focus === 'search') setTimeout(() => input.focus({ preventScroll: true }), 60);
   $$('[data-products-chip]').forEach((b) => b.onclick = () => {
     const grid = $('#products-grid');
-    const go = () => { location.hash = productsUrl({ cat: b.getAttribute('data-products-chip'), page: '' }); };
+    const go = () => replaceProductsState({ cat: b.getAttribute('data-products-chip'), page: '' });
     if (grid && !REDUCED_MOTION) { grid.outerHTML = skeletonGridHtml(6); setTimeout(go, 220); }
     else go();
   });
@@ -1625,10 +1640,10 @@ function bindProducts() {
   if (stockToggle) stockToggle.onclick = () => {
     const on = stockToggle.classList.toggle('on');
     stockToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
-    setTimeout(() => { location.hash = productsUrl({ stock: on ? '1' : '', page: '' }); }, REDUCED_MOTION ? 0 : 180);
+    setTimeout(() => replaceProductsState({ stock: on ? '1' : '', page: '' }), REDUCED_MOTION ? 0 : 180);
   };
-  $('#products-sort').onchange = (e) => { location.hash = productsUrl({ sort: e.target.value, page: '' }); };
-  $$('[data-page]').forEach((b) => b.onclick = () => { pendingScrollTop = true; location.hash = productsUrl({ page: b.getAttribute('data-page') }); });
+  $('#products-sort').onchange = (e) => replaceProductsState({ sort: e.target.value, page: '' });
+  $$('[data-page]').forEach((b) => b.onclick = () => { pendingScrollTop = true; replaceProductsState({ page: b.getAttribute('data-page') }); });
 }
 
 /* ---------- product detail ---------- */
@@ -1639,14 +1654,14 @@ function detailHtml(p) {
   const fallbackRelated = related.length ? related : state.products.filter((x) => x.id !== p.id).slice(0, 4);
   const cat = categoryById(p.categoryId);
   const includeLabels = {
-    'Premium App Access': 'প্রিমিয়াম অ্যাপের access',
-    'Drive Access After Payment Confirmation': 'পেমেন্ট নিশ্চিতের পর Drive access',
-    'Support If You Face Any Problem': 'সমস্যা হলে সাপোর্ট',
+    'Premium App Access': 'Premium App Access',
+    'Drive Access After Payment Confirmation': 'Drive Access After Payment Confirmation',
+    'Support If You Face Any Problem': 'Support If You Face Any Problem',
   };
   const includeSubs = {
-    'Premium App Access': 'প্রিমিয়াম সুবিধাগুলো ব্যবহার করতে পারবেন',
-    'Drive Access After Payment Confirmation': 'যাচাই হলেই আপনার ডাউনলোডে খুলে যাবে',
-    'Support If You Face Any Problem': ((state.settings&&state.settings.supportWhatsApp)?'সমস্যা হলে WhatsApp-এ জানাবেন':'সমস্যা হলে সাপোর্টে জানাবেন'),
+    'Premium App Access': 'Use the premium features of the app',
+    'Drive Access After Payment Confirmation': 'Opens in your downloads after verification',
+    'Support If You Face Any Problem': ((state.settings&&state.settings.supportWhatsApp)?'Message us on WhatsApp if you need help':'Contact support if you need help'),
   };
   let html = '<section class="detail-hero rise">' +
     '<div class="detail-hero-icon">' + appIconArt(p) + '</div></section>' +
@@ -1654,42 +1669,42 @@ function detailHtml(p) {
     (cat ? '<p class="detail-cat-pill"><span class="name-dot"></span>' + esc(chipLabel(cat.name)) + '</p>' : '') +
     '<div class="detail-price"><span class="price">' + taka(p.price) + '</span>' +
     (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
-    (pct ? '<span class="pill-off">' + pct + '% ছাড়</span>' : '') +
-    (p.stock ? '' : '<span class="stock-out">স্টক শেষ</span>') + '</div>' +
-    '<p class="detail-pay-note">একবার পেমেন্ট করুন · নিশ্চিত হলেই Drive access পাবেন</p>' +
+    (pct ? '<span class="pill-off">' + pct + '% OFF</span>' : '') +
+    (p.stock ? '' : '<span class="stock-out">Out of Stock</span>') + '</div>' +
+    '<p class="detail-pay-note">Pay once · Drive access opens after confirmation</p>' +
     '<button class="detail-save' + (wished ? ' on' : '') + '" data-wish="' + p.id + '">' +
-    icon('heart', 16) + (wished ? 'সেভ করা আছে' : 'সেভ করে রাখুন') + '</button>';
+    icon('heart', 16) + (wished ? 'Saved' : 'Save for Later') + '</button>';
 
   if (p.includes && p.includes.length) {
-    html += '<section class="detail-section"><h2>যা যা পাবেন</h2><ul class="includes-list">' +
+    html += '<section class="detail-section"><h2>What You Get</h2><ul class="includes-list">' +
       p.includes.map((item) => '<li><span class="check-ring">' + icon('check', 14) + '</span>' +
         '<span><b>' + esc(includeLabels[item] || item) + '</b>' +
         (includeSubs[item] ? '<small>' + esc(includeSubs[item]) + '</small>' : '') +
         '</span></li>').join('') + '</ul></section>';
   }
   if (p.details) {
-    html += '<section class="detail-section"><h2>বিস্তারিত</h2>' +
+    html += '<section class="detail-section"><h2>Details</h2>' +
       '<p class="details-text">' + esc(cleanDetails(p.details)) + '</p>' +
       '<div class="info-chips">' +
       (cat ? '<span>' + icon('grid', 16) + esc(chipLabel(cat.name)) + '</span>' : '') +
       '<span>' + icon('wallet', 16) + 'bKash · Nagad · Rocket</span>' +
       '<span>' + icon('folder', 16) + 'Drive access</span></div></section>';
   }
-  html += '<section class="detail-section"><h2>access পাবেন যেভাবে</h2><ul class="includes-list">' +
-    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>পেমেন্ট করুন</b><small>bKash, Nagad বা Rocket-এ Send Money করুন</small></span></li>' +
-    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>আমরা যাচাই করব</b><small>নিশ্চিত না হওয়া পর্যন্ত অর্ডার যাচাই চলছে অবস্থায় থাকবে</small></span></li>' +
-    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>Drive access খুলবে</b><small>আপনার ডাউনলোডে Drive বাটন দেখা যাবে</small></span></li>' +
+  html += '<section class="detail-section"><h2>How Access Works</h2><ul class="includes-list">' +
+    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>Make payment</b><small>Send Money with bKash, Nagad or Rocket</small></span></li>' +
+    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>We verify it</b><small>Your order stays in verification until payment is confirmed</small></span></li>' +
+    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>Drive access opens</b><small>The Drive button appears in your downloads</small></span></li>' +
     '</ul></section>';
 
   if (fallbackRelated.length) {
-    html += '<section class="section"><div class="lux-head"><h2>আরও অ্যাপ দেখুন</h2></div>' +
+    html += '<section class="section"><div class="lux-head"><h2>More Apps</h2></div>' +
       '<div class="grid">' + fallbackRelated.map((prod, i) => cardHtml(prod, i, 'grid')).join('') + '</div></section>';
   }
   const buyBar = '<div class="sticky-buy"><div class="sticky-buy-in">' +
     (p.stock
-      ? '<button class="btn btn-ghost btn-press btn-add-morph" id="detail-add">' + icon('cart', 19) + '<span>কার্টে রাখুন</span></button>' +
-        '<button class="btn btn-primary btn-press" id="detail-buy"><span>এখনই কিনুন</span></button>'
-      : '<button class="btn btn-ghost" disabled>স্টক শেষ</button>') +
+      ? '<button class="btn btn-ghost btn-press btn-add-morph" id="detail-add">' + icon('cart', 19) + '<span>Add to Cart</span></button>' +
+        '<button class="btn btn-primary btn-press" id="detail-buy"><span>Buy Now</span></button>'
+      : '<button class="btn btn-ghost" disabled>Out of Stock</button>') +
     '</div></div>';
   return headerHtml('#/products', { share: true }) +
     '<main class="wrap detail-wrap">' + html + footerHtml() + '</main>' + buyBar + bottomNavHtml('');
@@ -1700,15 +1715,15 @@ function bindDetail(p) {
   if (shareBtn) shareBtn.onclick = async () => {
     const url = location.origin + location.pathname + '#/product/' + p.id;
     if (navigator.share) { try { await navigator.share({ title: displayName(p), url }); } catch (e) {} }
-    else { try { await navigator.clipboard.writeText(url); toast('লিংক কপি হয়েছে'); } catch (e) { toast(url); } }
+    else { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); } }
   };
   $$('[data-wish]').forEach((b) => b.onclick = () => toggleWish(b.getAttribute('data-wish'), b));
   const add = $('#detail-add'), buy = $('#detail-buy');
   if (add) add.onclick = () => {
     playSfx('cart');
     if (!state.cart.includes(p.id)) { state.cart.push(p.id); saveLocal('ds_cart', state.cart); }
-    const done = morphButton(add, 'রাখা হয়েছে');
-    setTimeout(() => { done(true); toast('কার্টে রাখা হয়েছে'); }, REDUCED_MOTION ? 0 : 300);
+    const done = morphButton(add, 'Added');
+    setTimeout(() => { done(true); toast('Added to cart'); }, REDUCED_MOTION ? 0 : 300);
     setTimeout(render, REDUCED_MOTION ? 80 : 1050);
   };
   if (buy) buy.onclick = () => {
@@ -1866,7 +1881,7 @@ function checkoutHtml() {
     '<li><b>3</b><span>Drive access opens</span></li></ol>' +
      '<button class="btn btn-primary btn-block place-order" id="pay-now"' + (payNumber?'':' disabled aria-disabled="true"') + '>' +
     '<span>' + (payNumber?'Place order':'Payment coming soon') + '</span>' + icon('arrow-right', 18) + '</button>' +
-    '<p class="checkout-note">জমা দেওয়ার পর আপনার অর্ডার <b>যাচাই চলছে</b> অবস্থায় থাকবে। পেমেন্ট নিশ্চিত হলেই এখানে Drive access খুলে যাবে।</p>' +
+    '<p class="checkout-note">After you submit, your order will stay <b>in verification</b>. Drive access opens here after payment confirmation.</p>' +
     '</form>';
   return checkoutTopHtml() + '<main class="wrap checkout-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('cart');
 }
@@ -1956,7 +1971,7 @@ function bindOrderDone() {
 function statusPill(status) {
   if (status === 'confirmed') return '<span class="status-pill status-confirmed">' + icon('check', 13) + 'Confirmed</span>';
   if (status === 'rejected') return '<span class="status-pill status-rejected">' + icon('x', 13) + 'Rejected</span>';
-  return '<span class="status-pill status-pending">' + icon('clock', 13) + 'যাচাই চলছে</span>';
+  return '<span class="status-pill status-pending">' + icon('clock', 13) + 'Verifying</span>';
 }
 function fmtDate(ts) {
   return new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -2094,7 +2109,7 @@ function supportHtml() {
     '<li>' + icon('check', 20) + 'After payment confirmation, your Drive access opens in My Downloads.</li></ul></div>';
   html += '<div style="margin-top:16px;display:grid;gap:11px">' +
     accordionHtml('When do I get the Drive access?',
-      '<p class="details-text" style="margin:0">পেমেন্ট নিশ্চিত হলেই পাবেন। ততক্ষণ অর্ডার যাচাই চলছে অবস্থায় থাকবে এবং Drive বাটন দেখা যাবে না। নিশ্চিত হলে আপনার ডাউনলোডে খুলে যাবে।</p>', true) +
+      '<p class="details-text" style="margin:0">You will get it after payment confirmation. Until then, your order stays in verification and the Drive button stays hidden. After confirmation, it opens in your downloads.</p>', true) +
     accordionHtml('I paid but my order is still pending. What now?',
       '<p class="details-text" style="margin:0">Please wait a little for verification. If it stays pending, contact support with your order code and TrxID so it can be checked quickly.</p>', false) +
     accordionHtml('I ordered on another phone. How do I find my order?',
@@ -2684,6 +2699,22 @@ async function render() {
     if (seq !== renderSeq) return;
     app.innerHTML = html;
     document.body.classList.remove('no-scroll');
+    /* v65 (Jan): on product detail the floating Search slides
+       down out of the way (full-screen detail + Buy bar);
+       leaving detail it slides back up. Direct landing on a
+       detail page starts hidden, no flash. */
+    const bottomNavEl = $('.bottom-nav', app);
+    if (bottomNavEl) {
+      if (r.name === 'detail') {
+        bottomNavEl.classList.add('nav-detail-hidden');
+        if (lastRouteName && lastRouteName !== 'detail') bottomNavEl.classList.add('nav-slide-down');
+        bottomNavEl.setAttribute('aria-hidden', 'true');
+        const navLink = $('.nav-item-search', bottomNavEl);
+        if (navLink) navLink.setAttribute('tabindex', '-1');
+      } else if (lastRouteName === 'detail') {
+        bottomNavEl.classList.add('nav-slide-up');
+      }
+    }
     const routeKey = r.name + ':' + (r.params.id || '');
     const pageChanged = lastRouteKey !== null && lastRouteKey !== routeKey;
     /* hard reset: home smooth-scroll CSS would otherwise

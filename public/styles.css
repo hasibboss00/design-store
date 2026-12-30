@@ -4273,3 +4273,35 @@ html:has(.home-wrap){scroll-behavior:auto}
 .hero-carousel{height:252px;margin-top:-20px}
 @media(min-width:760px){
   .hero-carousel{height:384px;margin-top:-28px}}
+
+
+/* v65 (Jan): product detail is full screen — the floating
+   Search slides down and hides there, the Buy bar takes the
+   bottom edge, and Search slides back up on other pages.
+   All website text is English. */
+.bottom-nav.nav-search-forever.nav-detail-hidden{
+  transform:translate(-50%,160%)!important;opacity:0;
+  pointer-events:none;visibility:hidden}
+.bottom-nav.nav-search-forever.nav-slide-down{
+  animation:navSlideDown .45s cubic-bezier(.5,.05,.25,1) both}
+.bottom-nav.nav-search-forever.nav-slide-up{
+  animation:navSlideUp .45s cubic-bezier(.22,.9,.26,1) both}
+@keyframes navSlideDown{
+  from{transform:translate(-50%,0);opacity:1;visibility:visible}
+  to{transform:translate(-50%,160%);opacity:0;visibility:hidden}}
+@keyframes navSlideUp{
+  from{transform:translate(-50%,160%);opacity:0}
+  to{transform:translate(-50%,0);opacity:1}}
+.detail-wrap{min-height:calc(100svh - 76px);
+  padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
+.sticky-buy{bottom:calc(14px + var(--vv-offset,0px) +
+  env(safe-area-inset-bottom,0px))!important}
+@media(min-width:861px){
+  .detail-wrap{padding-bottom:120px!important}
+  .sticky-buy{bottom:24px!important}}
+@media(prefers-reduced-motion:reduce){
+  .bottom-nav.nav-slide-down,.bottom-nav.nav-slide-up{animation:none!important}}
+
+/* v65: checkout order line name/price readable on white */
+.order-line-main b{color:#111!important}
+.order-line-price b{color:#111!important}
