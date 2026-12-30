@@ -82,3 +82,11 @@ a literal reading of a rule.
   out-of-stock dimmed with `out_of_stock`. Click = coin-flip decrypt
   (scan ring, binary particles, ACCESS GRANTED_) then morph into detail
   hero icon. Detail top is a large floating icon hero; price only there.
+- Simple classic redesign (2026-12-30, owner: hacker theme too complicated,
+  looked bad): clean black/white, ONE neon green accent, breathing space.
+  Removed marquee, counter boxes, terminal panel, code-rain layers, glitch/
+  binary particles, scan rings, stagger/float, parallax, scroll progress.
+  Hacker stays subtle: faint hero image, Premium Access pill, chest emblem
+  Flash Sale hub (click/scroll radial, auto-retract). Bare aligned app icons,
+  simple flip click, plain benefit/how rows, classic liquid-glass bottom nav,
+  simple logo+bar loading. Do not re-add clutter.

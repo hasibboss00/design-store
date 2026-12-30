@@ -1775,3 +1775,216 @@ body.keyboard-open .bottom-nav,body.keyboard-open .sticky-buy{visibility:hidden}
 .unlock-dot{top:-5px;right:-5px}
 .app-quick{top:36px;right:-8px}
 .decrypt-flash{bottom:auto;top:-30px}
+
+/* ============================================================
+   Bulletproof bottom nav (2026-12-30, owner: still not right)
+   Root-cause hardening vs previous vv fix:
+   - Offset applied via `bottom`, NOT transform: transform on a
+     backdrop-filter element repaints/lags on Android Chrome and
+     the bar visibly trailed the toolbar.
+   - Base clearance raised 10px -> 16px so labels never sit on
+     the screen edge even if the offset reads 0.
+   - Explicit 68px bar height, labels padded inside the bar,
+     centre Search circle overflow visible (never clipped).
+   ============================================================ */
+:root{--vv-offset:0px;--nav-clear:16px;--nav-h:68px}
+.bottom-nav{
+  position:fixed;left:12px;right:12px;z-index:90;
+  bottom:calc(var(--nav-clear) + env(safe-area-inset-bottom,0px) + var(--vv-offset));
+  height:var(--nav-h);overflow:visible;
+  transform:none;will-change:auto;
+}
+.bottom-nav-in{height:100%;padding:6px 8px 8px;align-items:stretch;overflow:visible}
+.bottom-nav .nav-item{
+  height:54px;min-height:54px;padding:4px 0 2px;overflow:visible;
+  font-size:11.5px;line-height:1.2;justify-content:flex-start;
+}
+.bottom-nav .nav-search{width:56px;height:56px;margin:-24px auto 0;flex:none}
+.sticky-buy{
+  bottom:calc(96px + env(safe-area-inset-bottom,0px) + var(--vv-offset));
+  transform:none;will-change:auto;
+}
+#toast-stack,#undo-snack{
+  bottom:calc(124px + env(safe-area-inset-bottom,0px) + var(--vv-offset));
+  transform:none;
+}
+.wrap{padding-bottom:calc(148px + env(safe-area-inset-bottom,0px))}
+.detail-wrap{padding-bottom:calc(224px + env(safe-area-inset-bottom,0px))!important}
+@media(max-width:860px){
+  .home-trust{padding-bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:380px){
+  .bottom-nav{left:8px;right:8px}
+  .bottom-nav .nav-item{font-size:10.5px}
+  .bottom-nav .nav-search{width:54px;height:54px;margin-top:-23px}
+}
+@media(min-width:1020px){.wrap{padding-bottom:60px}.detail-wrap{padding-bottom:120px!important}}
+
+/* ============================================================
+   Simple classic redesign (2026-12-30, owner: hacker theme too
+   complicated). Clean black/white, ONE neon green accent,
+   breathing space. Hacker = subtle accent only (emblem, pill).
+   ============================================================ */
+:root{--ink:#f5f5f5;--muted:#a3a3a3;--line:#262626;--card:#111;--navy:#f5f5f5;
+  --shadow:none;--shadow-lg:none}
+body{background:#050505;color:#f5f5f5}
+#scroll-progress{display:none!important}
+::selection{background:#39ff14;color:#000}
+/* loader */
+.boot-loader{background:#050505;font-family:'Nunito',system-ui,sans-serif}
+.boot-rain,.boot-terminal,.boot-emblem{display:none!important}
+.boot-logo{font-size:30px;font-weight:900;color:#fff;margin:0 0 20px}
+.boot-logo span{color:#39ff14}
+.boot-bar{width:150px;height:3px;margin:0 auto;border-radius:99px;background:#222;overflow:hidden}
+.boot-bar span{display:block;height:100%;width:40%;background:#39ff14;box-shadow:none;
+  animation:bootSlide 1s ease-in-out infinite alternate}
+@keyframes bootSlide{from{transform:translateX(-60%)}to{transform:translateX(210%)}}
+/* header / logo */
+.header{background:rgba(5,5,5,.92);border-bottom:1px solid #1c1c1c;backdrop-filter:blur(10px)}
+.logo-bag{filter:none;width:36px;height:36px}
+.logo-name{color:#fff;font-size:20px}
+.logo-tag{color:#8a8a8a;font-weight:600}
+.icon-btn{background:#141414;color:#fff;box-shadow:none;border:1px solid #262626}
+.admin-pill{background:#fff;color:#000;box-shadow:none;min-height:44px}
+.top-avatar{box-shadow:none;border:1px solid #333;background:#141414;color:#fff}
+.drawer{background:#0a0a0a;box-shadow:none;border-right:1px solid #222}
+.drawer a{color:#eee}.drawer a:hover,.drawer a.active{background:#161616;color:#39ff14}
+.drawer a svg{color:#39ff14}
+/* hero: simple classic */
+.home-hero,.hacker-hero{min-height:auto;background:#050505;border-bottom:1px solid #1c1c1c}
+.home-hero .bg-layer,.hacker-hero .bg-layer{display:none!important}
+.hacker-img{opacity:.5;top:0;right:-70px;height:100%;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);
+  mask-image:linear-gradient(90deg,transparent,#000 55%)}
+.hacker-stage::after{background:linear-gradient(90deg,#050505 30%,rgba(5,5,5,.55) 62%,rgba(5,5,5,.15)),
+  linear-gradient(0deg,#050505,transparent 26%)}
+.home-top{padding:18px 20px 0}
+.home-hero-in{padding:34px 20px 8px}
+.premium-pill{border:1px solid #2c2c2c;background:transparent;color:#39ff14;
+  font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;border-radius:999px;
+  padding:8px 16px;box-shadow:none}
+.premium-pill svg{width:16px;height:16px}
+.home-hero h1{font-size:clamp(40px,11vw,60px);line-height:1.05;font-weight:900;
+  margin-top:20px;text-shadow:none;max-width:340px}
+.home-hero h1 .accent{color:#39ff14;text-shadow:none}
+.home-hero .hero-sub{color:#a3a3a3;font-size:17px;font-weight:600;margin-top:14px;max-width:280px}
+.home-hero .hero-ctas{flex-direction:row;flex-wrap:wrap;gap:12px;margin-top:28px}
+.home-hero .hero-ctas .btn{min-height:52px;padding:14px 26px;font-size:16px}
+.btn-neon,.btn-primary{background:#39ff14;color:#000;box-shadow:none;font-weight:900}
+.btn-outline-neon,.btn-outline{background:transparent;border:1px solid #3a3a3a;color:#fff;box-shadow:none}
+.btn-ghost{background:#141414;color:#fff;border:1px solid #2c2c2c}
+.terminal-panel{display:none!important}
+.trust-strip,.home-trust{border-top:1px solid #1c1c1c;margin-top:36px;
+  padding:20px 20px calc(112px + env(safe-area-inset-bottom,0px))}
+.trust-strip span{color:#a3a3a3;font-size:12.5px;font-weight:700;gap:8px}
+.trust-strip svg{color:#39ff14;width:22px;height:22px}
+/* emblem: cleaner ring */
+.chest-emblem{box-shadow:0 0 0 1.5px rgba(57,255,20,.8),0 10px 30px rgba(0,0,0,.55)}
+.emblem-ring{border:1px dashed rgba(57,255,20,.4);animation:none}
+.emblem-core{background:rgba(5,5,5,.85);color:#39ff14;box-shadow:none}
+.emblem-app-media{box-shadow:0 10px 26px rgba(0,0,0,.55);border:1px solid #2c2c2c}
+/* sections classic */
+.section{margin-top:52px}
+.lux-head,.section-head{margin-bottom:22px}
+.lux-head h2,.section-head h2{font-size:24px;font-weight:900;color:#fff}
+.lux-rule{display:none}
+.view-all{color:#39ff14}
+.marquee,.stats-strip{display:none!important}
+[data-reveal]{transition:opacity .45s ease,transform .45s ease}
+body.reveal-on [data-reveal]:not(.in){opacity:0;transform:translateY(10px)}
+/* categories: simple tiles */
+.cat-row,.lux-cat-row{gap:10px}
+.cat-tile{background:#101010;border:1px solid #222;border-radius:16px;box-shadow:none;padding:18px 6px 14px}
+.cat-tile .cat-icon{background:transparent;color:#39ff14;width:auto;height:auto;margin-bottom:10px}
+.cat-tile span{color:#fff}
+.cat-count{color:#8a8a8a}
+/* benefits / how: plain rows, no boxes */
+.benefit-grid{gap:0}
+.benefit{background:none;border:0;border-top:1px solid #1e1e1e;border-radius:0;
+  box-shadow:none;padding:20px 2px;text-align:left}
+.benefit-icon{background:none;color:#39ff14;width:auto;height:auto}
+.benefit h3{color:#fff;margin:10px 0 6px}
+.benefit p{color:#a3a3a3;line-height:1.6}
+.how-steps li{background:none;border:0;border-top:1px solid #1e1e1e;border-radius:0;
+  box-shadow:none;padding:20px 2px}
+.how-num{background:none;color:#39ff14;box-shadow:none;font-family:'Nunito',sans-serif;
+  font-weight:900;font-size:20px}
+.how-steps h3{color:#fff}.how-steps p{color:#a3a3a3;line-height:1.6}
+/* faq / final / footer */
+.faq-list{gap:0}
+.accordion{background:none;border:0;border-top:1px solid #1e1e1e;border-radius:0;box-shadow:none}
+.final-cta{background:#0a0a0a;border:1px solid #222;box-shadow:none;border-radius:20px;margin-top:56px}
+.final-cta .bg-layer{display:none!important}
+.final-cta h2{font-family:'Nunito',sans-serif;font-weight:900;color:#fff}
+.final-cta p{color:#a3a3a3}
+.lux-footer,.footer{background:none;border-top:1px solid #1e1e1e;box-shadow:none;
+  border-radius:0;margin-top:56px;color:#a3a3a3}
+.lux-footer .logo-name{color:#fff}.lux-footer .logo-tag{color:#8a8a8a}
+.footer-links a{color:#d4d4d4}.footer-links a:hover{color:#39ff14}
+.footer-base{color:#737373}
+/* app icons: aligned clean grid, small glow, no float/stagger */
+.grid{gap:36px 16px;padding-bottom:8px}
+.hrow{gap:16px;padding:6px 2px 18px}
+.grid>.app-tile:nth-child(even),.hrow>.app-tile:nth-child(even){margin-top:0;transform:none}
+.app-tile{padding:0}
+.app-icon-wrap{width:clamp(104px,30vw,124px)}
+.app-icon{box-shadow:0 14px 34px rgba(0,0,0,.55);animation:none!important}
+.app-icon-wrap::after{display:none!important}
+.app-mono-name{color:#d4d4d4;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;margin-top:14px}
+.unlock-dot{box-shadow:none;width:11px;height:11px}
+.app-heart,.app-quick{opacity:.45;filter:none}
+.app-tile.decrypting .app-icon{animation:classicFlip .42s ease both}
+@keyframes classicFlip{0%{transform:scale(1) rotateY(0)}50%{transform:scale(1.07) rotateY(180deg)}
+  100%{transform:scale(1.04) rotateY(360deg)}}
+.scan-ring,.binary-particles,.decrypt-flash{display:none!important}
+/* search / chips / panels / forms classic */
+.search-bar{background:#101010;border:1px solid #2a2a2a;box-shadow:none}
+.search-bar input{color:#fff}
+.search-bar .icon-btn{background:#1a1a1a;border:0}
+.chip{background:#141414;color:#d4d4d4;box-shadow:inset 0 0 0 1px #2a2a2a}
+.chip.active{background:#39ff14;color:#000;box-shadow:none}
+.sort-pill select{background:#101010;border:1px solid #2a2a2a;color:#fff;box-shadow:none}
+.panel,.card,.quick-tile,.stat-card,.table-wrap,.skel-card{background:#101010;
+  border:1px solid #222;box-shadow:none}
+.page-title{color:#fff}.page-sub{color:#a3a3a3}
+input,select,textarea{background:#101010!important;color:#fff!important;border-color:#2c2c2c!important}
+.shop-toolbar{background:rgba(5,5,5,.94);backdrop-filter:blur(10px);box-shadow:none;
+  border-bottom:1px solid #1c1c1c}
+/* detail classic */
+.detail-hero{background:#0a0a0a;box-shadow:none;border:1px solid #1e1e1e;min-height:340px}
+.detail-hero .bg-layer,.detail-hero-glow{display:none!important}
+.detail-hero-icon{box-shadow:0 20px 44px rgba(0,0,0,.6);animation:none!important;
+  width:clamp(150px,42vw,180px)}
+.detail-cat-label{font-family:'Nunito',sans-serif;color:#39ff14;font-weight:800}
+.detail-name{color:#fff}
+.hero{background:#0a0a0a;box-shadow:none;border:1px solid #1e1e1e}
+.hero h1 .accent{color:#39ff14}.hero p{color:#a3a3a3}
+.hero-art svg{filter:none}
+.sticky-buy{background:rgba(16,16,16,.88);backdrop-filter:blur(14px);
+  border:1px solid #2c2c2c;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+/* bottom nav: simple classic liquid glass capsule */
+.bottom-nav{background:rgba(18,18,18,.72);backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid rgba(255,255,255,.14);border-radius:999px;
+  box-shadow:0 16px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
+.bottom-nav.lg-refract{backdrop-filter:url(#lg-nav-filter) blur(2px) saturate(170%)}
+.nav-item{color:#a3a3a3;font-weight:800}
+.nav-item.active{color:#39ff14}
+.nav-item.active::after{display:none}
+.nav-glider{background:rgba(57,255,20,.14);box-shadow:none;border-radius:999px}
+.nav-search{background:rgba(24,24,24,.8);border:1.5px solid rgba(57,255,20,.75);
+  color:#39ff14;box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2)}
+.nav-badge{background:#39ff14;color:#000;box-shadow:none}
+/* toasts / modal / misc calm */
+.toast,#undo-snack{background:#161616;border:1px solid #2c2c2c;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+.modal{background:#101010;border:1px solid #262626;box-shadow:none}
+.modal h3{color:#fff}.modal p{color:#a3a3a3}
+.term-label{font-family:'Nunito',sans-serif}
+@media(prefers-reduced-motion:reduce){
+  .boot-bar span,.app-tile.decrypting .app-icon{animation:none!important}
+  body.reveal-on [data-reveal]:not(.in){opacity:1;transform:none}
+}
+/* classic polish */
+.hacker-img{opacity:.38}
+.emblem-core{background:#050505}
+.hero .hero-art{display:none}

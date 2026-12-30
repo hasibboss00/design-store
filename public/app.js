@@ -315,22 +315,9 @@ function skeletonGridHtml(n) {
 }
 /* Hacker terminal boot loader (first load / reload) */
 function bootLoaderHtml() {
-  const cols = ['0100101101010010110100101101010010', '1011010010110100101101001011010010',
-    '0010110100101101001011010010110100', '1101001011010010110100101101001011',
-    '0101101001011010010110100101101001', '1010010110100101101001011010010110',
-    '0011010010110100101101001011010010', '1100101101001011010010110100101101'];
   return '<div class="boot-loader" role="status" aria-label="Loading App Store">' +
-    '<div class="boot-rain" aria-hidden="true">' +
-    cols.map((t, i) => '<span class="boot-rain-col" style="--i:' + i + '">' + t + '</span>').join('') + '</div>' +
-    '<div class="boot-core">' +
-    '<div class="boot-emblem" aria-hidden="true"><span class="boot-ring"></span><span class="boot-prompt">&gt;_</span></div>' +
-    '<p class="boot-logo">App Store<span>.</span></p>' +
-    '<div class="boot-terminal" aria-hidden="true">' +
-    '<p class="boot-term-head"><i></i><i></i><i></i><b>root@app-store:~</b></p>' +
-    '<p class="boot-line"><em>$</em> loading premium apps<span class="boot-cursor"></span></p>' +
-    '<p class="boot-line dim">[ status: decrypting_ ]</p>' +
-    '<div class="boot-bar"><span></span></div>' +
-    '</div></div></div>';
+    '<div class="boot-core"><p class="boot-logo">App Store<span>.</span></p>' +
+    '<div class="boot-bar" aria-hidden="true"><span></span></div></div></div>';
 }
 /* Tap-pill glide: elastic highlight that stretches to the new selection */
 function glidePill(container, activeEl, pillClass) {
@@ -799,16 +786,13 @@ function pageShell(active, inner, backHref) {
 function cardHtml(p, idx) {
   const wished = state.wishlist.includes(p.id);
   const flash = !!(p.stock && discountPct(p) > 0);
-  const particles = ['0','1','0','1','1','0'].map((b, i) =>
-    '<i style="--a:' + (i * 60) + 'deg;--d:' + (i * 35) + 'ms">' + b + '</i>').join('');
   return '<article class="app-tile rise' + (p.stock ? '' : ' is-out') + '" data-card-id="' + p.id +
     '" style="--i:' + Math.min(idx || 0, 11) + ';--float-d:' + ((idx || 0) % 5) * 0.55 + 's">' +
     '<a class="app-icon-link" href="#/product/' + p.id + '" aria-label="' + esc(p.name) + '">' +
-    '<span class="app-icon-wrap"><span class="scan-ring" aria-hidden="true"></span>' +
+    '<span class="app-icon-wrap">' +
     '<span class="app-icon">' + appIconArt(p) + '</span>' +
     (flash ? '<span class="unlock-dot" title="Flash Sale" aria-hidden="true"></span>' : '') +
-    '<span class="binary-particles" aria-hidden="true">' + particles + '</span>' +
-    '<span class="decrypt-flash" aria-hidden="true">ACCESS GRANTED_</span></span>' +
+'</span>' +
     '<span class="app-mono-name">' + esc(monoName(p)) + '</span>' +
     (p.stock ? '' : '<span class="app-out-label">out_of_stock</span>') +
     '</a>' +
@@ -846,7 +830,7 @@ function bindCards(root) {
       if (tile.classList.contains('decrypting')) return;
       tile.classList.add('decrypting');
       captureFlip(iconEl, id);
-      setTimeout(() => { location.hash = '#/product/' + id; }, 420);
+      setTimeout(() => { location.hash = '#/product/' + id; }, 300);
     });
   });
 }
@@ -897,7 +881,7 @@ function homeHtml() {
       '<span class="emblem-app-media">' + productArt(p) + '</span>' +
       '</a>';
   }).join('');
-  const hero = '<section class="home-hero hero hacker-hero">' + bgLayerHtml() +
+  const hero = '<section class="home-hero hero hacker-hero">' +
     '<div class="hacker-stage" aria-hidden="false">' +
       '<img class="hacker-img" src="/hacker-hero.jpg" alt="" aria-hidden="true"></div>' +
     '<div class="emblem-hub" id="emblem-hub">' +
@@ -920,24 +904,13 @@ function homeHtml() {
     '<a class="btn btn-neon" href="#shop" data-scroll-shop>' + esc(s.heroCtaPrimary || 'Shop apps') + ' ' + icon('arrow-right', 19) + '</a>' +
     '<a class="btn btn-outline-neon" href="' + bundlesHref + '">' + icon('eye', 20) + esc(s.heroCtaSecondary || 'View bundles') + '</a>' +
     '</div>' +
-    '<div class="terminal-panel" aria-hidden="true">' +
-      '<div class="terminal-head"><span></span><span></span><span></span><b>root@app-store:~</b><i>// ×</i></div>' +
-      '<code><em>$ whoami</em>\napp_hunter_\n<em>$ ls /premium</em>\ncapcut&nbsp;&nbsp;netflix\nchatgpt&nbsp;&nbsp;vpn\n<em>$ access granted_</em></code>' +
-    '</div>' +
     '</div></div>' +
     '<div class="trust-strip home-trust">' +
     '<span>' + icon('cloud', 30) + 'Drive access after payment confirmation</span>' +
     '<span>' + icon('wallet', 30) + 'Bkash · Nagad · Rocket</span>' +
     '<span>' + icon('headphones', 30) + 'Support when you need it</span>' +
     '</div></section>';
-  const marqueeItems = state.products.filter((p) => p.stock).map((p) => p.name.replace(/^Sample:\s*/, ''))
-    .concat(state.categories.map((c) => c.name));
-  const marquee = marqueeItems.length
-    ? '<div class="marquee" aria-hidden="true"><div class="marquee-track">' +
-      [0, 1].map(() => '<span class="marquee-set">' + marqueeItems.map((t) => '<span>' + esc(t) + '</span><i>✦</i>').join('') + '</span>').join('') +
-      '</div></div>'
-    : '';
-  let html = marquee;
+  let html = '';
   if (featured.length) {
     html += '<section class="section lux-section" data-reveal>' +
       sectionHeadHtml(s.featuredHeading || 'Featured apps',
@@ -957,11 +930,6 @@ function homeHtml() {
       }).join('') + '</div></section>';
   }
 
-  html += '<section class="stats-strip" data-reveal="zoom" aria-label="Store numbers">' +
-    [['apps in store', state.products.length], ['categories', state.categories.length], ['flash sale apps', flash.length]]
-      .map(([label, n]) => '<div class="stat-chip"><b data-count="' + n + '">0</b><span>' + label + '</span></div>').join('') +
-    '</section>';
-
   const benefits = [
     ['zap', 'Premium apps, ready to use', 'Choose the premium app you need and get access after payment confirmation.'],
     ['download', 'Drive access, kept safe', 'Your access link opens in My Downloads only after payment is confirmed.'],
@@ -974,8 +942,7 @@ function homeHtml() {
     '</div></section>';
 
   const steps = [
-    ['Choose your app', 'Pick an app from the collection below and tap Buy Now.'],
-    ['Pay by Send Money', 'Send the amount with bKash, Nagad or Rocket to the number shown at checkout.'],
+    ['Choose and pay', 'Pick your app and pay by bKash, Nagad or Rocket Send Money.'],
     ['We confirm payment', 'Enter your sender number and TrxID. Your order stays pending until payment is confirmed.'],
     ['Drive access opens', 'Once confirmed, your Drive button appears in My Downloads.'],
   ];
@@ -1013,7 +980,7 @@ function homeHtml() {
       '</div></section>';
   }
 
-  html += '<section class="final-cta lux-section" data-reveal="zoom">' + bgLayerHtml() + '<div class="final-cta-in">' +
+  html += '<section class="final-cta lux-section" data-reveal="zoom">' + '<div class="final-cta-in">' +
     '<h2>' + esc(s.finalCtaHeading || 'Your next premium app is waiting') + '</h2>' +
     '<p>' + esc(s.finalCtaText || '') + '</p>' +
     '<a class="btn btn-neon" href="#/products">' + esc(s.heroCtaPrimary || 'Shop apps') + ' ' + icon('arrow-right', 18) + '</a>' +
@@ -1131,7 +1098,7 @@ function productsHtml() {
   const pages = Math.ceil(list.length / perPage);
   const pageItems = list.slice((page - 1) * perPage, page * perPage);
 
-  let html = '<section class="hero rise" style="margin-top:16px">' + bgLayerHtml() + '<div class="hero-in"><div class="hero-text">' +
+  let html = '<section class="hero rise" style="margin-top:16px">' + '<div class="hero-in"><div class="hero-text">' +
     '<h1>Our Apps</h1><p>Premium apps for you</p></div>' +
     '<div class="hero-art">' + heroBagArt() + '</div></div></section>';
 
@@ -1215,7 +1182,7 @@ function detailHtml(p) {
   const fallbackRelated = related.length ? related : state.products.filter((x) => x.id !== p.id).slice(0, 4);
   const cat = categoryById(p.categoryId);
   const catSlug = cat ? cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') : 'premium_apps';
-  let html = '<section class="detail-hero rise">' + bgLayerHtml() +
+  let html = '<section class="detail-hero rise">' +
     '<div class="detail-hero-glow" aria-hidden="true"></div>' +
     '<div class="detail-hero-icon">' + appIconArt(p) + '</div>' +
     '<button class="heart-btn detail-heart' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist"><span class="heart-liquid"></span>' + icon('heart', 21) + '</button></section>' +
@@ -2139,8 +2106,8 @@ async function render() {
     if (bind) bind();
     closeQuickMenu();
     initGliders();
+    syncVisualViewport();
     initLiquidGlass();
-    initParallax();
     initScrollExperience();
     initBgLayers();
     if (!REDUCED_MOTION && lastRouteName && lastRouteName !== r.name) {
@@ -2175,13 +2142,27 @@ async function refreshStore() {
    scrolls and the toolbar collapses. visualViewport tells us how much
    of the layout viewport is actually visible; we lift the bars by that
    offset so the nav is always fully visible at the screen bottom. */
+let vvRaf = 0, vvLastOffset = -1;
 function syncVisualViewport() {
-  const vv = window.visualViewport;
-  if (!vv) return;
-  const hidden = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-  const keyboard = vv.height < window.innerHeight * 0.72;
-  document.documentElement.style.setProperty('--vv-offset', (keyboard ? 0 : hidden) + 'px');
-  document.body.classList.toggle('keyboard-open', keyboard);
+  if (vvRaf) return;
+  vvRaf = requestAnimationFrame(() => {
+    vvRaf = 0;
+    const vv = window.visualViewport;
+    /* Layout viewport height: on some Android Chrome versions
+       innerHeight tracks the *visual* viewport, so the old
+       innerHeight-based math read 0 while the fixed bar still sat
+       behind the toolbar. clientHeight is the layout viewport. */
+    const layoutH = Math.max(window.innerHeight, document.documentElement.clientHeight || 0);
+    const visualBottom = vv ? vv.offsetTop + vv.height : layoutH;
+    let hidden = Math.max(0, Math.round(layoutH - visualBottom));
+    const keyboard = !!vv && vv.height < layoutH * 0.72;
+    if (keyboard || hidden > 220) hidden = 0;
+    if (hidden !== vvLastOffset) {
+      vvLastOffset = hidden;
+      document.documentElement.style.setProperty('--vv-offset', hidden + 'px');
+    }
+    document.body.classList.toggle('keyboard-open', keyboard);
+  });
 }
 async function init() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -2190,7 +2171,21 @@ async function init() {
     window.visualViewport.addEventListener('resize', syncVisualViewport, { passive: true });
     window.visualViewport.addEventListener('scroll', syncVisualViewport, { passive: true });
   }
-  window.addEventListener('orientationchange', () => setTimeout(syncVisualViewport, 60), { passive: true });
+  window.addEventListener('resize', syncVisualViewport, { passive: true });
+  window.addEventListener('scroll', syncVisualViewport, { passive: true });
+  window.addEventListener('pageshow', syncVisualViewport, { passive: true });
+  window.addEventListener('orientationchange', () => {
+    syncVisualViewport();
+    setTimeout(syncVisualViewport, 120);
+    setTimeout(syncVisualViewport, 400);
+  }, { passive: true });
+  document.addEventListener('focusin', () => setTimeout(syncVisualViewport, 80), { passive: true });
+  document.addEventListener('focusout', () => setTimeout(syncVisualViewport, 80), { passive: true });
+  /* Toolbar state can settle after first paint without firing an
+     event we hear; re-sync a few times after load so the nav is
+     never left stale-hidden on first screen. */
+  window.addEventListener('load', syncVisualViewport, { passive: true });
+  [100, 500, 1500, 3000].forEach((ms) => setTimeout(syncVisualViewport, ms));
   // /admin path (no hash) opens the admin screen directly
   if (location.pathname === '/admin' && !location.hash) history.replaceState(null, '', '/#/admin');
   $('#app').innerHTML = bootLoaderHtml();
