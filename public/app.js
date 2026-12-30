@@ -802,19 +802,14 @@ function initBottomNavExpand() {
   }, { passive: true });
 }
 function bottomNavHtml(active) {
-  const cartCount = state.cart.length;
-  const item = (href, ic, label, key) =>
-    '<a class="nav-item' + (active === key ? ' active' : '') + '" href="' + href + '">' + icon(ic, 24) +
-    '<span class="nav-label">' + label + '</span>' +
-    (key === 'cart' && cartCount ? '<span class="nav-badge">' + cartCount + '</span>' : '') + '</a>';
-  return '<nav class="bottom-nav ' + (bottomNavExpanded ? 'nav-expanded' : 'nav-search-only') +
-    '" aria-label="Store"><div class="bottom-nav-in">' +
-    item('#/', 'home', 'Home', 'home') +
-    item('#/products', 'grid', 'Category', 'category') +
+  /* v60 (Jan): bottom bar is ONLY the round Search button —
+     Home/Category/Cart/Account deleted. Search always floats,
+     never expands; tap opens the search page. Cart/account
+     stay reachable from the header icons. */
+  return '<nav class="bottom-nav nav-search-only nav-search-forever' +
+    '" aria-label="Search"><div class="bottom-nav-in">' +
     '<a class="nav-item nav-item-search' + (active === 'search' ? ' active' : '') + '" href="#/products?focus=search" aria-label="Search">' +
       '<span class="nav-search">' + icon('search', 26) + '</span><span class="nav-label">Search</span></a>' +
-    item('#/cart', 'cart', 'Cart', 'cart') +
-    item('#/account', 'user', 'Account', 'account') +
     '</div></nav>';
 }
 function footerHtml() {
@@ -856,18 +851,7 @@ function bindMicroInteractions(root) {
 function bindChrome() {
   bindMicroInteractions(document);
   initHeaderScrolled();
-  initBottomNavExpand();
   $$('.bottom-nav .nav-item').forEach((a) => a.addEventListener('click', () => {
-    if (a.classList.contains('nav-item-search')) expandBottomNav();
-    else {
-      const navIn = a.closest('.bottom-nav-in');
-      const cur = navIn && $('.nav-item.active', navIn);
-      if (navIn && cur && cur !== a && !$('.nav-search', cur)) {
-        navPillFrom = { x: cur.offsetLeft, w: cur.offsetWidth };
-        glidePill(navIn, a, 'nav-glider');
-      }
-    }
-    /* v55: no jelly/echo — bar locked in place, pill only slides */
     const target = a.getAttribute('href');
     if (target && location.hash === target) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }));
@@ -1057,10 +1041,35 @@ function lightHeroHtml(flash, featured) {
       (anySample ? '<span class="sample-label hero-sample">SAMPLE</span>' : '') +
     '</div></div>' +
     '<div class="see-more-apps hero-reveal-3">' +
-    '<a class="btn btn-main btn-press" href="#all-apps" data-scroll-all>' +
+    '<a class="btn btn-main btn-press" href="#/products">' +
     '<span>See More Apps</span>' +
     '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a></div>' +
     '</section>';
+}
+
+function categoryIcon(name) {
+  const n = String(name || '').toLowerCase();
+  if (/edit|design|photo|video/.test(n)) return 'pen-tool';
+  if (/stream|movie|music|play/.test(n)) return 'play';
+  if (/vpn|shield|secur/.test(n)) return 'shield';
+  if (/ai|smart|bot/.test(n)) return 'zap';
+  if (/bundle|pack|gift/.test(n)) return 'gift';
+  if (/premium|crown|pro/.test(n)) return 'crown';
+  return 'grid';
+}
+function homeCategoriesHtml() {
+  if (!state.categories.length) return '';
+  return '<section class="section light-section" id="home-categories" data-reveal>' +
+    '<div class="lux-head"><h2>ক্যাটাগরি</h2><p class="section-sub">পছন্দের ধরন বেছে নিন</p></div>' +
+    '<div class="home-cat-grid">' +
+    state.categories.map((c) => {
+      const count = state.products.filter((p) => p.categoryId === c.id).length;
+      return '<a class="home-cat-tile" href="#/products?cat=' + encodeURIComponent(c.id) + '">' +
+        '<span class="home-cat-icon">' + icon(categoryIcon(c.name), 24) + '</span>' +
+        '<span class="home-cat-name">' + esc(chipLabel(c.name)) + '</span>' +
+        (count ? '<span class="home-cat-count">' + count + 'টি অ্যাপ</span>' : '') +
+        '</a>';
+    }).join('') + '</div></section>';
 }
 function homeHtml() {
   const s = state.settings;
@@ -1074,6 +1083,7 @@ function homeHtml() {
       '<div class="hrow flash-row" id="flash-grid" data-hrow>' +
       flash.slice(0, 10).map((prod, i) => cardHtml(prod, i, 'flash')).join('') + '</div></section>';
   }
+  html += homeCategoriesHtml();
   if (featured.length) {
     html += '<section class="section light-section" data-reveal="zoom">' +
       '<div class="pin-wrap" id="featured-pin"><div class="pin-sticky">' +
@@ -1244,6 +1254,16 @@ function initHeroCarousel() {
       if (card._poseOpacity !== opacity) {
         card._poseOpacity = opacity;
         card.style.opacity = opacity;
+      }
+      /* v60: cards blur + fade as they reach the screen edge,
+         centre stays sharp and readable */
+      const facing = Math.cos(pose.yaw * Math.PI / 180);
+      const edge = Math.min(1, Math.max(0, (0.55 - facing) / 0.55));
+      const blur = REDUCED_MOTION ? 0 : Math.round(edge * edge * 10) / 2;
+      const filter = blur > 0.2 ? 'blur(' + blur.toFixed(1) + 'px)' : '';
+      if (card._poseFilter !== filter) {
+        card._poseFilter = filter;
+        card.style.filter = filter;
       }
       card.style.pointerEvents = pose.behindCamera || pose.appear < 0.35 ? 'none' : '';
       card.tabIndex = pose.behindCamera ? -1 : 0;
