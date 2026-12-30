@@ -477,3 +477,27 @@ a literal reading of a rule.
   #1c1c18 text, white numbers in green circles, contrast
   above 4.5:1; third step stays on one line at 390px.
   Order button animation unchanged. Assets v57.
+
+## v58 (2026-12-31, Jan prompt: 3D cylinder carousel hero)
+- The three hero fan cards are replaced by app cards on the
+  inside of a CSS-3D cylinder (plain transforms, no WebGL/
+  Three.js for this part, no sky/background change; wave,
+  UNLOCK, buttons, nav unchanged). Two motion values drive
+  it: formation (~2.6s, cards dealt from one stack around
+  the ring, ease-out cubic, waiting stack invisible) and
+  expansion (~1.9s strong ease, small ring from above/
+  outside to large ring from inside: radius/tilt/roll/
+  perspective/scale interpolated). One pure pose function
+  reelPose(angle, formation, scene), unit-tested in
+  tests/hero-carousel.test.js.
+- Every app rides the carousel (featured first, then all
+  products); admin-added apps join automatically with no
+  code change. Ring fills 16 slots by repeating when fewer
+  apps; above 16 the ring widens and cards shrink a little.
+  Card click opens that app's detail page.
+- Slow idle spin; drag/swipe/horizontal-wheel turn it with
+  a spring (never snaps); vertical wheel and page scroll
+  are never trapped. Escape, focus or the Skip button end
+  the entrance; reduced motion shows the settled carousel.
+  No loader counter / "Loading Reels" (Jan asked only for
+  the app presentation). SAMPLE label kept. Assets v58.
