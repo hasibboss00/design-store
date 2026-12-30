@@ -4263,3 +4263,13 @@ html:has(.home-wrap){scroll-behavior:auto}
 .back-btn{background:#fff!important;color:#111!important;border:0!important;
   box-shadow:var(--shadow)!important;cursor:pointer;flex:none}
 .back-btn:active{transform:scale(.94)}
+
+/* v64 (Jan): carousel raised close under "Only for Android
+   device" (big empty gap gone); green corner wave smaller
+   and pushed up into the top-right corner so raised cards
+   never sit on the green. */
+.home-wrap::before{
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201000%20900%27%20preserveAspectRatio%3D%27none%27%3E%3Cellipse%20cx%3D%27500%27%20cy%3D%27815%27%20rx%3D%27430%27%20ry%3D%2772%27%20fill%3D%27%23d9f4e1%27%20opacity%3D%27.85%27/%3E%3Cpath%20d%3D%27M700%200%20C820%2070%20920%20140%201000%20170%20L1000%200%20Z%27%20fill%3D%27%23b9e8c8%27%20opacity%3D%27.65%27/%3E%3Cpath%20d%3D%27M800%200%20C880%2045%20945%2095%201000%20115%20L1000%200%20Z%27%20fill%3D%27%23169f4d%27%20opacity%3D%27.82%27/%3E%3C/svg%3E") top center/100% 100% no-repeat}
+.hero-carousel{height:252px;margin-top:-20px}
+@media(min-width:760px){
+  .hero-carousel{height:384px;margin-top:-28px}}
