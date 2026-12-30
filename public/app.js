@@ -812,12 +812,32 @@ function cartBtnHtml() {
 function profileBtnHtml() {
   return '<a class="top-avatar" href="#/account" aria-label="Account">' + icon('user', 22) + '</a>';
 }
+/* v63 (Jan): round back button at the top of every
+   subpage (search/products, category, detail, cart,
+   checkout, account, orders...), never on home. It goes
+   to the previous in-app page (history back); a direct
+   landing with nowhere to go back to falls back home.
+   Detail back keeps the story fly-home: hashchange still
+   captures the flip before render. */
+let routeStack = [location.hash || '#/'];
+function noteRoute() {
+  const h = location.hash || '#/';
+  if (routeStack[routeStack.length - 1] === h) return;
+  if (routeStack.length > 1 && routeStack[routeStack.length - 2] === h) routeStack.pop();
+  else routeStack.push(h);
+}
+function goBack() {
+  if (routeStack.length > 1) history.back();
+  else location.hash = '#/';
+}
+function backBtnHtml(label) {
+  return '<button type="button" class="icon-btn circle-btn back-btn" data-back aria-label="' +
+    (label || 'Back') + '">' + icon('chevron-left', 22) + '</button>';
+}
 function headerHtml(backHref, opts) {
   const o = opts || {};
   return '<header class="header' + (o.home ? ' header-home' : '') + '"><div class="header-in">' +
-    (backHref
-      ? '<a class="icon-btn circle-btn" href="' + backHref + '" aria-label="Back">' + icon('chevron-left', 22) + '</a>'
-      : '') +
+    (o.home ? '' : backBtnHtml()) +
     logoHtml() + (o.home ? '<span class="brand-pill">Premium apps</span>' : '') +
     '<div class="header-spacer"></div>' +
     (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 16) + 'Admin</a>' : '') +
@@ -1773,7 +1793,7 @@ function stepsHtml(active) {
 }
 function checkoutTopHtml() {
   return '<header class="header checkout-header"><div class="header-in">' +
-    '<a class="icon-btn circle-btn" href="#/cart" aria-label="Back to cart">' + icon('chevron-left', 22) + '</a>' +
+    backBtnHtml('Back') +
     '<h1 class="checkout-title">Checkout</h1>' +
     '<span></span>' +
     '</div></header>';
@@ -2799,6 +2819,7 @@ async function init() {
      calls win via the throttle in playSfx) */
   document.addEventListener('click', (e) => {
     if (e.target.closest && e.target.closest('a, button')) playSfx('click');
+    if (e.target.closest && e.target.closest('[data-back]')) goBack();
   });
   syncVisualViewport();
   if (window.visualViewport) {
@@ -2831,6 +2852,7 @@ async function init() {
     return;
   }
   window.addEventListener('hashchange', () => {
+    noteRoute();
     const next = parseRoute();
     if (state.route.name === 'detail' && next.name !== 'detail' && !pendingFlip) {
       captureFlip($('.detail-hero-icon'), state.route.params.id);

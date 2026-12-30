@@ -4257,3 +4257,9 @@ html:has(.home-wrap){scroll-behavior:auto}
 .search-bar:focus-within{border-color:var(--line)!important;box-shadow:none!important}
 .search-bar input:focus,.search-bar input:focus-visible{
   outline:none!important;border-color:transparent!important;box-shadow:none!important}
+
+/* v63 (Jan): round back button on every subpage header,
+   same white circle as the cart/account icons. */
+.back-btn{background:#fff!important;color:#111!important;border:0!important;
+  box-shadow:var(--shadow)!important;cursor:pointer;flex:none}
+.back-btn:active{transform:scale(.94)}
