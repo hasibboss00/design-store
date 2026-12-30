@@ -11,3 +11,13 @@ services:
         value: "20"
       - key: ADMIN_PASSWORD
         sync: false
+      # Optional free persistent database (see README). Set ONE option:
+      # Supabase: SUPABASE_URL + SUPABASE_SERVICE_KEY, or Neon: DATABASE_URL.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SITE_URL
+        sync: false

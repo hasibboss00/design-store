@@ -48,18 +48,72 @@ customer's **My Downloads** shows a big **Open Drive Access** button.
 Reject / Revoke locks access again. Duplicate TrxIDs never create a
 second order. Order lookup needs order code + matching phone number.
 
-## Data persistence — important limitation
+## Data persistence — turn on a free database (important)
 
-Data is stored in a JSON file (`data/db.json`, atomic writes) via
-`lib/store.js`. Render's free filesystem is **ephemeral**: data can
-reset to the seed samples on redeploy / new instance. For durable
-production data, move `lib/store.js` to Supabase (or attach a Render
-persistent disk and set `DATA_FILE` to a path on it). The rest of the
-app only talks to that module, so the swap is contained.
+By default data is a JSON file (`data/db.json`). Render's free
+filesystem is **ephemeral**: data can reset to seed samples on
+redeploy. Before real orders, connect ONE free database:
+
+### Option A — Supabase (recommended, free)
+
+1. Create a free project at https://supabase.com (no card needed).
+2. Open **SQL Editor** and run exactly:
+
+```sql
+create table if not exists public.app_store_state (
+  id int primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.app_store_state enable row level security;
+-- No policies on purpose: only the server's service key can read/write.
+```
+
+3. In Supabase **Settings → API**, copy the **Project URL** and the
+   **service_role** key (secret — never share it or put it in the
+   website/admin panel).
+4. In Render **Environment**, add:
+   - `SUPABASE_URL` = the Project URL
+   - `SUPABASE_SERVICE_KEY` = the service_role key
+5. Redeploy. Check `/health` — `database.mode` should say `supabase`.
+   Products, orders and settings now survive redeploys.
+
+### Option B — Neon Postgres (free)
+
+1. Create a free project at https://neon.tech and copy its
+   connection string.
+2. In Render **Environment**, add `DATABASE_URL` = that string.
+3. Redeploy and check `/health` — `database.mode` should say
+   `postgres`. The `app_store_state` table is created automatically.
+
+If the database is unreachable the store keeps running from the local
+JSON copy and `/health` reports `database.ok: false`.
+
+## Free services (Admin → Settings → Free services)
+
+All are off until you add the key/ID. Free tiers from the
+free-for-dev list; no code change needed later.
+
+| Service | What it does | What you add |
+|---|---|---|
+| Google Analytics 4 | Visitor analytics | Measurement ID `G-…` from analytics.google.com |
+| Plausible | Simple privacy analytics | Your domain from plausible.io |
+| Sentry | Error monitoring | DSN from a JavaScript project at sentry.io |
+| Resend | Email on new order + payment confirmed | API key (resend.com), verified From address, your To email |
+| Cloudinary | Product image storage/CDN | Cloud name + unsigned upload preset (cloudinary.com → Settings → Upload) |
+| Cloudflare | CDN, SSL, protection | Point custom-domain DNS to cloudflare.com |
+| UptimeRobot | Uptime alerts, keeps free hosting warm | HTTP monitor on `https://your-site/health` at uptimerobot.com |
+
+Secrets (Resend key) are masked in the admin panel and never sent to
+customers. Also set **Site URL** in the same tab for correct SEO
+canonical/sitemap links (or set `SITE_URL` env in Render).
+Built in already: `/sitemap.xml`, `/robots.txt`, Open Graph/Twitter
+meta, gzip compression, cache + security headers, detailed `/health`.
 
 ## Structure
 
 - `server.js` — HTTP server, API, admin auth, security rules
-- `lib/store.js` — data layer (JSON file + seed data)
+- `lib/store.js` — data layer (Supabase/Postgres/JSON + seed data)
+- `lib/services.js` — free-service integrations + secret masking
 - `public/` — storefront + admin single-page app (`index.html`,
   `styles.css`, `app.js`)

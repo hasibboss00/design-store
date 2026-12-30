@@ -92,3 +92,5 @@ a literal reading of a rule.
   simple logo+bar loading. Do not re-add clutter.
 
 - Button micro-interactions (2026-12-30, owner video '36 Ways to Press a Button'): only fitting classic ones — press-down, arrow slide, shine, border draw, liquid fill, add-to-cart load-to-check morph, heart like-burst, copied morph, checkout error shake, delete+undo (instant, no hold), chip ripple, nav jelly, search/emblem echo ring, share split, support bell wiggle. Skipped magnetic/tilt/pixel/peel/gooey/confetti/day-night/stepper/reactions/tooltip clutter. Reduced-motion off.
+
+- Free services (2026-12-30, free-for-dev): Supabase/Neon persistent DB via env, GA4/Plausible/Sentry/Resend/Cloudinary via Admin Settings -> Free services, all off until owner adds key/ID. Secrets masked in admin, never in public API or email. SEO sitemap/robots, gzip, security headers. Keep classic simple look.

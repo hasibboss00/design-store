@@ -1858,13 +1858,34 @@ function bindProductForm(existing) {
   const stockBtn = $('#pf-stock');
   stockBtn.onclick = () => { stock = !stock; stockBtn.classList.toggle('on', stock); };
   $('#pf-cancel').onclick = closeModal;
-  $('#pf-image-file').onchange = (e) => {
+  $('#pf-image-file').onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    if (file.size > 1800000) { toast('Image is too large — please use one under 1.8 MB'); return; }
-    const reader = new FileReader();
-    reader.onload = () => { imageData = reader.result; toast('Image ready'); };
-    reader.readAsDataURL(file);
+    const readLocal = () => {
+      if (file.size > 1800000) { toast('Image is too large — please use one under 1.8 MB'); return; }
+      const reader = new FileReader();
+      reader.onload = () => { imageData = reader.result; toast('Image ready'); };
+      reader.readAsDataURL(file);
+    };
+    const cfg = state.adminData && state.adminData.settings;
+    if (cfg && cfg.cloudinaryCloudName && cfg.cloudinaryUploadPreset) {
+      try {
+        toast('Uploading image…');
+        const form = new FormData();
+        form.append('file', file);
+        form.append('upload_preset', cfg.cloudinaryUploadPreset);
+        const res = await fetch('https://api.cloudinary.com/v1_1/' +
+          encodeURIComponent(cfg.cloudinaryCloudName) + '/image/upload', { method: 'POST', body: form });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.secure_url) throw new Error('upload failed');
+        imageData = data.secure_url;
+        toast('Image uploaded');
+        return;
+      } catch (err) {
+        toast('Cloudinary upload failed — using local image');
+      }
+    }
+    readLocal();
   };
   $('#product-form').onsubmit = async (e) => {
     e.preventDefault();
@@ -1979,7 +2000,7 @@ function adminCustomersHtml() {
 function adminSettingsHtml() {
   const s = state.adminData.settings;
   const tab = state.settingsTab;
-  const tabs = [['general', 'General'], ['landing', 'Landing'], ['payment', 'Payment'], ['notifications', 'Notifications'], ['appearance', 'Appearance']];
+  const tabs = [['general', 'General'], ['landing', 'Landing'], ['payment', 'Payment'], ['notifications', 'Notifications'], ['appearance', 'Appearance'], ['free', 'Free services']];
   let body = '';
   if (tab === 'general') {
     body = '<div class="field"><label>Store Name</label><input id="set-storeName" value="' + esc(s.storeName) + '"></div>' +
@@ -2010,6 +2031,34 @@ function adminSettingsHtml() {
   } else if (tab === 'notifications') {
     body = '<div class="switch-row"><span>Notify me about new orders<br><small style="color:var(--muted);font-weight:600">Shown as a badge on Orders in this panel</small></span>' +
       '<button type="button" class="switch' + (s.notifyNewOrder ? ' on' : '') + '" id="set-notify" aria-label="New order notifications"></button></div>';
+  } else if (tab === 'free') {
+    const status = state.adminData.freeServices || [];
+    const help = {
+      database: 'Supabase or Neon free database keeps data after redeploys. Set SUPABASE_URL + SUPABASE_SERVICE_KEY (or DATABASE_URL) in Render env — steps in README.',
+      ga4: 'analytics.google.com — create a GA4 property, copy the Measurement ID (G-…).',
+      plausible: 'plausible.io — add your domain, paste the domain here.',
+      sentry: 'sentry.io — create a JavaScript project, copy its DSN.',
+      resend: 'resend.com — create an API key. From must be a verified domain/sender; To is your email for order alerts.',
+      cloudinary: 'cloudinary.com — Settings → Upload → add an unsigned upload preset. Product images then upload there instead of inside the database.',
+      cloudflare: 'cloudflare.com — point your custom domain DNS there for free CDN, SSL and protection.',
+      uptimerobot: 'uptimerobot.com — add an HTTP monitor for your /health URL; it also keeps free hosting awake.',
+    };
+    body = '<p style="color:var(--muted);font-weight:600;margin-top:0">Free services from the free-for-dev list. Everything stays off until you add its key or ID. Secrets are masked and never shown to customers.</p>' +
+      '<div class="free-list">' + status.map((x) =>
+        '<div class="free-row"><span class="free-dot' + (x.configured ? ' on' : '') + '"></span><div><b>' + esc(x.name) + '</b>' +
+        '<small>' + esc(x.detail) + '</small><small>' + esc(help[x.key] || '') + '</small></div>' +
+        '<span class="free-state">' + (x.configured ? 'On' : 'Off') + '</span></div>').join('') + '</div>' +
+      '<div class="form-grid">' +
+      '<div class="field"><label>Site URL (for SEO / sitemap)</label><input id="set-siteUrl" value="' + esc(s.siteUrl || '') + '" placeholder="https://your-store.onrender.com"></div>' +
+      '<div class="field"><label>Google Analytics 4 ID</label><input id="set-ga4Id" value="' + esc(s.ga4Id || '') + '" placeholder="G-XXXXXXXXXX"></div>' +
+      '<div class="field"><label>Plausible Domain</label><input id="set-plausibleDomain" value="' + esc(s.plausibleDomain || '') + '" placeholder="your-store.onrender.com"></div>' +
+      '<div class="field"><label>Sentry DSN</label><input id="set-sentryDsn" value="' + esc(s.sentryDsn || '') + '" placeholder="https://…@…sentry.io/…"></div>' +
+      '<div class="field"><label>Resend API Key (secret)</label><input id="set-resendApiKey" type="password" autocomplete="off" value="' + esc(s.resendApiKey || '') + '" placeholder="re_… (leave masked to keep)"></div>' +
+      '<div class="field"><label>Email From</label><input id="set-emailFrom" value="' + esc(s.emailFrom || '') + '" placeholder="App Store &lt;orders@yourdomain.com&gt;"></div>' +
+      '<div class="field"><label>Email To (order alerts)</label><input id="set-emailTo" value="' + esc(s.emailTo || '') + '" placeholder="you@gmail.com"></div>' +
+      '<div class="field"><label>Cloudinary Cloud Name</label><input id="set-cloudinaryCloudName" value="' + esc(s.cloudinaryCloudName || '') + '"></div>' +
+      '<div class="field"><label>Cloudinary Upload Preset (unsigned)</label><input id="set-cloudinaryUploadPreset" value="' + esc(s.cloudinaryUploadPreset || '') + '"></div>' +
+      '</div>';
   } else {
     const selectedBg = state.pendingBgEffect || s.bgEffect || 'code-rain';
     body = '<div class="field"><label>Hero Title</label><input id="set-heroTitle" value="' + esc(s.heroTitle) + '"></div>' +
@@ -2050,7 +2099,9 @@ function bindAdminSettings() {
     const body = { notifyNewOrder: notify, bgEffect: state.pendingBgEffect || state.adminData.settings.bgEffect || 'code-rain' };
     ['storeName', 'tagline', 'supportWhatsApp', 'bkash', 'nagad', 'rocket', 'heroTitle', 'heroAccent', 'heroSub',
      'heroCtaPrimary', 'heroCtaSecondary', 'featuredHeading', 'categoriesHeading', 'whyHeading', 'howHeading',
-     'flashHeading', 'shopHeading', 'faqHeading', 'finalCtaHeading', 'finalCtaText']
+     'flashHeading', 'shopHeading', 'faqHeading', 'finalCtaHeading', 'finalCtaText',
+     'siteUrl', 'ga4Id', 'plausibleDomain', 'sentryDsn', 'resendApiKey', 'emailFrom', 'emailTo',
+     'cloudinaryCloudName', 'cloudinaryUploadPreset']
       .forEach((k) => { const el = $('#set-' + k); if (el) body[k] = el.value; });
     const faqEl = $('#set-faqItems');
     if (faqEl) {
@@ -2061,7 +2112,8 @@ function bindAdminSettings() {
     }
     try {
       const data = await api('/api/admin/settings', { method: 'PUT', body });
-      state.settings = { ...state.settings, ...data.settings };
+      const { resendApiKey, emailFrom, emailTo, ...publicSaved } = data.settings || {};
+      state.settings = { ...state.settings, ...publicSaved };
       state.pendingBgEffect = null;
       toast('Settings saved');
       await loadAdminData();
@@ -2172,9 +2224,57 @@ async function render() {
       '<button class="btn btn-primary" onclick="location.reload()" style="margin-top:14px">Try Again</button></div></div>';
   }
 }
+/* ---------- free services (only load when configured) ---------- */
+let integrationsLoaded = false;
+function loadScript(src, attrs) {
+  const el = document.createElement('script');
+  el.src = src; el.async = true;
+  if (attrs) Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+  document.head.appendChild(el);
+  return el;
+}
+function initIntegrations(s) {
+  if (integrationsLoaded || !s) return;
+  integrationsLoaded = true;
+  if (s.ga4Id) {
+    loadScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(s.ga4Id));
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', s.ga4Id);
+  }
+  if (s.plausibleDomain) {
+    loadScript('https://plausible.io/js/script.js', { 'data-domain': s.plausibleDomain, defer: '' });
+  }
+  if (s.sentryDsn) {
+    const queue = [];
+    const capture = (err) => {
+      if (window.Sentry && window.Sentry.captureException) window.Sentry.captureException(err);
+      else queue.push(err);
+    };
+    window.addEventListener('error', (e) => capture(e.error || new Error(e.message || 'window error')));
+    window.addEventListener('unhandledrejection', (e) => capture(e.reason || new Error('unhandled rejection')));
+    const el = loadScript('https://browser.sentry-cdn.com/8.47.0/bundle.min.js', { crossorigin: 'anonymous' });
+    el.onload = () => {
+      if (window.Sentry) {
+        window.Sentry.init({ dsn: s.sentryDsn });
+        queue.forEach((err) => window.Sentry.captureException(err));
+      }
+    };
+  }
+  // SEO / social meta from settings + current origin.
+  const base = (s.siteUrl || location.origin).replace(/\/$/, '');
+  const setMeta = (sel, attr, val) => { const m = document.querySelector(sel); if (m) m.setAttribute(attr, val); };
+  setMeta('link[rel="canonical"]', 'href', base + '/');
+  setMeta('meta[property="og:url"]', 'content', base + '/');
+  setMeta('meta[property="og:title"]', 'content', (s.storeName || 'App Store.') + ' — Premium apps');
+  setMeta('meta[property="og:description"]', 'content', 'Premium apps with Drive access after payment confirmation.');
+  setMeta('meta[name="twitter:title"]', 'content', (s.storeName || 'App Store.') + ' — Premium apps');
+}
 async function refreshStore() {
   const data = await api('/api/store');
   state.settings = data.settings;
+  initIntegrations(data.settings);
   state.categories = data.categories;
   state.products = data.products;
   state.admin = data.admin;

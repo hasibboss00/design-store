@@ -12,12 +12,17 @@
  *   SESSION_SECRET  Optional. Cookie signing secret (derived from
  *                   ADMIN_PASSWORD when not set).
  *   DATA_FILE       Optional. Path of the JSON data file.
+ *   SUPABASE_URL + SUPABASE_SERVICE_KEY  Optional persistent DB (free).
+ *   DATABASE_URL    Optional Postgres/Neon persistent DB (free).
+ *   SITE_URL        Optional canonical site URL for SEO/sitemap.
  */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const store = require('./lib/store');
+const services = require('./lib/services');
+const zlib = require('zlib');
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -27,14 +32,47 @@ const SESSION_SECRET = process.env.SESSION_SECRET
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 
 /* ---------------- helpers ---------------- */
-function sendJson(res, status, obj) {
-  const body = JSON.stringify(obj);
-  res.writeHead(status, {
-    'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store',
+function securityHeaders() {
+  return {
     'X-Content-Type-Options': 'nosniff',
-  });
-  res.end(body);
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'X-Frame-Options': 'SAMEORIGIN',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Content-Security-Policy': [
+      "default-src 'self'",
+      "script-src 'self' https://www.googletagmanager.com https://plausible.io https://browser.sentry-cdn.com",
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+      "font-src 'self' https://fonts.gstatic.com",
+      "img-src 'self' data: https:",
+      "connect-src 'self' https:",
+      "frame-ancestors 'self'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join('; '),
+  };
+}
+function sendBody(req, res, status, body, contentType, cacheControl) {
+  const buf = Buffer.isBuffer(body) ? body : Buffer.from(body);
+  const headers = {
+    'Content-Type': contentType,
+    'Cache-Control': cacheControl,
+    ...securityHeaders(),
+  };
+  const compressible = /text\/|application\/json|image\/svg/.test(contentType);
+  if (compressible && buf.length > 512 && /\bgzip\b/.test(req.headers['accept-encoding'] || '')) {
+    headers['Content-Encoding'] = 'gzip';
+    headers.Vary = 'Accept-Encoding';
+    res.writeHead(status, headers);
+    return res.end(zlib.gzipSync(buf));
+  }
+  headers['Content-Length'] = buf.length;
+  res.writeHead(status, headers);
+  res.end(buf);
+}
+function sendJson(req, res, status, obj) {
+  // Back-compat: some call sites still pass (res, status, obj).
+  if (typeof res === 'number') { obj = status; status = res; res = req; req = { headers: {} }; }
+  return sendBody(req, res, status, JSON.stringify(obj), 'application/json; charset=utf-8', 'no-store');
 }
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -131,6 +169,7 @@ function publicSettings(s) {
     faqItems: Array.isArray(s.faqItems) ? s.faqItems : [],
     accent: s.accent,
     bgEffect: s.bgEffect || 'code-rain',
+    ...services.publicIntegrations(s),
   };
 }
 function publicOrder(order, db) {
@@ -159,7 +198,7 @@ async function api(req, res, url) {
   const method = req.method;
 
   if (route === '/api/store' && method === 'GET') {
-    return sendJson(res, 200, {
+    return sendJson(req, res, 200, {
       settings: publicSettings(db.settings),
       categories: [...db.categories].sort((a, b) => (a.sort || 0) - (b.sort || 0)),
       products: db.products.map(publicProduct),
@@ -167,7 +206,7 @@ async function api(req, res, url) {
     });
   }
   if (route === '/api/me' && method === 'GET') {
-    return sendJson(res, 200, { admin: isAdmin(req) });
+    return sendJson(req, res, 200, { admin: isAdmin(req) });
   }
 
   if (route === '/api/orders' && method === 'POST') {
@@ -178,33 +217,33 @@ async function api(req, res, url) {
     const sender = cleanPhone(body.sender);
     const trxId = cleanStr(body.trxId, 40).toUpperCase();
     const ids = Array.isArray(body.productIds) ? [...new Set(body.productIds.map(String))] : [];
-    if (!name) return sendJson(res, 400, { error: 'Please enter your name.' });
-    if (phone.replace(/\D/g, '').length < 10) return sendJson(res, 400, { error: 'Please enter a valid phone / WhatsApp number.' });
-    if (!['bkash', 'nagad', 'rocket'].includes(payMethod)) return sendJson(res, 400, { error: 'Please choose a payment method.' });
-    if (sender.replace(/\D/g, '').length < 10) return sendJson(res, 400, { error: 'Please enter the sender number you paid from.' });
-    if (trxId.length < 6) return sendJson(res, 400, { error: 'Please enter the transaction ID (TrxID).' });
-    if (!ids.length) return sendJson(res, 400, { error: 'Your cart is empty.' });
+    if (!name) return sendJson(req, res, 400, { error: 'Please enter your name.' });
+    if (phone.replace(/\D/g, '').length < 10) return sendJson(req, res, 400, { error: 'Please enter a valid phone / WhatsApp number.' });
+    if (!['bkash', 'nagad', 'rocket'].includes(payMethod)) return sendJson(req, res, 400, { error: 'Please choose a payment method.' });
+    if (sender.replace(/\D/g, '').length < 10) return sendJson(req, res, 400, { error: 'Please enter the sender number you paid from.' });
+    if (trxId.length < 6) return sendJson(req, res, 400, { error: 'Please enter the transaction ID (TrxID).' });
+    if (!ids.length) return sendJson(req, res, 400, { error: 'Your cart is empty.' });
 
     // Duplicate-order prevention: same TrxID never creates a second order.
     const existing = db.orders.find((o) => o.payment.trxId === trxId && o.status !== 'rejected');
     if (existing) {
       if (phonesMatch(existing.customer.phone, phone)) {
-        return sendJson(res, 200, { ok: true, duplicate: true, order: publicOrder(existing, db) });
+        return sendJson(req, res, 200, { ok: true, duplicate: true, order: publicOrder(existing, db) });
       }
-      return sendJson(res, 409, { error: 'This TrxID has already been used for another order. Please check and try again.' });
+      return sendJson(req, res, 409, { error: 'This TrxID has already been used for another order. Please check and try again.' });
     }
     const idem = cleanStr(body.idempotencyKey, 80);
     if (idem) {
       const byKey = db.orders.find((o) => o.idempotencyKey === idem);
-      if (byKey) return sendJson(res, 200, { ok: true, duplicate: true, order: publicOrder(byKey, db) });
+      if (byKey) return sendJson(req, res, 200, { ok: true, duplicate: true, order: publicOrder(byKey, db) });
     }
 
     // Server-side price validation — client prices are never trusted.
     const items = [];
     for (const id of ids) {
       const p = db.products.find((x) => x.id === id);
-      if (!p) return sendJson(res, 400, { error: 'One product in your cart is no longer available.' });
-      if (!p.stock) return sendJson(res, 400, { error: '"' + p.name + '" is out of stock right now.' });
+      if (!p) return sendJson(req, res, 400, { error: 'One product in your cart is no longer available.' });
+      if (!p.stock) return sendJson(req, res, 400, { error: '"' + p.name + '" is out of stock right now.' });
       items.push({ productId: p.id, name: p.name, price: p.price, oldPrice: p.oldPrice || p.price });
     }
     const subtotal = items.reduce((s, i) => s + i.oldPrice, 0);
@@ -220,7 +259,11 @@ async function api(req, res, url) {
     };
     db.orders.unshift(order);
     store.saveSoon();
-    return sendJson(res, 201, { ok: true, order: publicOrder(order, db) });
+    if (db.settings.notifyNewOrder !== false) {
+      services.sendEmail(db.settings, 'New order ' + order.code + ' — ৳' + order.total,
+        services.orderEmailHtml(order, 'New order received')).catch(() => {});
+    }
+    return sendJson(req, res, 201, { ok: true, order: publicOrder(order, db) });
   }
 
   if (route === '/api/orders/lookup' && method === 'POST') {
@@ -230,36 +273,36 @@ async function api(req, res, url) {
     const order = db.orders.find((o) => o.code === code);
     // Code alone is not enough — phone must match too.
     if (!order || !phonesMatch(order.customer.phone, phone)) {
-      return sendJson(res, 404, { error: 'Order not found. Check the order code and phone number.' });
+      return sendJson(req, res, 404, { error: 'Order not found. Check the order code and phone number.' });
     }
-    return sendJson(res, 200, { ok: true, order: publicOrder(order, db) });
+    return sendJson(req, res, 200, { ok: true, order: publicOrder(order, db) });
   }
 
   /* -------- admin -------- */
   if (route === '/api/admin/login' && method === 'POST') {
-    if (!ADMIN_PASSWORD) return sendJson(res, 503, { error: 'Admin password is not set on the server yet (ADMIN_PASSWORD).' });
+    if (!ADMIN_PASSWORD) return sendJson(req, res, 503, { error: 'Admin password is not set on the server yet (ADMIN_PASSWORD).' });
     const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').toString().split(',')[0].trim();
-    if (loginRateLimited(ip)) return sendJson(res, 429, { error: 'Too many wrong attempts. Try again in 15 minutes.' });
+    if (loginRateLimited(ip)) return sendJson(req, res, 429, { error: 'Too many wrong attempts. Try again in 15 minutes.' });
     const body = await readBody(req);
     const given = typeof body.password === 'string' ? body.password : '';
     const a = Buffer.from(given);
     const b = Buffer.from(ADMIN_PASSWORD);
     const ok = a.length === b.length && crypto.timingSafeEqual(a, b);
-    if (!ok) { noteLoginFailure(ip); return sendJson(res, 401, { error: 'Wrong password.' }); }
+    if (!ok) { noteLoginFailure(ip); return sendJson(req, res, 401, { error: 'Wrong password.' }); }
     loginAttempts.delete(ip);
     const secure = (req.headers['x-forwarded-proto'] || '').includes('https');
     res.setHeader('Set-Cookie',
       'ds_admin=' + encodeURIComponent(signSession()) +
       '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + Math.floor(SESSION_MS / 1000) + (secure ? '; Secure' : ''));
-    return sendJson(res, 200, { ok: true });
+    return sendJson(req, res, 200, { ok: true });
   }
   if (route === '/api/admin/logout' && method === 'POST') {
     res.setHeader('Set-Cookie', 'ds_admin=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
-    return sendJson(res, 200, { ok: true });
+    return sendJson(req, res, 200, { ok: true });
   }
 
   if (route.startsWith('/api/admin/')) {
-    if (!isAdmin(req)) return sendJson(res, 401, { error: 'Admin login required.' });
+    if (!isAdmin(req)) return sendJson(req, res, 401, { error: 'Admin login required.' });
 
     if (route === '/api/admin/state' && method === 'GET') {
       const confirmed = db.orders.filter((o) => o.status === 'confirmed');
@@ -282,12 +325,13 @@ async function api(req, res, url) {
           .reduce((s, o) => s + o.total, 0);
         series.push({ date: new Date(start).toISOString().slice(0, 10), sales });
       }
-      return sendJson(res, 200, {
+      return sendJson(req, res, 200, {
         products: db.products, // admin sees driveLink
         categories: [...db.categories].sort((a, b) => (a.sort || 0) - (b.sort || 0)),
         orders: db.orders.map((o) => ({ ...publicOrder(o, db), id: o.id })),
         customers: [...customersMap.values()].sort((a, b) => b.lastAt - a.lastAt),
-        settings: db.settings,
+        settings: services.adminSettings(db.settings),
+        freeServices: services.serviceStatus(db.settings, store.info()),
         stats: {
           totalSales: confirmed.reduce((s, o) => s + o.total, 0),
           totalOrders: db.orders.length,
@@ -301,78 +345,83 @@ async function api(req, res, url) {
     if (route === '/api/admin/products' && method === 'POST') {
       const body = await readBody(req);
       const p = sanitizeProduct(body, null);
-      if (p.error) return sendJson(res, 400, { error: p.error });
+      if (p.error) return sendJson(req, res, 400, { error: p.error });
       p.id = store.uid('p-'); p.createdAt = Date.now(); p.sample = false;
       db.products.unshift(p); store.saveSoon();
-      return sendJson(res, 201, { ok: true, product: p });
+      return sendJson(req, res, 201, { ok: true, product: p });
     }
     const prodMatch = route.match(/^\/api\/admin\/products\/([^/]+)$/);
     if (prodMatch && method === 'PUT') {
       const idx = db.products.findIndex((x) => x.id === prodMatch[1]);
-      if (idx < 0) return sendJson(res, 404, { error: 'App not found.' });
+      if (idx < 0) return sendJson(req, res, 404, { error: 'App not found.' });
       const body = await readBody(req);
       const p = sanitizeProduct(body, db.products[idx]);
-      if (p.error) return sendJson(res, 400, { error: p.error });
+      if (p.error) return sendJson(req, res, 400, { error: p.error });
       db.products[idx] = { ...db.products[idx], ...p, id: db.products[idx].id };
       store.saveSoon();
-      return sendJson(res, 200, { ok: true, product: db.products[idx] });
+      return sendJson(req, res, 200, { ok: true, product: db.products[idx] });
     }
     if (prodMatch && method === 'DELETE') {
       const idx = db.products.findIndex((x) => x.id === prodMatch[1]);
-      if (idx < 0) return sendJson(res, 404, { error: 'App not found.' });
+      if (idx < 0) return sendJson(req, res, 404, { error: 'App not found.' });
       db.products.splice(idx, 1); store.saveSoon();
-      return sendJson(res, 200, { ok: true });
+      return sendJson(req, res, 200, { ok: true });
     }
     const dupMatch = route.match(/^\/api\/admin\/products\/([^/]+)\/duplicate$/);
     if (dupMatch && method === 'POST') {
       const src = db.products.find((x) => x.id === dupMatch[1]);
-      if (!src) return sendJson(res, 404, { error: 'App not found.' });
+      if (!src) return sendJson(req, res, 404, { error: 'App not found.' });
       const copy = { ...JSON.parse(JSON.stringify(src)), id: store.uid('p-'), name: src.name + ' (Copy)', createdAt: Date.now() };
       db.products.unshift(copy); store.saveSoon();
-      return sendJson(res, 201, { ok: true, product: copy });
+      return sendJson(req, res, 201, { ok: true, product: copy });
     }
 
     if (route === '/api/admin/categories' && method === 'POST') {
       const body = await readBody(req);
       const name = cleanStr(body.name, 60);
-      if (!name) return sendJson(res, 400, { error: 'Category name is required.' });
+      if (!name) return sendJson(req, res, 400, { error: 'Category name is required.' });
       const cat = { id: store.uid('cat-'), name, icon: cleanStr(body.icon, 30) || 'grid', sort: db.categories.length + 1 };
       db.categories.push(cat); store.saveSoon();
-      return sendJson(res, 201, { ok: true, category: cat });
+      return sendJson(req, res, 201, { ok: true, category: cat });
     }
     const catMatch = route.match(/^\/api\/admin\/categories\/([^/]+)$/);
     if (catMatch && method === 'PUT') {
       const cat = db.categories.find((c) => c.id === catMatch[1]);
-      if (!cat) return sendJson(res, 404, { error: 'Category not found.' });
+      if (!cat) return sendJson(req, res, 404, { error: 'Category not found.' });
       const body = await readBody(req);
       if (cleanStr(body.name, 60)) cat.name = cleanStr(body.name, 60);
       if (cleanStr(body.icon, 30)) cat.icon = cleanStr(body.icon, 30);
       if (Number.isFinite(body.sort)) cat.sort = body.sort;
       store.saveSoon();
-      return sendJson(res, 200, { ok: true, category: cat });
+      return sendJson(req, res, 200, { ok: true, category: cat });
     }
     if (catMatch && method === 'DELETE') {
       if (db.products.some((p) => p.categoryId === catMatch[1])) {
-        return sendJson(res, 400, { error: 'This category still has apps. Move or delete them first.' });
+        return sendJson(req, res, 400, { error: 'This category still has apps. Move or delete them first.' });
       }
       db.categories = db.categories.filter((c) => c.id !== catMatch[1]);
       store.saveSoon();
-      return sendJson(res, 200, { ok: true });
+      return sendJson(req, res, 200, { ok: true });
     }
 
     const orderMatch = route.match(/^\/api\/admin\/orders\/([^/]+)\/status$/);
     if (orderMatch && method === 'POST') {
       const order = db.orders.find((o) => o.id === orderMatch[1] || o.code === orderMatch[1]);
-      if (!order) return sendJson(res, 404, { error: 'Order not found.' });
+      if (!order) return sendJson(req, res, 404, { error: 'Order not found.' });
       const body = await readBody(req);
       const status = cleanStr(body.status, 20);
       if (!['pending', 'confirmed', 'rejected'].includes(status)) {
-        return sendJson(res, 400, { error: 'Invalid status.' });
+        return sendJson(req, res, 400, { error: 'Invalid status.' });
       }
+      const wasConfirmed = order.status === 'confirmed';
       order.status = status;
       order.confirmedAt = status === 'confirmed' ? Date.now() : null;
       store.saveSoon();
-      return sendJson(res, 200, { ok: true, order: { ...publicOrder(order, db), id: order.id } });
+      if (status === 'confirmed' && !wasConfirmed) {
+        services.sendEmail(db.settings, 'Order confirmed ' + order.code + ' — ৳' + order.total,
+          services.orderEmailHtml(order, 'Payment confirmed, Drive access opened')).catch(() => {});
+      }
+      return sendJson(req, res, 200, { ok: true, order: { ...publicOrder(order, db), id: order.id } });
     }
 
     if (route === '/api/admin/settings' && method === 'PUT') {
@@ -391,14 +440,34 @@ async function api(req, res, url) {
           .slice(0, 8);
       }
       if (typeof body.notifyNewOrder === 'boolean') s.notifyNewOrder = body.notifyNewOrder;
+      // Free services: public IDs + email routing + masked secret handling.
+      const cleanField = (k, max, re) => {
+        if (typeof body[k] !== 'string') return;
+        const v = body[k].trim().slice(0, max);
+        if (!v || re.test(v)) s[k] = v;
+      };
+      cleanField('siteUrl', 200, /^https:\/\/[a-z0-9.-]+(?::\d+)?\/?$/i);
+      if (s.siteUrl) s.siteUrl = s.siteUrl.replace(/\/$/, '');
+      cleanField('ga4Id', 30, /^G-[A-Z0-9]+$/i);
+      cleanField('plausibleDomain', 120, /^[a-z0-9.-]+$/i);
+      cleanField('sentryDsn', 300, /^https:\/\/[^@\s]+@[^/\s]+\/\d+$/);
+      cleanField('emailFrom', 160, /^[^\s<>]+@[^\s<>]+$|^.+<[^\s<>]+@[^\s<>]+>$/);
+      cleanField('emailTo', 160, /^[^\s<>]+@[^\s<>]+$/);
+      cleanField('cloudinaryCloudName', 80, /^[a-z0-9_-]+$/i);
+      cleanField('cloudinaryUploadPreset', 80, /^[a-z0-9_-]+$/i);
+      if (typeof body.resendApiKey === 'string') {
+        const v = body.resendApiKey.trim();
+        if (v === '__CLEAR__') s.resendApiKey = '';
+        else if (v && !services.isMasked(v)) s.resendApiKey = v.slice(0, 200);
+      }
       const BG_EFFECTS = ['none','conic-spin','lava-lamp','starfield-warp','retro-grid','dot-matrix','flowing-lines','diagonal-stripes','radial-pulse','hue-mesh','light-rays','bokeh-float','glow-border','plasma','constellation','halftone-wave','fluted-glass','code-rain','sunset-stripes','topographic','floating-shapes'];
       if (typeof body.bgEffect === 'string' && BG_EFFECTS.includes(body.bgEffect)) s.bgEffect = body.bgEffect;
       store.saveSoon();
-      return sendJson(res, 200, { ok: true, settings: s });
+      return sendJson(req, res, 200, { ok: true, settings: services.adminSettings(s), freeServices: services.serviceStatus(s, store.info()) });
     }
   }
 
-  return sendJson(res, 404, { error: 'Not found.' });
+  return sendJson(req, res, 404, { error: 'Not found.' });
 }
 
 function sanitizeProduct(body, existing) {
@@ -446,30 +515,61 @@ function serveStatic(req, res, url) {
       filePath = path.join(PUBLIC_DIR, 'index.html');
     }
     const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
-      'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
-      'X-Content-Type-Options': 'nosniff',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    const versioned = /[?&]v=\d+/.test(url.search || '');
+    const cache = ext === '.html' ? 'no-cache'
+      : versioned ? 'public, max-age=31536000, immutable'
+      : 'public, max-age=86400';
+    fs.readFile(filePath, (readErr, data) => {
+      if (readErr) { res.writeHead(500); return res.end('Error'); }
+      sendBody(req, res, 200, data, MIME[ext] || 'application/octet-stream', cache);
     });
-    fs.createReadStream(filePath).pipe(res);
   });
 }
 
+function siteBase(req) {
+  const configured = (process.env.SITE_URL || store.db.settings.siteUrl || '').replace(/\/$/, '');
+  if (configured) return configured;
+  const proto = (req.headers['x-forwarded-proto'] || 'http').toString().split(',')[0];
+  return proto + '://' + (req.headers.host || 'localhost');
+}
+function xmlEsc(v) {
+  return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
-    if (url.pathname === '/health') return sendJson(res, 200, { ok: true, service: 'design-store', time: new Date().toISOString() });
+    if (url.pathname === '/health') {
+      const dbInfo = store.info();
+      const st = services.serviceStatus(store.db.settings, dbInfo);
+      return sendJson(req, res, 200, {
+        ok: true, service: 'design-store', time: new Date().toISOString(),
+        database: dbInfo,
+        integrations: Object.fromEntries(st.map((x) => [x.key, x.configured])),
+      });
+    }
+    if (url.pathname === '/robots.txt') {
+      return sendBody(req, res, 200,
+        'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ' + siteBase(req) + '/sitemap.xml\n',
+        'text/plain; charset=utf-8', 'public, max-age=3600');
+    }
+    if (url.pathname === '/sitemap.xml') {
+      const base = siteBase(req);
+      const urls = ['/', '/#/products', ...store.db.products.map((p) => '/#/product/' + encodeURIComponent(p.id))];
+      const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        urls.map((u) => '  <url><loc>' + xmlEsc(base + u) + '</loc></url>').join('\n') + '\n</urlset>\n';
+      return sendBody(req, res, 200, xml, 'application/xml; charset=utf-8', 'public, max-age=3600');
+    }
     if (url.pathname.startsWith('/api/')) return await api(req, res, url);
     return serveStatic(req, res, url);
   } catch (e) {
     console.error(e);
-    if (!res.headersSent) sendJson(res, 500, { error: 'Something went wrong. Please try again.' });
+    if (!res.headersSent) sendJson(req, res, 500, { error: 'Something went wrong. Please try again.' });
   }
 });
 
-store.load();
-server.listen(PORT, () => {
-  console.log('App Store listening on port ' + PORT);
-  if (!ADMIN_PASSWORD) console.warn('WARNING: ADMIN_PASSWORD is not set — /admin login is disabled until it is set.');
+store.load().then(() => {
+  server.listen(PORT, () => {
+    console.log('App Store listening on port ' + PORT + ' (database: ' + store.info().mode + ')');
+    if (!ADMIN_PASSWORD) console.warn('WARNING: ADMIN_PASSWORD is not set — /admin login is disabled until it is set.');
+  });
 });
