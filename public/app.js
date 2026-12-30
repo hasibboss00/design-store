@@ -1041,12 +1041,7 @@ function lightHeroHtml(flash, featured) {
     '<span class="unlock-nlock" aria-hidden="true">NLOCK</span>' +
     '<svg class="unlock-underline" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10 C30 4 70 4 98 9" pathLength="100"/></svg></h1>' +
     '<p class="hero-sub-bn hero-reveal-2">Only for Android device</p>' +
-    '<div class="hero-ctas hero-reveal-3">' +
-    '<a class="btn btn-main btn-press" href="#all-apps" data-scroll-shop><span>অ্যাপ দেখুন</span>' +
-      '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
-    (flash.length
-      ? '<a class="text-link" href="#flash-sale" data-scroll-flash>Flash Sale দেখুন</a>' : '') +
-    '</div></div>' +
+    '</div>' +
     '<div class="hero-carousel" id="hero-carousel">' +
       '<div class="hero-cylinder-scene" id="hero-cylinder-scene" role="group" ' +
         'aria-label="Premium apps carousel. Drag to turn.">' +
@@ -1060,7 +1055,12 @@ function lightHeroHtml(flash, featured) {
         '</div></div>' +
       '<button type="button" class="hero-carousel-skip" id="hero-carousel-skip">Skip</button>' +
       (anySample ? '<span class="sample-label hero-sample">SAMPLE</span>' : '') +
-    '</div></div></section>';
+    '</div></div>' +
+    '<div class="see-more-apps hero-reveal-3">' +
+    '<a class="btn btn-main btn-press" href="#all-apps" data-scroll-all>' +
+    '<span>See More Apps</span>' +
+    '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a></div>' +
+    '</section>';
 }
 function homeHtml() {
   const s = state.settings;
@@ -1142,7 +1142,7 @@ function initHeroReveal() {
   document.body.classList.add('load-anim');
   setTimeout(() => document.body.classList.remove('load-anim'), 2700);
 }
-/* v58 (Jan prompt): hero app cards on the inside of a CSS-3D
+/* v58+v59 (Jan prompt): hero app cards on the inside of a CSS-3D
    cylinder — no WebGL/Three.js, no sky/background change.
    Two motion values drive everything: formation (cards dealt
    from one stack around the ring, ~2.6s) and expansion (small
@@ -1166,10 +1166,10 @@ function reelPose(angle, formation, scene) {
   const z = -Math.cos(a) * scene.radius;
   const facing = Math.cos(a); /* 1 = far centre, -1 = nearest camera */
   const appear = dealt <= 0 ? 0 : Math.min(1, dealt * 3) *
-    Math.min(1, Math.max(0, (facing + 0.28) / 0.5));
+    Math.min(1, Math.max(0, (facing + 0.45) / 0.55));
   return {
     x, z, yaw: a * 180 / Math.PI, scale: scene.scale,
-    appear, behindCamera: facing < -0.28,
+    appear, behindCamera: facing < -0.45,
   };
 }
 /* reelPose:end */
@@ -1222,11 +1222,11 @@ function initHeroCarousel() {
        so the cylinder stays clean at any count */
     const crowd = Math.max(1, cards.length / 16);
     const scene = {
-      radius: lerp(wide ? 260 : 195, (wide ? 430 : 340) * Math.sqrt(crowd), e),
-      scale: lerp(0.62, (wide ? 1.18 : 1.28) / Math.sqrt(crowd), e),
+      radius: lerp(wide ? 210 : 150, (wide ? 520 : 380) * Math.sqrt(crowd), e),
+      scale: lerp(0.55, (wide ? 1.55 : 1.85) / Math.sqrt(crowd), e),
     };
-    const tilt = lerp(-22, 0, e), roll = lerp(-14, 0, e);
-    const perspective = lerp(1000, wide ? 700 : 620, e);
+    const tilt = lerp(-26, -5, e), roll = lerp(-14, 0, e);
+    const perspective = lerp(900, wide ? 340 : 280, e);
     sceneEl.style.perspective = perspective.toFixed(0) + 'px';
     ring.style.transform = 'rotateZ(' + roll.toFixed(2) + 'deg) rotateX(' +
       tilt.toFixed(2) + 'deg)';

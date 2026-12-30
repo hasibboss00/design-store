@@ -4145,3 +4145,21 @@ body.load-anim .unlock-underline{animation-delay:2.05s}
 }
 @media(prefers-reduced-motion:reduce){
   .hero-carousel-skip{display:none}}
+
+/* v59 (Jan): carousel much more curved like his video — deep
+   cylinder wall, centre cards far/small, side cards near,
+   large and turned. Top hero buttons removed; See More Apps
+   sits right below the carousel. */
+.hero-carousel{height:306px;margin-top:6px}
+.hero-cylinder-card{width:80px;height:126px;border-radius:23px;background:rgba(255,255,255,.985)}
+.see-more-apps{display:flex;justify-content:center;padding:6px 0 2px}
+.see-more-apps .btn{padding:15px 30px;font-size:16px}
+@media(min-width:760px){
+  .hero-carousel{height:438px}
+  .hero-cylinder-card{width:96px;height:142px}
+  .see-more-apps{padding-top:10px}}
+@media(max-width:759px){
+  .hero-carousel{height:300px;margin-top:4px}}
+
+.hero-cylinder-logo{width:60px;height:60px}
+@media(min-width:760px){.hero-cylinder-logo{width:68px;height:68px}}
