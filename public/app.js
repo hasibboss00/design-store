@@ -46,6 +46,9 @@ const ICONS = {
   'chevron-down': '<path d="m6 9 6 6 6-6"/>',
   terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/>',
   cloud: '<path d="M17.5 19a4.5 4.5 0 0 0 .4-8.98A6 6 0 0 0 6.2 8.6 5 5 0 0 0 6.5 19z"/><path d="M12 12v7m0 0 2.5-2.5M12 19l-2.5-2.5"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/>',
+  unlock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.3"/><circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
 };
 function icon(name, size) {
@@ -870,6 +873,31 @@ function bindCards(root) {
     });
   });
 }
+
+/* Bangla / Banglish / English search synonyms */
+const SEARCH_SYNONYMS = [
+  ['editing','edit','video','এডিট','এডিটিং','ভিডিও','capcut','ক্যাপকাট'],
+  ['streaming','movie','film','series','মুভি','সিনেমা','netflix','নেটফ্লিক্স','youtube','ইউটিউব'],
+  ['vpn','ভিপিএন','nord','নর্ড','proxy','প্রক্সি'],
+  ['ai','এআই','chatgpt','চ্যাটজিপিটি','chat','চ্যাট'],
+  ['premium','প্রিমিয়াম','pro','প্রো','plus','প্লাস'],
+  ['bundle','বান্ডল','pack','প্যাক','combo','কম্বো'],
+  ['music','song','গান','spotify','স্পটিফাই','audio','অডিও'],
+  ['design','ডিজাইন','canva','ক্যানভা','photo','ছবি','poster','পোস্টার'],
+  ['app','apps','অ্যাপ','অ্যাপস','application'],
+];
+function productMatches(p, query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return true;
+  const cat = categoryById(p.categoryId);
+  const hay = [p.name, p.details, p.art, cat && cat.name, ...(p.includes || [])]
+    .join(' ').toLowerCase();
+  const terms = new Set([q, ...q.split(/\s+/)]);
+  for (const group of SEARCH_SYNONYMS) {
+    if (group.some((w) => q.includes(w))) group.forEach((w) => terms.add(w));
+  }
+  return [...terms].some((t) => t && hay.includes(t));
+}
 function sortProducts(list, sort) {
   const arr = [...list];
   if (sort === 'discount') arr.sort((a, b) => discountPct(b) - discountPct(a));
@@ -897,63 +925,98 @@ function homeShopList() {
   const q = (state.homeQuery || '').toLowerCase();
   const catId = state.homeCat || 'all';
   let list = state.products.filter((p) =>
-    (catId === 'all' || p.categoryId === catId) &&
-    (!q || p.name.toLowerCase().includes(q) || (p.details || '').toLowerCase().includes(q)));
+    (!state.homeStockOnly || p.stock) &&
+    (catId === 'all' || p.categoryId === catId) && productMatches(p, q));
   return sortProducts(list, state.homeSort || 'discount');
+}
+function storyTopHtml() {
+  return '<div class="story-top">' + logoHtml() +
+    '<div class="top-actions">' +
+    (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 17) + 'Admin</a>' : '') +
+    '<a class="top-avatar" href="#/account" aria-label="Account">' + icon('user', 24) + '</a>' +
+    '</div></div>';
+}
+function unlockStoryHtml(featured) {
+  const heroApp = featured[0] || state.products[0];
+  const behind = state.products.filter((p) => !heroApp || p.id !== heroApp.id).slice(0, 4);
+  const scenes = [
+    ['Premium apps.', 'Locked behind a paywall.'],
+    ['Choose your app.', 'Editing, streaming, VPN and AI tools.'],
+    ['Pay your way.', 'bKash · Nagad · Rocket'],
+    ['We verify your payment.', 'Then your access is unlocked.'],
+    ['Drive access unlocked.', 'Open your premium app after confirmation.'],
+  ];
+  return '<section class="unlock-story" id="unlock-story" aria-label="How App Store works">' +
+    '<div class="story-sticky">' + storyTopHtml() +
+    '<button class="story-skip" type="button" data-story-skip>Skip</button>' +
+    '<div class="story-copy-wrap">' + scenes.map(([h, sub], i) =>
+      '<div class="story-copy" data-story-copy="' + i + '">' +
+      (i === 0 ? '<h1>' : '<h2>') + h + (i === 0 ? '</h1>' : '</h2>') +
+      '<p>' + sub + '</p></div>').join('') + '</div>' +
+    '<div class="story-stage" aria-hidden="true">' +
+      '<div class="story-behind">' + behind.map((p) =>
+        '<span class="story-behind-icon">' + appIconArt(p) + '</span>').join('') + '</div>' +
+      '<div class="story-paycard"><span class="story-paycard-chip"></span>' +
+        '<span class="story-paycard-line"></span><span class="story-paycard-line short"></span>' +
+        '<span class="story-pay-methods">bKash&nbsp;&nbsp;·&nbsp;&nbsp;Nagad&nbsp;&nbsp;·&nbsp;&nbsp;Rocket</span></div>' +
+      '<div class="story-folder">' + icon('folder', 92) + '</div>' +
+      '<div class="story-traveller" id="story-traveller">' +
+        '<span class="story-ring"></span>' +
+        '<span class="story-app-icon">' + (heroApp ? appIconArt(heroApp) :
+          '<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#111"/><text x="100" y="132" text-anchor="middle" font-family="Nunito,sans-serif" font-size="92" font-weight="900" fill="#fff">▶</text></svg>') + '</span>' +
+        '<span class="story-padlock is-locked">' + icon('lock', 22) + '</span>' +
+        '<span class="story-padlock is-open">' + icon('unlock', 22) + '</span>' +
+      '</div>' +
+      '<span class="story-access-label" id="story-access-label">access_locked</span>' +
+    '</div>' +
+    '<div class="story-dots" role="tablist" aria-label="Story scenes">' +
+      scenes.map((_, i) => '<button type="button" class="story-dot' + (i === 0 ? ' active' : '') +
+        '" data-story-dot="' + i + '" aria-label="Scene ' + (i + 1) + '"></button>').join('') + '</div>' +
+    '<div class="story-actions">' +
+      '<a class="btn btn-neon btn-press btn-shine btn-arrow story-shop-btn" href="#shop" data-scroll-shop><span>Shop apps</span>' +
+      '<span class="btn-arrow-ic">' + icon('arrow-right', 19) + '</span></a>' +
+      '<a class="btn btn-outline-neon btn-press story-flash-btn" href="#flash-sale" data-scroll-flash>View Flash Sale</a>' +
+      '<p class="story-scroll-hint">Scroll to unlock <span aria-hidden="true">↓</span></p>' +
+    '</div>' +
+    '</div></section>';
+}
+function compactHeroHtml(s) {
+  return '<section class="compact-hero">' + storyTopHtml() +
+    '<div class="compact-hero-in">' +
+    '<span class="premium-pill">' + icon('terminal', 18) + 'Premium Access</span>' +
+    '<h1>Premium apps.<span class="accent">Drive access unlocked.</span></h1>' +
+    '<p class="hero-sub">Pay with bKash, Nagad or Rocket. We verify, then your Drive access opens.</p>' +
+    '<div class="hero-ctas">' +
+    '<a class="btn btn-neon btn-press btn-shine btn-arrow" href="#shop" data-scroll-shop><span>' +
+      esc(s.heroCtaPrimary || 'Shop apps') + '</span><span class="btn-arrow-ic">' + icon('arrow-right', 19) + '</span></a>' +
+    '<a class="btn btn-outline-neon btn-press btn-border-draw" href="#flash-sale" data-scroll-flash>View Flash Sale</a>' +
+    (s.storyEnabled !== false
+      ? '<button class="btn btn-ghost-story" type="button" data-replay-story>Replay story</button>' : '') +
+    '</div></div></section>';
 }
 function homeHtml() {
   const s = state.settings;
   const inStock = state.products.filter((p) => p.stock);
   const flash = sortProducts(inStock.filter((p) => discountPct(p) > 0), 'discount');
-  const featured = sortProducts(inStock, 'discount').slice(0, 4);
-  const bundleCat = state.categories.find((c) => /bundle/i.test(c.name));
-  const bundlesHref = bundleCat ? '#/products?cat=' + bundleCat.id : '#/products';
-  const flashPicks = flash.slice(0, 6);
-  const emblemApps = flashPicks.map((p, i) => {
-    const angle = (-90 + i * (360 / Math.max(flashPicks.length, 1))) * Math.PI / 180;
-    const radius = 76;
-    const x = Math.round(Math.cos(angle) * radius), y = Math.round(Math.sin(angle) * radius);
-    return '<a class="emblem-app" data-emblem-app="' + p.id + '" href="#/product/' + p.id + '" aria-label="' + esc(p.name) + '" style="--x:' + x + 'px;--y:' + y + 'px;--d:' + (i * 70) + 'ms">' +
-      '<span class="emblem-app-media">' + productArt(p) + '</span>' +
-      '</a>';
-  }).join('');
-  const hero = '<section class="home-hero hero hacker-hero">' +
-    '<div class="hacker-stage" aria-hidden="false">' +
-      '<img class="hacker-img" src="/hacker-hero.jpg" alt="" aria-hidden="true"></div>' +
-    '<div class="emblem-hub" id="emblem-hub">' +
-        '<button class="chest-emblem" id="chest-emblem" type="button" aria-label="Show Flash Sale apps" aria-expanded="false">' +
-          '<span class="emblem-ring" aria-hidden="true"></span>' +
-          '<span class="emblem-core" aria-hidden="true">' + icon('shopping-bag', 30) + '</span>' +
-        '</button>' +
-        '<div class="emblem-apps" id="emblem-apps" aria-label="Flash Sale apps">' + emblemApps + '</div>' +
-    '</div>' +
-    '<div class="home-top">' + logoHtml() +
-    '<div class="top-actions">' +
-    (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 17) + 'Admin</a>' : '') +
-    '<a class="top-avatar" href="#/account" aria-label="Account">' + icon('user', 24) + icon('chevron-down', 15) + '</a>' +
-    '</div></div>' +
-    '<div class="home-hero-in"><div class="hero-text">' +
-    '<span class="premium-pill">' + icon('terminal', 19) + 'Premium Access</span>' +
-    '<h1>' + esc(s.heroTitle) + '<span class="accent">' + esc(s.heroAccent) + '</span></h1>' +
-    '<p class="hero-sub">' + esc(s.heroSub) + '</p>' +
-    '<div class="hero-ctas">' +
-    '<a class="btn btn-neon btn-press btn-shine btn-arrow" href="#shop" data-scroll-shop><span>' + esc(s.heroCtaPrimary || 'Shop apps') + '</span><span class="btn-arrow-ic">' + icon('arrow-right', 19) + '</span></a>' +
-    '<a class="btn btn-outline-neon btn-press btn-border-draw" href="' + bundlesHref + '">' + icon('eye', 20) + '<span>' + esc(s.heroCtaSecondary || 'View bundles') + '</span></a>' +
-    '</div>' +
-    '</div></div>' +
-    '<div class="trust-strip home-trust">' +
-    '<span>' + icon('cloud', 30) + 'Drive access after payment confirmation</span>' +
-    '<span>' + icon('wallet', 30) + 'Bkash · Nagad · Rocket</span>' +
-    '<span>' + icon('headphones', 30) + 'Support when you need it</span>' +
-    '</div></section>';
-  let html = '';
+  const featured = sortProducts(inStock, 'discount').slice(0, 6);
+  const showStory = s.storyEnabled !== false &&
+    (state.storyReplay || !loadLocal('ds_story_seen', false));
+  const hero = showStory ? unlockStoryHtml(featured) : compactHeroHtml(s);
+  let html = '<div class="trust-strip home-trust" data-reveal>' +
+    '<span>' + icon('wallet', 24) + 'bKash · Nagad · Rocket</span>' +
+    '<span>' + icon('shield', 24) + 'Verified access</span>' +
+    '<span>' + icon('headphones', 24) + 'WhatsApp support</span></div>';
   if (featured.length) {
     html += '<section class="section lux-section" data-reveal>' +
       sectionHeadHtml(s.featuredHeading || 'Featured apps',
         '<a class="view-all" href="#/products">View all ' + icon('arrow-right', 17) + '</a>') +
       '<div class="hrow" data-hrow>' + featured.map(cardHtml).join('') + '</div></section>';
   }
-
+  if (flash.length) {
+    html += '<section class="section lux-section" id="flash-sale" data-reveal>' +
+      sectionHeadHtml(s.flashHeading || 'Flash Sale', sortSelectHtml('flash-sort', state.flashSort || 'discount')) +
+      '<div class="hrow" id="flash-grid" data-hrow>' + sortProducts(flash, state.flashSort || 'discount').slice(0, 8).map(cardHtml).join('') + '</div></section>';
+  }
   if (state.categories.length) {
     html += '<section class="section lux-section" data-reveal="left">' +
       sectionHeadHtml(s.categoriesHeading || 'Shop by category',
@@ -965,40 +1028,17 @@ function homeHtml() {
           (count ? '<small class="cat-count">' + count + (count === 1 ? ' app' : ' apps') + '</small>' : '') + '</a>';
       }).join('') + '</div></section>';
   }
-
-  const benefits = [
-    ['zap', 'Premium apps, ready to use', 'Choose the premium app you need and get access after payment confirmation.'],
-    ['download', 'Drive access, kept safe', 'Your access link opens in My Downloads only after payment is confirmed.'],
-    ['wallet', 'Easy local payment', 'Pay with bKash, Nagad or Rocket Send Money — no card needed.'],
-    ['message-circle', 'Real support', 'Stuck with an order? Message support with your order code and TrxID.'],
-  ];
-  html += '<section class="section lux-section" data-reveal="right">' + sectionHeadHtml(s.whyHeading || 'Why buy here') +
-    '<div class="benefit-grid">' + benefits.map(([ic, t, d]) =>
-      '<div class="benefit" data-reveal="zoom"><span class="benefit-icon">' + icon(ic, 23) + '</span><h3>' + t + '</h3><p>' + d + '</p></div>').join('') +
-    '</div></section>';
-
-  const steps = [
-    ['Choose and pay', 'Pick your app and pay by bKash, Nagad or Rocket Send Money.'],
-    ['We confirm payment', 'Enter your sender number and TrxID. Your order stays pending until payment is confirmed.'],
-    ['Drive access opens', 'Once confirmed, your Drive button appears in My Downloads.'],
-  ];
-  html += '<section class="section lux-section how-section" data-reveal>' + sectionHeadHtml(s.howHeading || 'How it works') +
-    '<ol class="how-steps">' + steps.map(([t, d], i) =>
-      '<li data-reveal="left"><span class="how-num">' + (i + 1) + '</span><div><h3>' + t + '</h3><p>' + d + '</p></div></li>').join('') +
-    '</ol></section>';
-
-  if (flash.length) {
-    html += '<section class="section lux-section" data-reveal>' +
-      sectionHeadHtml(s.flashHeading || 'Flash Sale', sortSelectHtml('flash-sort', state.flashSort || 'discount')) +
-      '<div class="hrow" id="flash-grid" data-hrow>' + sortProducts(flash, state.flashSort || 'discount').slice(0, 8).map(cardHtml).join('') + '</div></section>';
-  }
-
   const shopList = homeShopList();
+  const shopHeading = (!s.shopHeading || s.shopHeading === 'The full app collection')
+    ? 'All apps' : s.shopHeading;
   html += '<section class="section lux-section" id="shop" data-reveal>' +
-    sectionHeadHtml(s.shopHeading || 'The full app collection', sortSelectHtml('home-sort', state.homeSort || 'discount')) +
+    sectionHeadHtml(shopHeading, sortSelectHtml('home-sort', state.homeSort || 'discount')) +
     '<div class="shop-toolbar"><div class="search-bar home-search"><input id="home-search-input" type="search" placeholder="Search apps..." value="' +
     esc(state.homeQuery || '') + '" aria-label="Search apps">' +
     '<button class="icon-btn" id="home-search-go" aria-label="Search">' + icon('search', 20) + '</button></div>' +
+    '<div class="filter-toggle-row"><span>In stock only</span>' +
+    '<button type="button" class="switch' + (state.homeStockOnly ? ' on' : '') +
+    '" id="home-stock-toggle" aria-label="Show in-stock apps only" aria-pressed="' + !!state.homeStockOnly + '"></button></div>' +
     '<div class="chips" id="home-chips">' +
     '<button class="chip' + ((state.homeCat || 'all') === 'all' ? ' active' : '') + '" data-home-chip="all">All</button>' +
     state.categories.map((c) => '<button class="chip' + (state.homeCat === c.id ? ' active' : '') + '" data-home-chip="' + c.id + '">' + esc(c.name) + '</button>').join('') +
@@ -1007,7 +1047,15 @@ function homeHtml() {
       ? '<div class="grid" id="home-grid">' + shopList.map(cardHtml).join('') + '</div>'
       : '<div class="panel empty"><div class="empty-icon">' + icon('search', 32) + '</div><h3>No apps found</h3><p>Try a different search or category.</p></div>') +
     '</section>';
-
+  const steps = [
+    ['Choose and pay', 'Pick your app and pay by bKash, Nagad or Rocket Send Money.'],
+    ['We verify payment', 'Enter your sender number and TrxID. Your order stays pending until payment is confirmed.'],
+    ['Drive access opens', 'Once confirmed, your Drive button appears in My Downloads.'],
+  ];
+  html += '<section class="section lux-section how-section" data-reveal>' + sectionHeadHtml(s.howHeading || 'How it works') +
+    '<ol class="how-steps">' + steps.map(([t, d], i) =>
+      '<li data-reveal="left"><span class="how-num">' + (i + 1) + '</span><div><h3>' + t + '</h3><p>' + d + '</p></div></li>').join('') +
+    '</ol></section>';
   const faqs = Array.isArray(s.faqItems) ? s.faqItems.filter((f) => f && f.q && f.a) : [];
   if (faqs.length) {
     html += '<section class="section lux-section" data-reveal="left">' + sectionHeadHtml(s.faqHeading || 'Questions, answered') +
@@ -1015,13 +1063,6 @@ function homeHtml() {
         accordionHtml(f.q, '<p class="details-text" style="margin:0">' + esc(f.a) + '</p>', i === 0)).join('') +
       '</div></section>';
   }
-
-  html += '<section class="final-cta lux-section" data-reveal="zoom">' + '<div class="final-cta-in">' +
-    '<h2>' + esc(s.finalCtaHeading || 'Your next premium app is waiting') + '</h2>' +
-    '<p>' + esc(s.finalCtaText || '') + '</p>' +
-    '<a class="btn btn-neon btn-press btn-shine btn-arrow" href="#/products"><span>' + esc(s.heroCtaPrimary || 'Shop apps') + '</span><span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
-    '</div></section>';
-
   if (!state.products.length) {
     html += '<div class="panel empty" style="margin-top:26px"><div class="empty-icon">' + icon('package', 32) + '</div>' +
       '<h3>No apps yet</h3><p>New premium apps are coming soon.</p></div>';
@@ -1029,62 +1070,119 @@ function homeHtml() {
   return hero + '<main class="wrap home-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('home');
 }
 
-/* Chest emblem hub: Flash Sale products emerge radially from the
-   glowing circular emblem on the hacker's chest (owner 2026-12-30). */
-let emblemTimer = null;
-let emblemScrollHandler = null;
-function initEmblem() {
-  const hub = $('#emblem-hub');
-  const btn = $('#chest-emblem');
-  if (!hub || !btn) return;
-  if (emblemScrollHandler) window.removeEventListener('scroll', emblemScrollHandler);
-  if (emblemTimer) { clearTimeout(emblemTimer); emblemTimer = null; }
-  const apps = $$('.emblem-app', hub);
-  let openedByScroll = false;
-  const close = () => {
-    hub.classList.remove('open');
-    btn.setAttribute('aria-expanded', 'false');
-    if (emblemTimer) { clearTimeout(emblemTimer); emblemTimer = null; }
-  };
-  const armAutoRetract = () => {
-    if (emblemTimer) clearTimeout(emblemTimer);
-    emblemTimer = setTimeout(close, 6000);
-  };
-  const open = () => {
-    if (!apps.length) return;
-    hub.classList.add('open');
-    if (!REDUCED_MOTION) { btn.classList.remove('echo-ring'); void btn.offsetWidth; btn.classList.add('echo-ring'); }
-    btn.setAttribute('aria-expanded', 'true');
-    armAutoRetract();
-  };
-  btn.onclick = () => { hub.classList.contains('open') ? close() : open(); };
-  apps.forEach((a) => {
-    a.addEventListener('click', () => { if (emblemTimer) clearTimeout(emblemTimer); });
-    a.addEventListener('pointerenter', armAutoRetract);
-    a.addEventListener('focus', armAutoRetract);
-  });
-  hub.addEventListener('pointerenter', () => { if (hub.classList.contains('open')) armAutoRetract(); });
-  emblemScrollHandler = () => {
-    const hero = $('.hacker-hero');
-    if (!hero || !document.body.contains(hub)) return;
-    const y = window.scrollY || 0;
-    if (!openedByScroll && y > 18 && y < hero.offsetHeight * 0.72) {
-      openedByScroll = true;
-      open();
+/* Unlock Journey: scroll progress drives one travelling app icon.
+   Native scroll, transform/opacity only, reversible. */
+let storyScrollHandler = null;
+function markStorySeen() { saveLocal('ds_story_seen', true); }
+function initUnlockStory() {
+  const section = $('#unlock-story');
+  if (storyScrollHandler) {
+    window.removeEventListener('scroll', storyScrollHandler);
+    storyScrollHandler = null;
+  }
+  if (!section) return;
+  const copies = $$('[data-story-copy]', section);
+  const dots = $$('[data-story-dot]', section);
+  const traveller = $('#story-traveller', section);
+  const behind = $('.story-behind', section);
+  const paycard = $('.story-paycard', section);
+  const folder = $('.story-folder', section);
+  const locked = $('.story-padlock.is-locked', section);
+  const opened = $('.story-padlock.is-open', section);
+  const label = $('#story-access-label', section);
+  const ring = $('.story-ring', section);
+  const hint = $('.story-scroll-hint', section);
+  const flashBtn = $('.story-flash-btn', section);
+  const skip = $('[data-story-skip]', section);
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const KEYS = [
+    { y: 8, scale: 1, behind: 0, card: 0, folder: 0, open: 0, ring: .55 },
+    { y: -8, scale: 1.07, behind: 1, card: 0, folder: 0, open: 0, ring: .7 },
+    { y: 0, scale: .92, behind: .25, card: 1, folder: 0, open: 0, ring: .8 },
+    { y: -12, scale: 1.1, behind: 0, card: 0, folder: 0, open: 1, ring: 1 },
+    { y: 58, scale: .76, behind: 0, card: 0, folder: 1, open: 1, ring: .85 },
+  ];
+  const apply = (p) => {
+    const f = clamp01(p) * 4;
+    const i = Math.min(3, Math.floor(f));
+    const t = f - i;
+    const a = KEYS[i], b = KEYS[i + 1];
+    const v = {};
+    for (const k of Object.keys(a)) v[k] = lerp(a[k], b[k], t);
+    copies.forEach((el, idx) => {
+      const d = f - idx;
+      el.style.opacity = String(clamp01(1 - Math.abs(d) * 1.55));
+      el.style.transform = 'translateY(' + (-d * 26).toFixed(1) + 'px)';
+      el.style.pointerEvents = Math.abs(d) < .5 ? 'auto' : 'none';
+    });
+    dots.forEach((el, idx) => el.classList.toggle('active', idx === Math.round(f)));
+    if (traveller) traveller.style.transform =
+      'translate(-50%, calc(-50% + ' + v.y.toFixed(1) + 'px)) scale(' + v.scale.toFixed(3) + ')';
+    if (behind) {
+      behind.style.opacity = String(v.behind);
+      behind.style.transform = 'translate(-50%,-50%) scale(' + (0.92 + v.behind * 0.08).toFixed(3) + ')';
     }
-    if (y > hero.offsetHeight * 0.9) close();
+    if (paycard) {
+      paycard.style.opacity = String(v.card);
+      paycard.style.transform = 'translate(-50%,-50%) scaleX(' + (0.72 + v.card * 0.28).toFixed(3) + ')';
+    }
+    if (folder) {
+      folder.style.opacity = String(v.folder);
+      folder.style.transform = 'translate(-50%, 34%) scale(' + (0.85 + v.folder * 0.15).toFixed(3) + ')';
+    }
+    if (locked) locked.style.opacity = String(1 - v.open);
+    if (opened) opened.style.opacity = String(v.open);
+    if (ring) ring.style.opacity = String(v.ring);
+    if (label) label.textContent = v.open > .5 ? 'access_granted' : 'access_locked';
+    if (hint) hint.style.opacity = String(clamp01(1 - f * 1.6));
+    if (flashBtn) {
+      const show = f > 3.45;
+      flashBtn.style.opacity = show ? '1' : '0';
+      flashBtn.style.pointerEvents = show ? 'auto' : 'none';
+      flashBtn.style.transform = show ? 'translateY(0)' : 'translateY(10px)';
+    }
+    if (skip) skip.style.opacity = f > 3.6 ? '0' : '1';
+    if (p > .96) markStorySeen();
   };
-  window.addEventListener('scroll', emblemScrollHandler, { passive: true });
-  if (state.route.query.emblem === 'open') open();
+  if (REDUCED_MOTION) { section.classList.add('story-reduced'); apply(0); }
+  else {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      if (!document.body.contains(section)) return;
+      const total = section.offsetHeight - window.innerHeight;
+      const p = total > 0 ? (window.scrollY - section.offsetTop) / total : 0;
+      apply(p);
+    };
+    storyScrollHandler = () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    };
+    window.addEventListener('scroll', storyScrollHandler, { passive: true });
+    update();
+  }
+  dots.forEach((dot) => dot.onclick = () => {
+    const idx = Number(dot.getAttribute('data-story-dot')) || 0;
+    const total = section.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: section.offsetTop + total * idx / 4,
+      behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+  });
+  if (skip) skip.onclick = () => {
+    markStorySeen();
+    const shop = $('#shop');
+    if (shop) shop.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+  };
 }
 
 function bindHome() {
-  initEmblem();
+  initUnlockStory();
   bindChrome(); bindCards(document); bindAccordions(document);
   const sel = $('#flash-sort');
   if (sel) sel.onchange = () => { state.flashSort = sel.value; render(); };
   const homeSort = $('#home-sort');
   if (homeSort) homeSort.onchange = () => { state.homeSort = homeSort.value; render(); };
+  const stockToggle = $('#home-stock-toggle');
+  if (stockToggle) stockToggle.onclick = () => { state.homeStockOnly = !state.homeStockOnly; render(); };
   $$('[data-home-chip]').forEach((b) => b.onclick = () => {
     state.homeCat = b.getAttribute('data-home-chip');
     const grid = $('#home-grid');
@@ -1113,8 +1211,21 @@ function bindHome() {
   }
   $$('[data-scroll-shop]').forEach((a) => a.onclick = (e) => {
     e.preventDefault();
+    markStorySeen();
     const shop = $('#shop');
     if (shop) shop.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+  });
+  $$('[data-scroll-flash]').forEach((a) => a.onclick = (e) => {
+    e.preventDefault();
+    markStorySeen();
+    const flash = $('#flash-sale');
+    if (flash) flash.scrollIntoView({ behavior: REDUCED_MOTION ? 'auto' : 'smooth', block: 'start' });
+    else location.hash = '#/products';
+  });
+  $$('[data-replay-story]').forEach((b) => b.onclick = () => {
+    state.storyReplay = true;
+    pendingScrollTop = true;
+    render();
   });
 }
 
@@ -1130,7 +1241,7 @@ function productsHtml() {
   let list = state.products.filter((p) =>
     (!inStockOnly || p.stock) &&
     (catId === 'all' || p.categoryId === catId) &&
-    (!search || p.name.toLowerCase().includes(search) || (p.details || '').toLowerCase().includes(search)));
+    productMatches(p, search));
   list = sortProducts(list, sort);
   const pages = Math.ceil(list.length / perPage);
   const pageItems = list.slice((page - 1) * perPage, page * perPage);
@@ -2009,6 +2120,8 @@ function adminSettingsHtml() {
   } else if (tab === 'landing') {
     const faqText = (Array.isArray(s.faqItems) ? s.faqItems : []).map((f) => f.q + ' :: ' + f.a).join('\n');
     body = '<p style="color:var(--muted);font-weight:600;margin-top:0">Words on the home landing page. Hero title fields are under Appearance.</p>' +
+      '<div class="switch-row"><span>Unlock Journey scroll story<br><small style="color:var(--muted);font-weight:600">Off shows the compact hero for everyone</small></span>' +
+      '<button type="button" class="switch' + (s.storyEnabled !== false ? ' on' : '') + '" id="set-storyEnabled" aria-label="Unlock Journey scroll story"></button></div>' +
       '<div class="form-grid">' +
       '<div class="field"><label>Hero Button 1</label><input id="set-heroCtaPrimary" value="' + esc(s.heroCtaPrimary || '') + '"></div>' +
       '<div class="field"><label>Hero Button 2</label><input id="set-heroCtaSecondary" value="' + esc(s.heroCtaSecondary || '') + '"></div>' +
@@ -2090,13 +2203,16 @@ function bindAdminSettings() {
     toast('Background: ' + (BG_EFFECTS.find(([k]) => k === state.pendingBgEffect) || [])[1] + ' — tap Save Changes');
   });
   let notify = state.adminData.settings.notifyNewOrder;
+  let storyEnabled = state.adminData.settings.storyEnabled !== false;
+  const storyBtn = $('#set-storyEnabled');
+  if (storyBtn) storyBtn.onclick = () => { storyEnabled = !storyEnabled; storyBtn.classList.toggle('on', storyEnabled); };
   const notifyBtn = $('#set-notify');
   if (notifyBtn) notifyBtn.onclick = () => { notify = !notify; notifyBtn.classList.toggle('on', notify); };
   $('#settings-form').onsubmit = async (e) => {
     e.preventDefault();
     const btn = $('#settings-save');
     btn.disabled = true; btn.textContent = 'Saving…';
-    const body = { notifyNewOrder: notify, bgEffect: state.pendingBgEffect || state.adminData.settings.bgEffect || 'code-rain' };
+    const body = { notifyNewOrder: notify, storyEnabled, bgEffect: state.pendingBgEffect || state.adminData.settings.bgEffect || 'code-rain' };
     ['storeName', 'tagline', 'supportWhatsApp', 'bkash', 'nagad', 'rocket', 'heroTitle', 'heroAccent', 'heroSub',
      'heroCtaPrimary', 'heroCtaSecondary', 'featuredHeading', 'categoriesHeading', 'whyHeading', 'howHeading',
      'flashHeading', 'shopHeading', 'faqHeading', 'finalCtaHeading', 'finalCtaText',

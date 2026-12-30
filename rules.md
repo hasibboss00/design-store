@@ -94,3 +94,12 @@ a literal reading of a rule.
 - Button micro-interactions (2026-12-30, owner video '36 Ways to Press a Button'): only fitting classic ones — press-down, arrow slide, shine, border draw, liquid fill, add-to-cart load-to-check morph, heart like-burst, copied morph, checkout error shake, delete+undo (instant, no hold), chip ripple, nav jelly, search/emblem echo ring, share split, support bell wiggle. Skipped magnetic/tilt/pixel/peel/gooey/confetti/day-night/stepper/reactions/tooltip clutter. Reduced-motion off.
 
 - Free services (2026-12-30, free-for-dev): Supabase/Neon persistent DB via env, GA4/Plausible/Sentry/Resend/Cloudinary via Admin Settings -> Free services, all off until owner adds key/ID. Secrets masked in admin, never in public API or email. SEO sitemap/robots, gzip, security headers. Keep classic simple look.
+
+- Unlock Journey homepage (2026-12-30, owner approved live): old hacker
+  hero/emblem removed. First visit = ~260vh sticky scroll story, one locked
+  app icon travels (locked -> choose -> pay -> verify/unlock -> Drive),
+  native scroll, transform/opacity only, Shop apps + Skip on first screen,
+  progress dots. Repeat visitor gets compact hero + Replay story; admin
+  Landing toggle can disable story. Then trust strip, Featured, Flash Sale,
+  Categories, All apps (search/chips/stock/sort), How it works, FAQ, footer.
+  Simple classic only; do not re-add hacker clutter.

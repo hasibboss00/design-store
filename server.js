@@ -167,6 +167,7 @@ function publicSettings(s) {
     flashHeading: s.flashHeading, shopHeading: s.shopHeading,
     faqHeading: s.faqHeading, finalCtaHeading: s.finalCtaHeading, finalCtaText: s.finalCtaText,
     faqItems: Array.isArray(s.faqItems) ? s.faqItems : [],
+    storyEnabled: s.storyEnabled !== false,
     accent: s.accent,
     bgEffect: s.bgEffect || 'code-rain',
     ...services.publicIntegrations(s),
@@ -440,6 +441,7 @@ async function api(req, res, url) {
           .slice(0, 8);
       }
       if (typeof body.notifyNewOrder === 'boolean') s.notifyNewOrder = body.notifyNewOrder;
+      if (typeof body.storyEnabled === 'boolean') s.storyEnabled = body.storyEnabled;
       // Free services: public IDs + email routing + masked secret handling.
       const cleanField = (k, max, re) => {
         if (typeof body[k] !== 'string') return;
