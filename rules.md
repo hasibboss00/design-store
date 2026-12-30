@@ -208,3 +208,12 @@ a literal reading of a rule.
   only; scroll presentation unchanged and sharp. Reduced motion
   shows everything at once; JS-off noscript keeps headline,
   sentence, link and the five nav links. Assets v37.
+
+## v38 (2026-12-30, Jan's hero copy)
+- Hero kicker is only "Premium apps" (rendered PREMIUM APPS);
+  "এক জায়গায়" removed. Hero subtext is exactly
+  "Only for Android device" (previous Bangla sentence removed
+  from the hero and noscript hero only; footer copy unchanged).
+  All other words/links/features/buying path, v37 load
+  animation, one headline/one button and 3D fan unchanged.
+  Assets v38.
