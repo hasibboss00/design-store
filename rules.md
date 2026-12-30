@@ -135,3 +135,58 @@ a literal reading of a rule.
   varied, reduced-motion respected. No hacker/code-rain/long story/
   scroll-jacking, no fake numbers/reviews/claims/prices. Drive link
   still never before admin payment confirmation.
+
+- Scroll presentation (2026-12-30, owner: everything same as the
+  reference, including how sections present while scrolling):
+  whole home is one floating rounded card on a light backdrop
+  with a calm green glow (clear on desktop, full-width calm on
+  mobile). Rhythm measured from the reference on a 240fps grid
+  (native 30fps): smooth scroll ~1.7s, hold ~0.9-1.1s, repeat;
+  hero ease-out then still; each section arrives whole in one
+  calm ease-out (~0.6s), never card-by-card stagger, spring,
+  pulse or flash. Scroll-snap proximity section stops (long
+  All-apps grid exempt, buyer never trapped, buy path on first
+  screen). Featured carousel mandatory step-and-stop; how-it-
+  works step bar grows gently on landing; final CTA is a white
+  card pressed onto the big light card; watermark footer last.
+  Reduced motion turns snap/arrival off. Assets v34.
+
+- Scroll presentation v35 (2026-12-30, Human NOT PASS v34): no
+  section fade/opacity/blur/translate reveal at all — content is
+  opaque and still from the first frame, only the page scrolls,
+  sharp at every frame like the reference; carousel steps clear
+  with no fade. Desktop home: centred serif brand title + small
+  "Premium apps" pill above one floating card on a continuous
+  light backdrop, green glow spreading under the card (no cut
+  green bands, header not separate from the scene); cart/account
+  stay reachable at the right of the title row. Mobile home is
+  full-screen edge to edge (no side margins wasted). How-it-works
+  green progress line removed; FAQ/helper copy in Bangla
+  ("যাচাই চলছে", never "Pending verification"). Proof scroll
+  video must be real recording with no frame interpolation/motion
+  blur — every frame sharp. Assets v35.
+
+## v35 + Jan's 8 directives (2026-12-30)
+- Hierarchy: first screen one headline (UNLOCK), one main button; Flash Sale is a plain text link; order headline -> one sentence -> button.
+- Grid: CSS variables, 12 columns / 24px gap / 72px margin desktop, 4 columns / 20px phone; spacing scale 4/8/16/24/48/96; G-key overlay development (localhost) only.
+- Type: one family (Hind Siliguri); Nunito only for the UNLOCK accent word; first screen 3 sizes via rem+clamp variables.
+- Colour: one calm green accent (#157f49) for main button / active state / one small detail per screen; rest neutral; no decorative gradients or coloured shadows on home.
+- Three.js glass-card fan of real app icons/images on the right (stacked below headline on mobile), lazy after text, pixel ratio <=2, pauses off-screen, static fallback without WebGL / reduced motion.
+- Headline staggered reveal once (~30ms letters, sentence, button, ~1.2s ease-out); aria-label full word, split letters aria-hidden; JS-off noscript shows headline/sentence/link.
+- Scroll-linked: backdrop dark->light by scroll position (reversible), 3 parallax layers, Featured pinned one screen while carousel steps; transform/opacity, one rAF loop, native scroll kept; reduced motion = no movement.
+- Micro-interactions: 150ms one curve variables; hover colour + arrow 2px; press scale .97; focus ring; checkout button loading -> success/error on the button.
+
+## v36 (2026-12-30, Human NOT PASS v35 — 3D hero only)
+- Glass fan rebuilt: three big rounded extruded glass cards (thickness,
+  green glass edge, bright face outline, baked sheen, soft grounding
+  shadow), fanned with depth behind the centre card. Real app icons
+  shown WHOLE (contain + padding in the texture, saturation/contrast
+  lifted so colours read true, never grey-washed or cropped); three
+  cards so no icon is half-hidden behind the centre card.
+- Camera fits the fan to its host: desktop fan fills the right half
+  balanced beside the headline (host 448px tall); mobile fan big
+  (264px), dead space removed, search title on the first screen,
+  SAMPLE calm at the fan's corner. v35 hierarchy/grid/type/colour/
+  clear-scroll unchanged. Assets v36.
+- FPS honesty: headless SwiftShader only (~17-24fps measured);
+  real GPU laptop / real phone not measured — never claim otherwise.
