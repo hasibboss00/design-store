@@ -4755,3 +4755,12 @@ body.header-scrolled .brand-pill{opacity:.85;transform:scale(.96)}
    starting on them scroll the page. */
 html:has(.home-wrap){scroll-snap-type:none}
 .home-wrap>section,.home-wrap>.light-footer{scroll-snap-align:none}
+
+/* v76 (Jan): detail Buy bar fixed at the very bottom.
+   The bar was lifted twice by --vv-offset (bottom calc
+   plus a translate), so scrolling up (toolbar returns)
+   pushed it up the screen. No vv lift on the Buy bar:
+   it stays at the bottom in both scroll directions. */
+.sticky-buy{transform:none!important;will-change:auto;
+  bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}
+@media(min-width:861px){.sticky-buy{bottom:24px!important}}
