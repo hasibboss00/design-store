@@ -103,3 +103,15 @@ a literal reading of a rule.
   Landing toggle can disable story. Then trust strip, Featured, Flash Sale,
   Categories, All apps (search/chips/stock/sort), How it works, FAQ, footer.
   Simple classic only; do not re-add hacker clutter.
+
+- Mockup match (2026-12-30, approved mockups hubuhu): header is ONLY
+  "App Store." with green dot (no bag, no tagline, no hamburger);
+  profile is plain thin white circle, no green ring. Story icon is a
+  dark charcoal generic icon (never purple/branded), thin green ring,
+  padlock badge, access_locked/access_granted. Listing has no hearts,
+  three-dots or excess dots; clean names (never snake_case/Sample:),
+  calmer darker tiles, discount badge only in Flash Sale row.
+  All-apps toolbar = search + chips on top, compact In-stock + sort.
+  Detail/checkout follow mockups. Bottom nav = translucent capsule,
+  centre Search with thin green ring, low glow, fully visible.
+  Final screenshots: screenshots/final-match/ (assets v28).

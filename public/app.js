@@ -55,37 +55,6 @@ function icon(name, size) {
   const s = size || 22;
   return '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.grid) + '</svg>';
 }
-function bagLogo(size) {
-  const s = size || 42;
-  return '<svg class="logo-bag" width="' + s + '" height="' + s + '" viewBox="0 0 64 64" aria-hidden="true">' +
-    '<defs><linearGradient id="bagG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8dff57"/><stop offset=".55" stop-color="#22c55e"/><stop offset="1" stop-color="#052e12"/></linearGradient>' +
-    '<linearGradient id="bagHi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs>' +
-    '<path d="M23 26v-5a9 9 0 0 1 18 0v5" fill="none" stroke="#39ff14" stroke-width="5" stroke-linecap="round"/>' +
-    '<path d="M12 22h40l-3.2 33.2A7 7 0 0 1 41.8 61H22.2a7 7 0 0 1-7-5.8L12 22z" fill="url(#bagG)"/>' +
-    '<path d="M12 22h40l-.8 8H12.8z" fill="url(#bagHi)"/></svg>';
-}
-function heroBagArt() {
-  return '<svg viewBox="0 0 320 260" aria-hidden="true">' +
-    '<defs>' +
-    '<linearGradient id="hb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14532d"/><stop offset=".5" stop-color="#052e12"/><stop offset="1" stop-color="#010a03"/></linearGradient>' +
-    '<linearGradient id="hbSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#03170a"/><stop offset="1" stop-color="#166534"/></linearGradient>' +
-    '<linearGradient id="ribbon" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7dff57"/><stop offset="1" stop-color="#39ff14"/></linearGradient>' +
-    '<linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-    '</defs>' +
-    '<ellipse cx="168" cy="232" rx="104" ry="16" fill="#000000" opacity=".55"/>' +
-    '<path d="M30 168 C90 224 250 226 302 128 L312 146 C252 246 84 246 20 188 Z" fill="url(#ribbon)" opacity=".95"/>' +
-    '<path d="M118 78 v-14 a34 34 0 0 1 68 0 v14" fill="none" stroke="#39ff14" stroke-width="10" stroke-linecap="round"/>' +
-    '<path d="M196 70 v-10 a30 30 0 0 1 52 10" fill="none" stroke="#22c55e" stroke-width="9" stroke-linecap="round"/>' +
-    '<path d="M84 74 h138 l14 140 a10 10 0 0 1-10 11 H98 a10 10 0 0 1-10-11 Z" fill="url(#hb)"/>' +
-    '<path d="M222 74 l34 18 -8 122 a10 10 0 0 1-10 9 h-12 Z" fill="url(#hbSide)"/>' +
-    '<path d="M84 74 h138 l3 34 H87 Z" fill="url(#gloss)"/>' +
-    '<g transform="translate(118,116) scale(3.1)" fill="none" stroke="#d8ffd2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<circle cx="8" cy="21" r="1.6"/><circle cx="19" cy="21" r="1.6"/><path d="M2.5 3h2l2.6 12.4a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21.5 7H6"/></g>' +
-    '<path d="M286 42 l3.2 8.8L298 54l-8.8 3.2L286 66l-3.2-8.8L274 54l8.8-3.2z" fill="#a6ff8f"/>' +
-    '<circle cx="52" cy="66" r="3.4" fill="#7dff57"/><circle cx="298" cy="96" r="2.6" fill="#7dff57"/>' +
-    '</svg>';
-}
-
 /* ---------- product preview art (CSS/SVG, no external images) ---------- */
 let artSeq = 0;
 function productArt(p) {
@@ -115,7 +84,7 @@ function productArt(p) {
     '<rect x="56" y="48" width="104" height="104" rx="30" fill="none" stroke="#fff" stroke-width="9"/><circle cx="108" cy="100" r="26" fill="none" stroke="#fff" stroke-width="9"/><circle cx="140" cy="68" r="7" fill="#fff"/>' +
     '<text x="182" y="98" font-family="Nunito,sans-serif" font-size="28" font-weight="900" fill="#fff">Instagram</text>' +
     '<text x="182" y="134" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#ffe3f1">Premium</text>');
-  if (art === 'logo') return wrap(defs('#041007', '#0b3d16', '#39ff14') +
+  if (art === 'logo') return wrap(defs('#041007', '#0b3d16', '#f0f0f0') +
     '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="160" cy="92" r="52" fill="none" stroke="#7dff57" stroke-width="4" stroke-dasharray="6 8"/>' +
     '<path d="M160 52l34 40-34 40-34-40z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="92" r="11" fill="#7dff57"/>' +
     '<text x="160" y="182" text-anchor="middle" font-family="Nunito,sans-serif" font-size="25" font-weight="900" fill="#fff" letter-spacing="3">PREMIUM APP</text>');
@@ -137,7 +106,7 @@ function productArt(p) {
     '<g transform="translate(122,34) scale(3.2)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></g>' +
     '<text x="160" y="168" text-anchor="middle" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#fff">APP BUNDLE</text>' +
     '<text x="160" y="194" text-anchor="middle" font-family="Nunito,sans-serif" font-size="15" font-weight="800" fill="#d9e8ff">Premium apps together</text>');
-  return wrap(defs('#041007', '#0b3d16', '#39ff14') +
+  return wrap(defs('#041007', '#0b3d16', '#f0f0f0') +
     '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="272" cy="30" r="76" fill="#fff" opacity=".14"/>' +
     '<g transform="translate(118,48) scale(3.5)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></g>' +
     '<text x="160" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-size="21" font-weight="900" fill="#fff">Premium App</text>');
@@ -145,9 +114,18 @@ function productArt(p) {
 
 
 /* ---------- bare floating app icon art (Decrypt-to-Open) ---------- */
-function monoName(p) {
-  return String(p.name || 'app').replace(/^Sample:\s*/i, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'app';
+/* Customer-facing name: clean, never snake_case, never "Sample:" */
+function displayName(p) {
+  const raw = typeof p === 'string' ? p : (p && p.name) || 'App';
+  return String(raw).replace(/^Sample:\s*/i, '').trim() || 'App';
+}
+function isSample(p){return !!(p&&(p.sample||/^Sample:/i.test(p.name||'')));}
+function sampleBadge(p){return isSample(p)?'<span class="sample-label">Sample</span>':'';}
+function cleanDetails(text) {
+  return String(text || '').replace(/\s*Sample app — replace[^.]*\./i, '').trim();
+}
+function chipLabel(name) {
+  return String(name || '').replace(/\s+Apps$/i, '').trim();
 }
 function appIconArt(p) {
   if (p.image) return '<img src="' + p.image + '" alt="" loading="lazy">';
@@ -155,27 +133,26 @@ function appIconArt(p) {
   const clean = String(p.name || 'App').replace(/^Sample:\s*/i, '');
   const letter = esc((clean.match(/[A-Za-z0-9]/) || ['A'])[0].toUpperCase());
   const styles = {
-    capcut: ['#0b1220', '#1e3a5f', '✂', '#ffffff'],
-    netflix: ['#1a0205', '#5c060d', 'N', '#ff2e3e'],
-    chatgpt: ['#04231c', '#0b5c46', '◎', '#7dffd4'],
-    spotify: ['#03170a', '#0d5c26', '♫', '#39ff6a'],
-    canva: ['#1b0b3d', '#5b2ee5', 'C', '#a8e6ff'],
-    vpn: ['#04182e', '#0b4a7a', '⛰', '#8fd0ff'],
-    youtube: ['#3d0505', '#8f0d18', '▶', '#ffffff'],
-    facebook: ['#0b5cff', '#041f57', 'f', '#ffffff'],
-    instagram: ['#d62976', '#4f5bd5', '◎', '#ffffff'],
-    bundle: ['#0b5cff', '#c2189e', '✦', '#ffffff'],
-    logo: ['#041007', '#0b3d16', '◆', '#7dff57'],
-    eid: ['#4a0e6e', '#24043d', '☾', '#ffd54f'],
+    capcut: ['#10151d', '#1a2432', '✂', '#f5f5f5'],
+    netflix: ['#160406', '#2b070b', 'N', '#e8e8e8'],
+    chatgpt: ['#0a1512', '#12241d', '◎', '#d7f5e8'],
+    spotify: ['#0a140c', '#12271a', '♫', '#d8d8d8'],
+    canva: ['#101820', '#1a2a33', 'C', '#cfe8f5'],
+    vpn: ['#0b141c', '#14242f', '⛰', '#bcd9ea'],
+    youtube: ['#180607', '#2b0d0f', '▶', '#f5f5f5'],
+    facebook: ['#0d1420', '#16233a', 'f', '#dbe7ff'],
+    instagram: ['#171019', '#241426', '◎', '#f0d9e8'],
+    bundle: ['#141414', '#1f1f1f', '✦', '#f0f0f0'],
+    logo: ['#101410', '#182018', '◆', '#e8e8e8'],
+    eid: ['#14101c', '#1e1830', '☾', '#e8d9a8'],
   };
-  const st = styles[p.art] || ['#041007', '#0b3d16', letter, '#7dff57'];
+  const st = styles[p.art] || ['#121212', '#1c1c1c', letter, '#f5f5f5'];
   return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(clean) + '">' +
-    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="' + st[0] + '"/><stop offset="1" stop-color="' + st[1] + '"/></linearGradient></defs>' +
+    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="' + st[1] + '"/><stop offset="1" stop-color="' + st[0] + '"/></linearGradient></defs>' +
     '<rect width="200" height="200" fill="url(#' + id + ')"/>' +
-    '<circle cx="176" cy="18" r="58" fill="#39ff14" opacity=".16"/><circle cx="14" cy="190" r="46" fill="#fff" opacity=".08"/>' +
-    '<rect x="14" y="14" width="172" height="172" rx="42" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>' +
-    '<text x="100" y="132" text-anchor="middle" font-family="Nunito,sans-serif" font-size="92" font-weight="900" fill="' + st[3] + '">' + st[2] + '</text></svg>';
+    '<rect x="1" y="1" width="198" height="198" rx="52" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2"/>' +
+    '<text x="100" y="130" text-anchor="middle" font-family="Nunito,sans-serif" font-size="84" font-weight="900" fill="' + st[3] + '">' + st[2] + '</text></svg>';
 }
 
 /* ---------- state ---------- */
@@ -513,47 +490,6 @@ function runFlip() {
   setTimeout(() => { clone.classList.add('flip-clone-out'); target.classList.remove('flip-target-hidden'); }, 340);
   setTimeout(() => clone.remove(), 500);
 }
-/* Origin-aware quick-actions menu */
-function closeQuickMenu() { const m = $('#quick-menu'); if (m) m.remove(); const s = $('#quick-scrim'); if (s) s.remove(); }
-function openQuickMenu(btn, p, event) {
-  closeQuickMenu();
-  const scrim = document.createElement('div'); scrim.id = 'quick-scrim';
-  const menu = document.createElement('div'); menu.id = 'quick-menu'; menu.setAttribute('role', 'menu');
-  const inCart = state.cart.includes(p.id), wished = state.wishlist.includes(p.id);
-  menu.innerHTML =
-    '<button data-qa="view">' + icon('image', 19) + 'View app</button>' +
-    (p.stock ? '<button data-qa="cart">' + icon(inCart ? 'check' : 'cart', 19) + (inCart ? 'In cart — open cart' : 'Add to cart') + '</button>' : '') +
-    '<button data-qa="wish">' + icon('heart', 19) + (wished ? 'Remove from wishlist' : 'Save to wishlist') + '</button>' +
-    '<button data-qa="share">' + icon('share', 19) + 'Share app</button>';
-  document.body.appendChild(scrim); document.body.appendChild(menu);
-  const r = btn.getBoundingClientRect();
-  const mw = 232, mh = menu.offsetHeight || 210;
-  const x = Math.min(Math.max(10, r.right - mw), window.innerWidth - mw - 10);
-  const y = Math.min(r.bottom + 8, window.innerHeight - mh - 96);
-  menu.style.left = x + 'px'; menu.style.top = Math.max(10, y) + 'px';
-  const ox = (event && event.clientX ? event.clientX : r.left + r.width / 2) - x;
-  const oy = (event && event.clientY ? event.clientY : r.top) - Math.max(10, y);
-  menu.style.transformOrigin = ox + 'px ' + oy + 'px';
-  requestAnimationFrame(() => menu.classList.add('open'));
-  scrim.onclick = closeQuickMenu;
-  $$('[data-qa]', menu).forEach((b) => b.onclick = async () => {
-    const act = b.getAttribute('data-qa');
-    if (act !== 'share') closeQuickMenu();
-    if (act === 'view') location.hash = '#/product/' + p.id;
-    else if (act === 'cart') {
-      if (state.cart.includes(p.id)) location.hash = '#/cart';
-      else { state.cart.push(p.id); saveLocal('ds_cart', state.cart); toast('Added to cart'); render(); }
-    } else if (act === 'wish') toggleWish(p.id);
-    else if (act === 'share') {
-      const shareBtn = menu.querySelector('[data-qa="share"]');
-      if (shareBtn && !REDUCED_MOTION) { shareBtn.classList.add('share-split'); await new Promise((r) => setTimeout(r, 260)); }
-      closeQuickMenu();
-      const url = location.origin + location.pathname + '#/product/' + p.id;
-      if (navigator.share) { try { await navigator.share({ title: p.name, url }); } catch (e) {} }
-      else { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); } }
-    }
-  });
-}
 function toggleWish(id, btn) {
   const idx = state.wishlist.indexOf(id);
   if (idx >= 0) {
@@ -721,33 +657,26 @@ document.addEventListener('visibilitychange', () => {
 /* ---------- chrome: header / drawer / bottom nav ---------- */
 function logoHtml() {
   const s = state.settings || {};
-  return '<a class="logo" href="#/">' + bagLogo(42) +
-    '<span><span class="logo-name">' + esc(s.storeName || 'App Store.') + '</span><br>' +
-    '<span class="logo-tag">' + esc(s.tagline || 'Unlock • Premium • Apps') + '</span></span></a>';
+  const name = String(s.storeName || 'App Store.').replace(/\.+\s*$/, '');
+  return '<a class="logo" href="#/" aria-label="' + esc(name) + '">' +
+    '<span class="logo-name">' + esc(name) + '<span class="logo-dot">.</span></span></a>';
 }
-function headerHtml(backHref) {
+function profileBtnHtml() {
+  return '<a class="top-avatar" href="#/account" aria-label="Account">' + icon('user', 22) + '</a>';
+}
+function headerHtml(backHref, opts) {
+  const o = opts || {};
   return '<header class="header"><div class="header-in">' +
     (backHref
-      ? '<a class="icon-btn" href="' + backHref + '" aria-label="Back">' + icon('chevron-left', 24) + '</a>'
-      : '<button class="icon-btn" id="drawer-btn" aria-label="Menu">' + icon('menu', 23) + '</button>') +
+      ? '<a class="icon-btn circle-btn" href="' + backHref + '" aria-label="Back">' + icon('chevron-left', 22) + '</a>'
+      : '') +
     logoHtml() + '<div class="header-spacer"></div>' +
-    (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 17) + 'Admin</a>' : '') +
-    '</div></header>' +
-    '<div class="drawer-scrim" id="drawer-scrim"></div>' +
-    '<nav class="drawer" id="drawer">' + logoHtml() +
-    drawerLink('#/', 'home', 'Home') +
-    drawerLink('#/products', 'grid', 'All Apps') +
-    drawerLink('#/products', 'image', 'Categories') +
-    drawerLink('#/products?focus=search', 'search', 'Search') +
-    drawerLink('#/orders', 'package', 'My Orders') +
-    drawerLink('#/downloads', 'download', 'My Downloads') +
-    drawerLink('#/wishlist', 'heart', 'Wishlist') +
-    drawerLink('#/support', 'message-circle', 'Support') +
-    (state.admin ? drawerLink('#/admin', 'shield', 'Admin Panel') : '') +
-    '</nav>';
-}
-function drawerLink(href, ic, label) {
-  return '<a href="' + href + '" data-drawer-link>' + icon(ic, 21) + esc(label) + '</a>';
+    (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 16) + 'Admin</a>' : '') +
+    (o.share
+      ? '<button class="icon-btn circle-btn" id="detail-share" aria-label="Share app">' +
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg></button>'
+      : profileBtnHtml()) +
+    '</div></header>';
 }
 function bottomNavHtml(active) {
   const cartCount = state.cart.length;
@@ -808,36 +737,28 @@ function bindChrome() {
     const target = a.getAttribute('href');
     if (target && location.hash === target) window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }));
-  const btn = $('#drawer-btn');
-  if (btn) {
-    const drawer = $('#drawer'), scrim = $('#drawer-scrim');
-    const close = () => { drawer.classList.remove('open'); scrim.classList.remove('open'); document.body.classList.remove('no-scroll'); };
-    btn.onclick = () => { drawer.classList.add('open'); scrim.classList.add('open'); document.body.classList.add('no-scroll'); };
-    scrim.onclick = close;
-    $$('[data-drawer-link]').forEach((a) => a.addEventListener('click', close));
-  }
 }
 function pageShell(active, inner, backHref) {
   return headerHtml(backHref) + '<main class="wrap">' + inner + footerHtml() + '</main>' + bottomNavHtml(active);
 }
 
 /* ---------- product cards ---------- */
-function cardHtml(p, idx) {
-  const wished = state.wishlist.includes(p.id);
-  const flash = !!(p.stock && discountPct(p) > 0);
-  return '<article class="app-tile rise' + (p.stock ? '' : ' is-out') + '" data-card-id="' + p.id +
-    '" style="--i:' + Math.min(idx || 0, 11) + ';--float-d:' + ((idx || 0) % 5) * 0.55 + 's">' +
-    '<a class="app-icon-link" href="#/product/' + p.id + '" aria-label="' + esc(p.name) + '">' +
+function cardHtml(p, idx, variant) {
+  const v = variant || 'grid';
+  const pct = discountPct(p);
+  const cat = categoryById(p.categoryId);
+  const showCat = v === 'featured' || v === 'flash';
+  return '<article class="app-tile app-tile-' + v + (p.stock ? '' : ' is-out') + '" data-card-id="' + p.id + '">' +
+    '<a class="app-icon-link" href="#/product/' + p.id + '" aria-label="' + esc(displayName(p)) + '">' +
     '<span class="app-icon-wrap">' +
     '<span class="app-icon">' + appIconArt(p) + '</span>' +
-    (flash ? '<span class="unlock-dot" title="Flash Sale" aria-hidden="true"></span>' : '') +
-'</span>' +
-    '<span class="app-mono-name">' + esc(monoName(p)) + '</span>' +
-    (p.stock ? '' : '<span class="app-out-label">out_of_stock</span>') +
-    '</a>' +
-    '<button class="heart-btn app-heart' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist"><span class="heart-liquid"></span>' + icon('heart', 17) + '</button>' +
-    '<button class="quick-btn app-quick" data-quick="' + p.id + '" aria-label="Quick actions">' + icon('more-vertical', 17) + '</button>' +
-    '</article>';
+    (v === 'featured' ? sampleBadge(p) : '') +
+    (v === 'flash' && pct ? '<span class="flash-badge">-' + pct + '%</span>' : '') +
+    '</span>' +
+    '<span class="app-name">' + esc(displayName(p)) + (v === 'featured' ? '' : sampleBadge(p)) + '</span>' +
+    (showCat && cat ? '<span class="app-cat">' + esc(chipLabel(cat.name)) + '</span>' : '') +
+    (p.stock ? '' : '<span class="app-out-label">Out of stock</span>') +
+    '</a></article>';
 }
 function bindCards(root) {
   $$('[data-add-cart]', root).forEach((b) => b.onclick = (e) => {
@@ -848,15 +769,6 @@ function bindCards(root) {
     const done = morphButton(b);
     setTimeout(() => { done(true); toast('Added to cart'); }, REDUCED_MOTION ? 0 : 260);
     setTimeout(render, REDUCED_MOTION ? 60 : 760);
-  });
-  $$('[data-wish]', root).forEach((b) => b.onclick = (e) => {
-    e.preventDefault();
-    toggleWish(b.getAttribute('data-wish'), b);
-  });
-  $$('[data-quick]', root).forEach((b) => b.onclick = (e) => {
-    e.preventDefault(); e.stopPropagation();
-    const p = productById(b.getAttribute('data-quick'));
-    if (p) openQuickMenu(b, p, e);
   });
   $$('.app-tile', root).forEach((tile) => {
     const link = $('.app-icon-link', tile);
@@ -908,8 +820,8 @@ function sortProducts(list, sort) {
 }
 function sortSelectHtml(id, value) {
   const opts = [
-    ['discount', 'Highest Discount First'], ['newest', 'Newest First'],
-    ['price-low', 'Price: Low to High'], ['price-high', 'Price: High to Low'],
+    ['discount', 'Discount'], ['newest', 'Newest'],
+    ['price-low', 'Price low'], ['price-high', 'Price high'],
   ];
   return '<span class="sort-pill"><select id="' + id + '" aria-label="Sort apps">' +
     opts.map(([v, l]) => '<option value="' + v + '"' + (v === value ? ' selected' : '') + '>' + l + '</option>').join('') +
@@ -918,8 +830,27 @@ function sortSelectHtml(id, value) {
 
 /* ---------- home: luxury landing + shop ---------- */
 function sectionHeadHtml(title, rightHtml) {
-  return '<div class="lux-head"><h2>' + esc(title) + '</h2><span class="lux-rule" aria-hidden="true"></span>' +
-    (rightHtml || '') + '</div>';
+  return '<div class="lux-head"><h2>' + esc(title) + '</h2>' + (rightHtml || '') + '</div>';
+}
+function seeAllHtml(href) {
+  return '<a class="view-all" href="' + (href || '#/products') + '">See All ' +
+    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>';
+}
+function toolbarHtml(prefix, query, catId, stockOnly, sort) {
+  return '<div class="shop-toolbar">' +
+    '<div class="search-bar"><span class="search-ic">' + icon('search', 19) + '</span>' +
+    '<input id="' + prefix + '-search-input" type="search" placeholder="Search apps" value="' +
+    esc(query || '') + '" aria-label="Search apps"></div>' +
+    '<div class="chips-wrap"><div class="chips" id="' + prefix + '-chips">' +
+    '<button class="chip' + (catId === 'all' ? ' active' : '') + '" data-' + prefix + '-chip="all">All</button>' +
+    state.categories.map((c) => '<button class="chip' + (catId === c.id ? ' active' : '') +
+      '" data-' + prefix + '-chip="' + c.id + '">' + esc(chipLabel(c.name)) + '</button>').join('') +
+    '</div><span class="chips-fade" aria-hidden="true"></span></div>' +
+    '<div class="toolbar-row">' +
+    '<button type="button" class="stock-toggle' + (stockOnly ? ' on' : '') + '" id="' + prefix +
+    '-stock-toggle" aria-pressed="' + !!stockOnly + '"><span class="switch-mini"></span>In stock</button>' +
+    sortSelectHtml(prefix + '-sort', sort || 'discount') +
+    '</div></div>';
 }
 function homeShopList() {
   const q = (state.homeQuery || '').toLowerCase();
@@ -932,19 +863,30 @@ function homeShopList() {
 function storyTopHtml() {
   return '<div class="story-top">' + logoHtml() +
     '<div class="top-actions">' +
-    (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 17) + 'Admin</a>' : '') +
-    '<a class="top-avatar" href="#/account" aria-label="Account">' + icon('user', 24) + '</a>' +
+    (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 16) + 'Admin</a>' : '') +
+    profileBtnHtml() +
     '</div></div>';
 }
+/* Generic dark charcoal story icon (mockup): never a branded/purple tile. */
+function storyIconHtml() {
+  return '<span class="story-app-icon">' +
+    '<span class="story-glyph glyph-play-grey"><svg viewBox="0 0 100 100" aria-hidden="true">' +
+    '<path d="M38 26 L74 50 L38 74 Z" fill="#8f8f8f"/><path d="M50 22 L82 50 L50 78 L50 64 L66 50 L50 36 Z" fill="#c9c9c9" opacity=".55"/></svg></span>' +
+    '<span class="story-glyph glyph-play-white"><svg viewBox="0 0 100 100" aria-hidden="true">' +
+    '<path d="M36 24 L72 50 L36 76 Z" fill="#ffffff"/><path d="M50 20 L84 50 L50 80 L50 64 L68 50 L50 36 Z" fill="#d9d9d9"/></svg></span>' +
+    '<span class="story-glyph glyph-open-lock">' + icon('unlock', 84) + '</span>' +
+    '<span class="story-glyph glyph-green"><svg viewBox="0 0 100 100" aria-hidden="true">' +
+    '<path d="M34 26 L62 50 L34 74 Z" fill="#ffffff"/><path d="M50 22 L80 50 L50 78 L50 62 L64 50 L50 38 Z" fill="#eaffea"/></svg></span>' +
+    '</span>';
+}
 function unlockStoryHtml(featured) {
-  const heroApp = featured[0] || state.products[0];
-  const behind = state.products.filter((p) => !heroApp || p.id !== heroApp.id).slice(0, 4);
+  const behindGlyphs = ['image', 'play', 'shield', 'zap'];
   const scenes = [
-    ['Premium apps.', 'Locked behind a paywall.'],
-    ['Choose your app.', 'Editing, streaming, VPN and AI tools.'],
-    ['Pay your way.', 'bKash · Nagad · Rocket'],
-    ['We verify your payment.', 'Then your access is unlocked.'],
-    ['Drive access unlocked.', 'Open your premium app after confirmation.'],
+    ['Premium apps<span class="logo-dot">.</span>', 'Locked behind a paywall.'],
+    ['Choose your app<span class="logo-dot">.</span>', 'Editing, streaming, VPN and AI tools.'],
+    ['Pay your<br>way<span class="logo-dot">.</span>', 'bKash · Nagad · Rocket'],
+    ['Payment confirmed<span class="logo-dot">.</span>', 'Your access is being unlocked.'],
+    ['Drive access<br>unlocked<span class="logo-dot">.</span>', 'Open your premium app after confirmation.'],
   ];
   return '<section class="unlock-story" id="unlock-story" aria-label="How App Store works">' +
     '<div class="story-sticky">' + storyTopHtml() +
@@ -954,42 +896,40 @@ function unlockStoryHtml(featured) {
       (i === 0 ? '<h1>' : '<h2>') + h + (i === 0 ? '</h1>' : '</h2>') +
       '<p>' + sub + '</p></div>').join('') + '</div>' +
     '<div class="story-stage" aria-hidden="true">' +
-      '<div class="story-behind">' + behind.map((p) =>
-        '<span class="story-behind-icon">' + appIconArt(p) + '</span>').join('') + '</div>' +
-      '<div class="story-paycard"><span class="story-paycard-chip"></span>' +
-        '<span class="story-paycard-line"></span><span class="story-paycard-line short"></span>' +
-        '<span class="story-pay-methods">bKash&nbsp;&nbsp;·&nbsp;&nbsp;Nagad&nbsp;&nbsp;·&nbsp;&nbsp;Rocket</span></div>' +
-      '<div class="story-folder">' + icon('folder', 92) + '</div>' +
+      '<div class="story-behind">' + behindGlyphs.map((g) =>
+        '<span class="story-behind-icon">' + icon(g, 34) + '</span>').join('') + '</div>' +
+      '<div class="story-paylabels"><span>bKash</span><span>Nagad</span><span>Rocket</span></div>' +
+      '<div class="story-folder">' +
+        '<svg viewBox="0 0 200 140" aria-hidden="true"><path d="M14 34 a10 10 0 0 1 10-10 h44 l14 14 h94 a10 10 0 0 1 10 10 v66 a10 10 0 0 1-10 10 H24 a10 10 0 0 1-10-10 Z" fill="rgba(16,16,16,.72)" stroke="rgba(255,255,255,.55)" stroke-width="2"/></svg>' +
+        '<span class="story-folder-lock">' + icon('unlock', 26) + '</span></div>' +
       '<div class="story-traveller" id="story-traveller">' +
-        '<span class="story-ring"></span>' +
-        '<span class="story-app-icon">' + (heroApp ? appIconArt(heroApp) :
-          '<svg viewBox="0 0 200 200"><rect width="200" height="200" fill="#111"/><text x="100" y="132" text-anchor="middle" font-family="Nunito,sans-serif" font-size="92" font-weight="900" fill="#fff">▶</text></svg>') + '</span>' +
-        '<span class="story-padlock is-locked">' + icon('lock', 22) + '</span>' +
-        '<span class="story-padlock is-open">' + icon('unlock', 22) + '</span>' +
+        '<span class="story-ring"></span>' + storyIconHtml() +
+        '<span class="story-padlock is-locked">' + icon('lock', 20) + '</span>' +
+        '<span class="story-padlock is-open">' + icon('unlock', 20) + '</span>' +
       '</div>' +
       '<span class="story-access-label" id="story-access-label">access_locked</span>' +
+      '' +
     '</div>' +
-    '<div class="story-dots" role="tablist" aria-label="Story scenes">' +
+    '<div class="story-dots" aria-label="Story scenes">' +
       scenes.map((_, i) => '<button type="button" class="story-dot' + (i === 0 ? ' active' : '') +
         '" data-story-dot="' + i + '" aria-label="Scene ' + (i + 1) + '"></button>').join('') + '</div>' +
     '<div class="story-actions">' +
-      '<a class="btn btn-neon btn-press btn-shine btn-arrow story-shop-btn" href="#shop" data-scroll-shop><span>Shop apps</span>' +
-      '<span class="btn-arrow-ic">' + icon('arrow-right', 19) + '</span></a>' +
-      '<a class="btn btn-outline-neon btn-press story-flash-btn" href="#flash-sale" data-scroll-flash>View Flash Sale</a>' +
-      '<p class="story-scroll-hint">Scroll to unlock <span aria-hidden="true">↓</span></p>' +
+      '<a class="btn btn-neon btn-press story-shop-btn" href="#shop" data-scroll-shop><span>Shop apps</span>' +
+      '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
+      '<p class="story-scroll-hint">Scroll to unlock' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></p>' +
     '</div>' +
     '</div></section>';
 }
 function compactHeroHtml(s) {
   return '<section class="compact-hero">' + storyTopHtml() +
     '<div class="compact-hero-in">' +
-    '<span class="premium-pill">' + icon('terminal', 18) + 'Premium Access</span>' +
     '<h1>Premium apps.<span class="accent">Drive access unlocked.</span></h1>' +
     '<p class="hero-sub">Pay with bKash, Nagad or Rocket. We verify, then your Drive access opens.</p>' +
     '<div class="hero-ctas">' +
-    '<a class="btn btn-neon btn-press btn-shine btn-arrow" href="#shop" data-scroll-shop><span>' +
-      esc(s.heroCtaPrimary || 'Shop apps') + '</span><span class="btn-arrow-ic">' + icon('arrow-right', 19) + '</span></a>' +
-    '<a class="btn btn-outline-neon btn-press btn-border-draw" href="#flash-sale" data-scroll-flash>View Flash Sale</a>' +
+    '<a class="btn btn-neon btn-press" href="#shop" data-scroll-shop><span>' +
+      esc(s.heroCtaPrimary || 'Shop apps') + '</span><span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
+    '<a class="btn btn-outline-neon btn-press" href="#flash-sale" data-scroll-flash>View Flash Sale</a>' +
     (s.storyEnabled !== false
       ? '<button class="btn btn-ghost-story" type="button" data-replay-story>Replay story</button>' : '') +
     '</div></div></section>';
@@ -1002,51 +942,28 @@ function homeHtml() {
   const showStory = s.storyEnabled !== false &&
     (state.storyReplay || !loadLocal('ds_story_seen', false));
   const hero = showStory ? unlockStoryHtml(featured) : compactHeroHtml(s);
-  let html = '<div class="trust-strip home-trust" data-reveal>' +
-    '<span>' + icon('wallet', 24) + 'bKash · Nagad · Rocket</span>' +
-    '<span>' + icon('shield', 24) + 'Verified access</span>' +
-    '<span>' + icon('headphones', 24) + 'WhatsApp support</span></div>';
+  let html = '';
   if (featured.length) {
-    html += '<section class="section lux-section" data-reveal>' +
-      sectionHeadHtml(s.featuredHeading || 'Featured apps',
-        '<a class="view-all" href="#/products">View all ' + icon('arrow-right', 17) + '</a>') +
-      '<div class="hrow" data-hrow>' + featured.map(cardHtml).join('') + '</div></section>';
+    html += '<section class="section lux-section" id="shop" data-reveal>' +
+      sectionHeadHtml(s.featuredHeading || 'Featured apps', seeAllHtml()) +
+      '<div class="grid featured-grid">' +
+      featured.map((prod, i) => cardHtml(prod, i, 'featured')).join('') + '</div></section>';
   }
   if (flash.length) {
     html += '<section class="section lux-section" id="flash-sale" data-reveal>' +
-      sectionHeadHtml(s.flashHeading || 'Flash Sale', sortSelectHtml('flash-sort', state.flashSort || 'discount')) +
-      '<div class="hrow" id="flash-grid" data-hrow>' + sortProducts(flash, state.flashSort || 'discount').slice(0, 8).map(cardHtml).join('') + '</div></section>';
+      '<div class="lux-head flash-head"><h2><span class="flash-bolt">' + icon('zap', 22) + '</span>' +
+      esc(s.flashHeading || 'Flash Sale') + '</h2></div>' +
+      '<div class="hrow flash-row" id="flash-grid" data-hrow>' +
+      flash.slice(0, 8).map((prod, i) => cardHtml(prod, i, 'flash')).join('') + '</div></section>';
   }
   if (state.categories.length) {
     html += '<section class="section lux-section" data-reveal="left">' +
-      sectionHeadHtml(s.categoriesHeading || 'Shop by category',
-        '<a class="view-all" href="#/products">View all ' + icon('arrow-right', 17) + '</a>') +
+      sectionHeadHtml(s.categoriesHeading || 'Shop by category', seeAllHtml()) +
       '<div class="cat-row lux-cat-row">' + state.categories.map((c) => {
-        const count = state.products.filter((p) => p.categoryId === c.id).length;
         return '<a class="cat-tile" data-reveal="zoom" href="#/products?cat=' + c.id + '"><span class="cat-icon">' + icon(c.icon || 'grid', 24) + '</span>' +
-          '<span>' + esc(c.name) + '</span>' +
-          (count ? '<small class="cat-count">' + count + (count === 1 ? ' app' : ' apps') + '</small>' : '') + '</a>';
+          '<span>' + esc(c.name) + '</span></a>';
       }).join('') + '</div></section>';
   }
-  const shopList = homeShopList();
-  const shopHeading = (!s.shopHeading || s.shopHeading === 'The full app collection')
-    ? 'All apps' : s.shopHeading;
-  html += '<section class="section lux-section" id="shop" data-reveal>' +
-    sectionHeadHtml(shopHeading, sortSelectHtml('home-sort', state.homeSort || 'discount')) +
-    '<div class="shop-toolbar"><div class="search-bar home-search"><input id="home-search-input" type="search" placeholder="Search apps..." value="' +
-    esc(state.homeQuery || '') + '" aria-label="Search apps">' +
-    '<button class="icon-btn" id="home-search-go" aria-label="Search">' + icon('search', 20) + '</button></div>' +
-    '<div class="filter-toggle-row"><span>In stock only</span>' +
-    '<button type="button" class="switch' + (state.homeStockOnly ? ' on' : '') +
-    '" id="home-stock-toggle" aria-label="Show in-stock apps only" aria-pressed="' + !!state.homeStockOnly + '"></button></div>' +
-    '<div class="chips" id="home-chips">' +
-    '<button class="chip' + ((state.homeCat || 'all') === 'all' ? ' active' : '') + '" data-home-chip="all">All</button>' +
-    state.categories.map((c) => '<button class="chip' + (state.homeCat === c.id ? ' active' : '') + '" data-home-chip="' + c.id + '">' + esc(c.name) + '</button>').join('') +
-    '</div></div>' +
-    (shopList.length
-      ? '<div class="grid" id="home-grid">' + shopList.map(cardHtml).join('') + '</div>'
-      : '<div class="panel empty"><div class="empty-icon">' + icon('search', 32) + '</div><h3>No apps found</h3><p>Try a different search or category.</p></div>') +
-    '</section>';
   const steps = [
     ['Choose and pay', 'Pick your app and pay by bKash, Nagad or Rocket Send Money.'],
     ['We verify payment', 'Enter your sender number and TrxID. Your order stays pending until payment is confirmed.'],
@@ -1085,23 +1002,31 @@ function initUnlockStory() {
   const dots = $$('[data-story-dot]', section);
   const traveller = $('#story-traveller', section);
   const behind = $('.story-behind', section);
-  const paycard = $('.story-paycard', section);
+  const paycard = $('.story-paylabels', section);
   const folder = $('.story-folder', section);
   const locked = $('.story-padlock.is-locked', section);
   const opened = $('.story-padlock.is-open', section);
   const label = $('#story-access-label', section);
   const ring = $('.story-ring', section);
   const hint = $('.story-scroll-hint', section);
-  const flashBtn = $('.story-flash-btn', section);
+  const shopBtn = $('.story-shop-btn', section);
+  const trust = $('#story-trust', section);
   const skip = $('[data-story-skip]', section);
+  const glyphGrey = $('.glyph-play-grey', section);
+  const glyphWhite = $('.glyph-play-white', section);
+  const glyphLock = $('.glyph-open-lock', section);
+  const glyphGreen = $('.glyph-green', section);
+  const appIcon = $('.story-app-icon', section);
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const lerp = (a, b, t) => a + (b - a) * t;
+  /* Mockup scenes: 1 locked charcoal, 2 chosen (white glyph, behind icons),
+     3 pay card tilted, 4 green open lock, 5 green icon over folder. */
   const KEYS = [
-    { y: 8, scale: 1, behind: 0, card: 0, folder: 0, open: 0, ring: .55 },
-    { y: -8, scale: 1.07, behind: 1, card: 0, folder: 0, open: 0, ring: .7 },
-    { y: 0, scale: .92, behind: .25, card: 1, folder: 0, open: 0, ring: .8 },
-    { y: -12, scale: 1.1, behind: 0, card: 0, folder: 0, open: 1, ring: 1 },
-    { y: 58, scale: .76, behind: 0, card: 0, folder: 1, open: 1, ring: .85 },
+    { y: 0, scale: 1, rot: 0, behind: 0, card: 0, folder: 0, open: 0, ring: .8, grey: 1, white: 0, lock: 0, green: 0, badge: 1, label: 1, trust: 0, shop: 1 },
+    { y: 0, scale: 1.04, rot: 0, behind: 1, card: 0, folder: 0, open: 0, ring: .9, grey: 0, white: 1, lock: 0, green: 0, badge: 0, label: 0, trust: 0, shop: 0 },
+    { y: -28, scale: .94, rot: 0, behind: 0, card: 1, folder: 0, open: 0, ring: .35, grey: 0, white: 1, lock: 0, green: 0, badge: 0, label: 0, trust: 1, shop: 0 },
+    { y: 0, scale: 1.02, rot: 0, behind: 0, card: 0, folder: 0, open: 1, ring: .9, grey: 0, white: 0, lock: 1, green: 0, badge: 0, label: 1, trust: 0, shop: 0 },
+    { y: 54, scale: .60, rot: 0, behind: 0, card: 0, folder: 1, open: 1, ring: 0, grey: 0, white: 0, lock: 0, green: 1, badge: 0, label: 0, trust: 0, shop: 1 },
   ];
   const apply = (p) => {
     const f = clamp01(p) * 4;
@@ -1117,32 +1042,42 @@ function initUnlockStory() {
       el.style.pointerEvents = Math.abs(d) < .5 ? 'auto' : 'none';
     });
     dots.forEach((el, idx) => el.classList.toggle('active', idx === Math.round(f)));
+    section.dataset.scene = String(Math.round(f));
     if (traveller) traveller.style.transform =
-      'translate(-50%, calc(-50% + ' + v.y.toFixed(1) + 'px)) scale(' + v.scale.toFixed(3) + ')';
+      'translate(-50%, calc(-50% + ' + v.y.toFixed(1) + 'px)) rotate(' + v.rot.toFixed(2) + 'deg) scale(' + v.scale.toFixed(3) + ')';
     if (behind) {
       behind.style.opacity = String(v.behind);
-      behind.style.transform = 'translate(-50%,-50%) scale(' + (0.92 + v.behind * 0.08).toFixed(3) + ')';
+      behind.style.transform = 'translate(-50%,-50%) scale(' + (0.94 + v.behind * 0.06).toFixed(3) + ')';
     }
     if (paycard) {
       paycard.style.opacity = String(v.card);
-      paycard.style.transform = 'translate(-50%,-50%) scaleX(' + (0.72 + v.card * 0.28).toFixed(3) + ')';
+      paycard.style.transform = 'translate(-50%,118px) scale(' + (0.96 + v.card * 0.04).toFixed(3) + ')';
     }
     if (folder) {
       folder.style.opacity = String(v.folder);
-      folder.style.transform = 'translate(-50%, 34%) scale(' + (0.85 + v.folder * 0.15).toFixed(3) + ')';
+      folder.style.transform = 'translate(-50%, 20%) scale(' + (0.92 + v.folder * 0.08).toFixed(3) + ')';
     }
-    if (locked) locked.style.opacity = String(1 - v.open);
-    if (opened) opened.style.opacity = String(v.open);
+    if (locked) locked.style.opacity = String(v.badge * (1 - v.open));
+    if (opened) opened.style.opacity = '0';
     if (ring) ring.style.opacity = String(v.ring);
-    if (label) label.textContent = v.open > .5 ? 'access_granted' : 'access_locked';
-    if (hint) hint.style.opacity = String(clamp01(1 - f * 1.6));
-    if (flashBtn) {
-      const show = f > 3.45;
-      flashBtn.style.opacity = show ? '1' : '0';
-      flashBtn.style.pointerEvents = show ? 'auto' : 'none';
-      flashBtn.style.transform = show ? 'translateY(0)' : 'translateY(10px)';
+    if (glyphGrey) glyphGrey.style.opacity = String(v.grey);
+    if (glyphWhite) glyphWhite.style.opacity = String(v.white);
+    if (glyphLock) glyphLock.style.opacity = String(v.lock);
+    if (glyphGreen) glyphGreen.style.opacity = String(v.green);
+    if (appIcon) appIcon.classList.toggle('is-green', v.green > .5);
+    if (label) {
+      label.textContent = f > 2.5 ? 'access_granted' : 'access_locked';
+      label.style.opacity = String(v.label);
+      label.classList.toggle('granted', f > 2.5);
     }
-    if (skip) skip.style.opacity = f > 3.6 ? '0' : '1';
+    if (trust) trust.style.opacity = String(v.trust);
+    if (hint) hint.style.opacity = String(clamp01(1 - f * 1.8));
+    if (shopBtn) {
+      shopBtn.style.opacity = String(v.shop);
+      shopBtn.style.pointerEvents = v.shop > .5 ? 'auto' : 'none';
+      shopBtn.style.transform = 'translateY(' + ((1 - v.shop) * 10).toFixed(1) + 'px)';
+    }
+    if (skip) { skip.style.opacity = f > 3.6 ? '0' : '1'; skip.style.pointerEvents = f > 3.6 ? 'none' : 'auto'; }
     if (p > .96) markStorySeen();
   };
   if (REDUCED_MOTION) { section.classList.add('story-reduced'); apply(0); }
@@ -1177,8 +1112,6 @@ function initUnlockStory() {
 function bindHome() {
   initUnlockStory();
   bindChrome(); bindCards(document); bindAccordions(document);
-  const sel = $('#flash-sort');
-  if (sel) sel.onchange = () => { state.flashSort = sel.value; render(); };
   const homeSort = $('#home-sort');
   if (homeSort) homeSort.onchange = () => { state.homeSort = homeSort.value; render(); };
   const stockToggle = $('#home-stock-toggle');
@@ -1206,8 +1139,6 @@ function bindHome() {
         else finish();
       }, 350);
     });
-    const go = $('#home-search-go');
-    if (go) go.onclick = () => { state.homeQuery = input.value; render(); };
   }
   $$('[data-scroll-shop]').forEach((a) => a.onclick = (e) => {
     e.preventDefault();
@@ -1238,38 +1169,23 @@ function productsHtml() {
   const page = Math.max(1, Number(q.page || 1));
   const perPage = 12;
   const inStockOnly = q.stock === '1';
-  let list = state.products.filter((p) =>
-    (!inStockOnly || p.stock) &&
-    (catId === 'all' || p.categoryId === catId) &&
-    productMatches(p, search));
+  let list = state.products.filter((prod) =>
+    (!inStockOnly || prod.stock) &&
+    (catId === 'all' || prod.categoryId === catId) &&
+    productMatches(prod, search));
   list = sortProducts(list, sort);
   const pages = Math.ceil(list.length / perPage);
   const pageItems = list.slice((page - 1) * perPage, page * perPage);
 
-  let html = '<section class="hero rise" style="margin-top:16px">' + '<div class="hero-in"><div class="hero-text">' +
-    '<h1>Our Apps</h1><p>Premium apps for you</p></div>' +
-    '<div class="hero-art">' + heroBagArt() + '</div></div></section>';
-
-  html += '<div style="margin-top:18px"><div class="search-bar' + (q.focus === 'search' ? ' search-expand' : '') + '">' +
-    '<input id="search-input" type="search" placeholder="Search apps..." value="' + esc(q.q || '') + '" aria-label="Search apps">' +
-    '<button class="icon-btn" id="search-go" aria-label="Search">' + icon('search', 20) + '</button></div>' +
-    '<div class="filter-toggle-row"><span>Show in-stock apps only</span>' +
-    '<button type="button" class="switch' + (inStockOnly ? ' on' : '') + '" id="stock-toggle" aria-label="Show in-stock apps only" aria-pressed="' + inStockOnly + '"></button></div>' +
-    '<div class="chips">' +
-    '<button class="chip' + (catId === 'all' ? ' active' : '') + '" data-chip="all">All</button>' +
-    state.categories.map((c) => '<button class="chip' + (catId === c.id ? ' active' : '') + '" data-chip="' + c.id + '">' + esc(c.name) + '</button>').join('') +
-    '</div></div>';
-
-  html += '<div class="section-head" style="margin-top:16px"><h2 style="font-size:19px">' +
-    (catId === 'all' ? 'All Apps' : esc((categoryById(catId) || {}).name || 'Apps')) +
-    ' <span style="color:var(--muted);font-size:14px">(' + list.length + ')</span></h2><div class="spacer"></div>' +
-    sortSelectHtml('products-sort', sort) + '</div>';
-
+  let html = toolbarHtml('products', q.q || '', catId, inStockOnly, sort);
+  html += sectionHeadHtml(catId === 'all' ? 'All apps' :
+    ((categoryById(catId) || {}).name || 'Apps'), catId === 'all' ? '' : seeAllHtml('#/products'));
   if (!pageItems.length) {
     html += '<div class="panel empty"><div class="empty-icon">' + icon('search', 32) + '</div>' +
       '<h3>No apps found</h3><p>Try a different search or category.</p></div>';
   } else {
-    html += '<div class="grid" id="products-grid">' + pageItems.map(cardHtml).join('') + '</div>';
+    html += '<div class="grid" id="products-grid">' +
+      pageItems.map((prod, i) => cardHtml(prod, i, 'grid')).join('') + '</div>';
   }
   if (pages > 1) {
     html += '<div class="pagination">' +
@@ -1288,7 +1204,7 @@ function productsUrl(patch) {
 }
 function bindProducts() {
   bindChrome(); bindCards(document);
-  const input = $('#search-input');
+  const input = $('#products-search-input');
   let timer = null;
   const applySearch = () => {
     const val = input.value;
@@ -1298,21 +1214,20 @@ function bindProducts() {
     const finish = () => {
       const keepFocus = document.activeElement === input;
       render();
-      if (keepFocus) { const el = $('#search-input'); el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length); }
+      if (keepFocus) { const el = $('#products-search-input'); el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length); }
     };
     if (grid && !REDUCED_MOTION && val.trim()) { grid.outerHTML = skeletonGridHtml(4); setTimeout(finish, 200); }
     else finish();
   };
   input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(applySearch, 350); });
-  $('#search-go').onclick = () => { location.hash = productsUrl({ q: input.value, page: '' }); };
   if (state.route.query.focus === 'search') setTimeout(() => input.focus({ preventScroll: true }), 60);
-  $$('[data-chip]').forEach((b) => b.onclick = () => {
+  $$('[data-products-chip]').forEach((b) => b.onclick = () => {
     const grid = $('#products-grid');
-    const go = () => { location.hash = productsUrl({ cat: b.getAttribute('data-chip'), page: '' }); };
+    const go = () => { location.hash = productsUrl({ cat: b.getAttribute('data-products-chip'), page: '' }); };
     if (grid && !REDUCED_MOTION) { grid.outerHTML = skeletonGridHtml(6); setTimeout(go, 220); }
     else go();
   });
-  const stockToggle = $('#stock-toggle');
+  const stockToggle = $('#products-stock-toggle');
   if (stockToggle) stockToggle.onclick = () => {
     const on = stockToggle.classList.toggle('on');
     stockToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -1329,49 +1244,66 @@ function detailHtml(p) {
   const related = state.products.filter((x) => x.id !== p.id && x.categoryId === p.categoryId).slice(0, 4);
   const fallbackRelated = related.length ? related : state.products.filter((x) => x.id !== p.id).slice(0, 4);
   const cat = categoryById(p.categoryId);
-  const catSlug = cat ? cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') : 'premium_apps';
+  const includeSubs = {
+    'Premium App Access': 'Full premium features unlocked',
+    'Drive Access After Payment Confirmation': 'Opens in My Downloads once verified',
+    'Support If You Face Any Problem': ((state.settings&&state.settings.supportWhatsApp)?'Help on WhatsApp if anything goes wrong':'Help if anything goes wrong'),
+  };
   let html = '<section class="detail-hero rise">' +
-    '<div class="detail-hero-glow" aria-hidden="true"></div>' +
-    '<div class="detail-hero-icon">' + appIconArt(p) + '</div>' +
-    '<button class="heart-btn detail-heart' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist"><span class="heart-liquid"></span>' + icon('heart', 21) + '</button></section>' +
-    '<p class="detail-cat-label">~/' + esc(catSlug) + '</p>' +
-    '<h1 class="detail-name">' + esc(p.name) + '</h1>' +
+    '<div class="detail-hero-icon">' + appIconArt(p) + '</div></section>' +
+     '<h1 class="detail-name">' + esc(displayName(p)) + sampleBadge(p) + '</h1>' +
+    (cat ? '<p class="detail-cat-pill"><span class="name-dot"></span>' + esc(chipLabel(cat.name)) + '</p>' : '') +
     '<div class="detail-price"><span class="price">' + taka(p.price) + '</span>' +
     (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
-    (pct ? '<span class="pill-off">-' + pct + '%</span>' : '') +
-    (p.stock ? '' : '<span class="stock-out">Out of stock</span>') + '</div>';
+    (pct ? '<span class="pill-off">SAVE ' + pct + '%</span>' : '') +
+    (p.stock ? '' : '<span class="stock-out">Out of stock</span>') + '</div>' +
+    '<p class="detail-pay-note">Pay once · Drive access after payment confirmation</p>' +
+    '<button class="detail-save' + (wished ? ' on' : '') + '" data-wish="' + p.id + '">' +
+    icon('heart', 16) + (wished ? 'Saved to wishlist' : 'Save to wishlist') + '</button>';
 
-  html += '<div style="margin-top:20px;display:grid;gap:11px">';
   if (p.includes && p.includes.length) {
-    html += accordionHtml('App Includes', '<ul class="includes" style="margin:0">' +
-      p.includes.map((i) => '<li>' + icon('check', 20) + esc(i) + '</li>').join('') + '</ul>', true);
+    html += '<section class="detail-section"><h2>What\'s Included</h2><ul class="includes-list">' +
+      p.includes.map((item) => '<li><span class="check-ring">' + icon('check', 14) + '</span>' +
+        '<span><b>' + esc(item) + '</b>' +
+        (includeSubs[item] ? '<small>' + esc(includeSubs[item]) + '</small>' : '') +
+        '</span></li>').join('') + '</ul></section>';
   }
   if (p.details) {
-    html += accordionHtml('Details', '<p class="details-text" style="margin:0">' + esc(p.details) + '</p>', !(p.includes && p.includes.length));
+    html += '<section class="detail-section"><h2>Description</h2>' +
+      '<p class="details-text">' + esc(cleanDetails(p.details)) + '</p>' +
+      '<div class="info-chips">' +
+      (cat ? '<span>' + icon('grid', 16) + esc(chipLabel(cat.name)) + '</span>' : '') +
+      '<span>' + icon('wallet', 16) + 'bKash · Nagad · Rocket</span>' +
+      '<span>' + icon('folder', 16) + 'Drive access</span></div></section>';
   }
-  html += accordionHtml('How you get access',
-    '<ul class="includes" style="margin:0">' +
-    '<li>' + icon('check', 20) + 'Pay with bKash, Nagad or Rocket at checkout.</li>' +
-    '<li>' + icon('check', 20) + 'Your order stays Pending verification until payment is confirmed.</li>' +
-    '<li>' + icon('check', 20) + 'After confirmation, the Drive access button opens in My Downloads.</li></ul>', false);
-  html += '</div>';
-  html += '<div class="secure-card">' + icon('shield', 30) +
-    '<div><b>Secure Payment</b><span>Pay with bKash, Nagad or Rocket. Drive access opens here after payment confirmation.</span></div></div>';
+  html += '<section class="detail-section"><h2>How you get access</h2><ul class="includes-list">' +
+    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>Pay your way</b><small>bKash, Nagad or Rocket Send Money</small></span></li>' +
+    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>We verify payment</b><small>Your order stays Pending verification until confirmed</small></span></li>' +
+    '<li><span class="check-ring">' + icon('check', 14) + '</span><span><b>Drive access opens</b><small>The Drive button appears in My Downloads</small></span></li>' +
+    '</ul></section>';
 
   if (fallbackRelated.length) {
-    html += '<section class="section"><div class="section-head"><h2>You may also like</h2></div>' +
-      '<div class="grid">' + fallbackRelated.map(cardHtml).join('') + '</div></section>';
+    html += '<section class="section"><div class="lux-head"><h2>You may also like</h2></div>' +
+      '<div class="grid">' + fallbackRelated.map((prod, i) => cardHtml(prod, i, 'grid')).join('') + '</div></section>';
   }
   const buyBar = '<div class="sticky-buy"><div class="sticky-buy-in">' +
     (p.stock
       ? '<button class="btn btn-ghost btn-press btn-add-morph" id="detail-add">' + icon('cart', 19) + '<span>Add to Cart</span></button>' +
-        '<button class="btn btn-primary btn-press btn-liquid" id="detail-buy"><span>Buy Now</span></button>'
+        '<button class="btn btn-primary btn-press" id="detail-buy"><span>Buy Now</span></button>'
       : '<button class="btn btn-ghost" disabled>Out of Stock</button>') +
     '</div></div>';
-  return headerHtml('#/products') + '<main class="wrap detail-wrap">' + html + footerHtml() + '</main>' + buyBar + bottomNavHtml('category');
+  return headerHtml('#/products', { share: true }) +
+    '<main class="wrap detail-wrap">' + html + footerHtml() + '</main>' + buyBar + bottomNavHtml('');
 }
 function bindDetail(p) {
   bindChrome(); bindCards(document); bindAccordions(document);
+  const shareBtn = $('#detail-share');
+  if (shareBtn) shareBtn.onclick = async () => {
+    const url = location.origin + location.pathname + '#/product/' + p.id;
+    if (navigator.share) { try { await navigator.share({ title: displayName(p), url }); } catch (e) {} }
+    else { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); } }
+  };
+  $$('[data-wish]').forEach((b) => b.onclick = () => toggleWish(b.getAttribute('data-wish'), b));
   const add = $('#detail-add'), buy = $('#detail-buy');
   if (add) add.onclick = () => {
     if (!state.cart.includes(p.id)) { state.cart.push(p.id); saveLocal('ds_cart', state.cart); }
@@ -1398,26 +1330,26 @@ function cartTotals() {
 }
 function cartHtml() {
   const { items, subtotal, total, discount } = cartTotals();
-  let html = '<h1 class="page-title">Your Cart</h1><p class="page-sub">Review your items before checkout</p>';
+  let html = '<h1 class="page-title">Cart</h1>';
   if (!items.length) {
     html += '<div class="panel empty"><div class="empty-icon">' + icon('cart', 32) + '</div>' +
       '<h3>Your cart is empty</h3><p>Add a premium app to get started.</p>' +
       '<a class="btn btn-primary" href="#/products" style="margin-top:14px">Explore Store</a></div>';
     return pageShell('cart', html);
   }
-  html += '<div class="panel" style="padding:6px 8px">' + items.map((p) =>
-    '<div class="cart-item"><a class="cart-thumb" href="#/product/' + p.id + '">' + productArt(p) + '</a>' +
-    '<div class="cart-item-main"><div class="cart-item-name">' + esc(p.name) + '</div>' +
-    '<div style="margin-top:5px"><span class="price" style="font-size:17px">' + taka(p.price) + '</span> ' +
-    (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') + '</div></div>' +
-    '<button class="trash-btn" data-remove-cart="' + p.id + '" aria-label="Remove">' + icon('trash', 20) + '</button></div>'
+  html += '<div class="cart-list">' + items.map((prod) =>
+    '<div class="cart-item"><a class="cart-thumb" href="#/product/' + prod.id + '">' + appIconArt(prod) + '</a>' +
+    '<div class="cart-item-main"><div class="cart-item-name">' + esc(displayName(prod)) + '</div>' +
+    '<div class="cart-item-price"><span class="price">' + taka(prod.price) + '</span> ' +
+    (prod.oldPrice > prod.price ? '<span class="old-price">' + taka(prod.oldPrice) + '</span>' : '') + '</div></div>' +
+    '<button class="trash-btn" data-remove-cart="' + prod.id + '" aria-label="Remove ' + esc(displayName(prod)) + '">' + icon('trash', 20) + '</button></div>'
   ).join('') + '</div>';
-  html += '<div class="panel" style="margin-top:16px">' +
+  html += '<div class="summary-box">' +
     '<div class="summary-row"><span>Subtotal</span><span>' + taka(subtotal) + '</span></div>' +
     (discount > 0 ? '<div class="summary-row"><span>Discount</span><span class="neg">-' + taka(discount) + '</span></div>' : '') +
     '<div class="summary-row total"><span>Total</span><span>' + taka(total) + '</span></div>' +
-    '<a class="btn btn-primary btn-block" href="#/checkout" style="margin-top:16px;padding:16px">Proceed to Checkout ' + icon('arrow-right', 18) + '</a>' +
-    '<a class="btn btn-ghost btn-block" href="#/products" style="margin-top:11px;padding:15px">Continue Shopping</a></div>';
+    '<a class="btn btn-primary btn-block" href="#/checkout">Proceed to Checkout ' + icon('arrow-right', 18) + '</a>' +
+    '<a class="btn btn-ghost btn-block" href="#/products">Continue Shopping</a></div>';
   return pageShell('cart', html);
 }
 function bindCart() {
@@ -1459,59 +1391,84 @@ function stepsHtml(active) {
       '<div class="step-label">' + label + '</div></div>';
   }).join('') + '</div>';
 }
+function checkoutTopHtml() {
+  return '<header class="header checkout-header"><div class="header-in">' +
+    '<a class="icon-btn circle-btn" href="#/cart" aria-label="Back to cart">' + icon('chevron-left', 22) + '</a>' +
+    '<h1 class="checkout-title">Checkout</h1>' +
+    '<span></span>' +
+    '</div></header>';
+}
 function checkoutHtml() {
   const { items, subtotal, total, discount } = cartTotals();
-  let html = '<h1 class="page-title">Checkout</h1><p class="page-sub">Complete your purchase</p>' + stepsHtml(2);
   if (!items.length) {
-    html += '<div class="panel empty"><div class="empty-icon">' + icon('cart', 32) + '</div>' +
+    const html = '<div class="panel empty"><div class="empty-icon">' + icon('cart', 32) + '</div>' +
       '<h3>Your cart is empty</h3><p>Add an app before checkout.</p>' +
       '<a class="btn btn-primary" href="#/products" style="margin-top:14px">Explore Store</a></div>';
-    return pageShell('cart', html);
+    return checkoutTopHtml() + '<main class="wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('cart');
   }
-  const s = state.settings;
+  const st = state.settings;
   const method = PAY_METHODS.find((m) => m.key === state.checkoutMethod) || PAY_METHODS[0];
-  const payNumber = s[method.key] || '';
-  const anyNumber = s.bkash || s.nagad || s.rocket;
+  const validNum=(v)=>{const d=String(v||'').replace(/\D/g,'');return d.length>=11&&!/^0+$/.test(d)&&!/x/i.test(String(v||''))?String(v).trim():'';};
+  const payNumber = validNum(st[method.key]);
+  const anyNumber = validNum(st.bkash) || validNum(st.nagad) || validNum(st.rocket);
+  const pct = subtotal > total ? Math.round((1 - total / subtotal) * 100) : 0;
 
-  html += '<div class="panel" style="margin-bottom:16px"><h3 style="margin:0 0 12px;color:var(--navy)">Your Order</h3>' +
-    items.map((p) => '<div class="summary-row"><span>' + esc(p.name) + '</span><span>' + taka(p.price) + '</span></div>').join('') +
+  let html = '<div class="order-summary">' + items.map((prod) =>
+    '<div class="order-line"><span class="order-thumb">' + appIconArt(prod) + '</span>' +
+    '<span class="order-line-main"><b>' + esc(displayName(prod)) + sampleBadge(prod) + '</b>' +
+    '<small>Drive access after confirmation</small></span>' +
+    '<span class="order-line-price"><b>' + taka(prod.price) + '</b>' +
+    (prod.oldPrice > prod.price ? '<small>' + taka(prod.oldPrice) + '</small>' : '') + '</span></div>'
+  ).join('') +
     (discount > 0 ? '<div class="summary-row"><span>Subtotal</span><span>' + taka(subtotal) + '</span></div>' +
-      '<div class="summary-row"><span>Discount</span><span class="neg">-' + taka(discount) + '</span></div>' : '') +
+      '<div class="summary-row"><span>Discount' + (pct ? ' <span class="off-pill">' + pct + '% OFF</span>' : '') +
+      '</span><span class="neg">-' + taka(discount) + '</span></div>' : '') +
     '<div class="summary-row total"><span>Total to Pay</span><span>' + taka(total) + '</span></div></div>';
 
-  html += '<form id="checkout-form" class="panel" novalidate>' +
+  html += '<form id="checkout-form" class="checkout-form" novalidate>' +
     '<div id="checkout-error"></div>' +
-    '<div class="field"><label for="co-name">Your Name</label>' +
-    '<input id="co-name" autocomplete="name" placeholder="Full name" value="' + esc(state.profile.name || '') + '"></div>' +
-    '<div class="field"><label for="co-phone">Phone / WhatsApp Number</label>' +
-    '<input id="co-phone" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX" value="' + esc(state.profile.phone || '') + '"></div>' +
-    '<div class="field"><label>Payment Method</label>' +
-    PAY_METHODS.map((m) =>
-      '<button type="button" class="pay-option' + (state.checkoutMethod === m.key ? ' selected' : '') + '" data-pay-method="' + m.key + '">' +
+    '<p class="form-label">Payment method</p>' +
+    '<div class="pay-options">' + PAY_METHODS.map((m) =>
+      '<button type="button" class="pay-option' + (state.checkoutMethod === m.key ? ' selected' : '') +
+      '" data-pay-method="' + m.key + '" aria-pressed="' + (state.checkoutMethod === m.key) + '">' +
       '<span class="pay-logo ' + m.cls + '">' + m.short + '</span>' +
-      '<span><b>' + m.label + '</b><small>Send Money</small></span><span class="radio-dot"></span></button>'
+      '<span class="pay-name">' + m.label + '</span>' +
+      '<span class="radio-dot"></span></button>'
     ).join('') + '</div>';
 
   if (!anyNumber) {
     html += '<div class="warn-box">' + icon('clock', 20) +
-      '<span>Payment numbers are not set yet. Please contact support before paying, or try again shortly.</span></div>';
+      '<span>Payment number coming soon. Ordering is paused until the store owner adds a payment number.</span></div>';
   } else if (payNumber) {
-    html += '<div class="pay-number-box"><div style="font-weight:800;color:var(--muted);font-size:13px">Send ' + taka(total) + ' to this ' + method.label + ' number (Send Money)</div>' +
-      '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px"><span class="num">' + esc(payNumber) + '</span>' +
+    html += '<div class="pay-number-box"><div class="pay-number-label">Send ' + taka(total) +
+      ' to this ' + method.label + ' number (Send Money)</div>' +
+      '<div class="pay-number-row"><span class="num">' + esc(payNumber) + '</span>' +
       '<button type="button" class="copy-btn" id="copy-pay-number">' + icon('copy', 15) + 'Copy</button></div></div>';
   } else {
     html += '<div class="warn-box">' + icon('clock', 20) +
-      '<span>The ' + method.label + ' number is not set yet. Please choose another payment method.</span></div>';
+      '<span>The ' + method.label + ' number is coming soon. Please choose another payment method.</span></div>';
   }
 
-  html += '<div class="field"><label for="co-sender">Sender Number (the number you paid from)</label>' +
-    '<input id="co-sender" inputmode="tel" placeholder="01XXXXXXXXX"></div>' +
-    '<div class="field"><label for="co-trx">Transaction ID (TrxID)</label>' +
-    '<input id="co-trx" placeholder="e.g. 9HX7K2LMNP" autocapitalize="characters"></div>' +
-    '<button class="btn btn-primary btn-block btn-press btn-arrow" id="pay-now" style="padding:16px;font-size:16.5px"><span>Pay Now</span><span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></button>' +
-    '<p style="text-align:center;color:var(--muted);font-weight:600;font-size:13.5px;margin:14px 0 2px">After you submit, your order stays <b>Pending verification</b>. Drive access opens here once payment is confirmed.</p>' +
+  html += '<p class="form-label">Payment details</p>' +
+    '<div class="field"><label for="co-sender">Sender Number</label>' +
+    '<input id="co-sender" inputmode="tel" placeholder="01XXXXXXXXX" autocomplete="tel"></div>' +
+    '<div class="field"><label for="co-trx">Transaction ID</label>' +
+    '<div class="input-with-btn"><input id="co-trx" placeholder="e.g. 9H7K2M4P8X" autocapitalize="characters">' +
+    '<button type="button" class="paste-btn" id="paste-trx">Paste</button></div></div>' +
+    '<p class="form-label">Your details</p>' +
+    '<div class="field"><label for="co-name">Full Name</label>' +
+    '<input id="co-name" autocomplete="name" placeholder="Enter your name" value="' + esc(state.profile.name || '') + '"></div>' +
+    '<div class="field"><label for="co-phone">Phone Number</label>' +
+    '<input id="co-phone" autocomplete="tel" inputmode="tel" placeholder="01XXXXXXXXX" value="' + esc(state.profile.phone || '') + '"></div>' +
+    '<ol class="checkout-trust" aria-label="How payment works">' +
+    '<li><b>1</b><span>Pay</span></li>' +
+    '<li><b>2</b><span>We verify</span></li>' +
+    '<li><b>3</b><span>Drive access opens</span></li></ol>' +
+     '<button class="btn btn-primary btn-block place-order" id="pay-now"' + (payNumber?'':' disabled aria-disabled="true"') + '>' +
+    '<span>' + (payNumber?'Place order':'Payment coming soon') + '</span>' + icon('arrow-right', 18) + '</button>' +
+    '<p class="checkout-note">After you submit, your order stays <b>Pending verification</b>. Drive access opens here once payment is confirmed.</p>' +
     '</form>';
-  return pageShell('cart', html, '#/cart');
+  return checkoutTopHtml() + '<main class="wrap checkout-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('cart');
 }
 function bindCheckout() {
   bindChrome();
@@ -1525,6 +1482,11 @@ function bindCheckout() {
     $('#co-name').value = keep.name; $('#co-phone').value = keep.phone;
     $('#co-sender').value = keep.sender; $('#co-trx').value = keep.trx;
   });
+  const pasteBtn = $('#paste-trx');
+  if (pasteBtn) pasteBtn.onclick = async () => {
+    try { const t = await navigator.clipboard.readText(); if (t) $('#co-trx').value = t.trim(); }
+    catch (e) { $('#co-trx').focus(); }
+  };
   const copyBtn = $('#copy-pay-number');
   if (copyBtn) copyBtn.onclick = () => copyWithMorph(copyBtn, state.settings[state.checkoutMethod] || '', 'Number copied');
   const form = $('#checkout-form');
@@ -1568,7 +1530,7 @@ function orderDoneHtml() {
   const o = state.lastOrder;
   if (!o) { location.hash = '#/orders'; return pageShell('account', ''); }
   const html = stepsHtml(3) +
-    '<div class="panel success-hero rise"><p class="term-label">&gt; order_received_</p><div class="success-ring">' + icon('check', 40) + '</div>' +
+    '<div class="panel success-hero rise"><div class="success-ring">' + icon('check', 40) + '</div>' +
     '<h1 style="color:var(--navy);margin:0 0 8px;font-size:24px">Order Received!</h1>' +
     '<p style="color:var(--muted);font-weight:600;margin:0 0 18px">Your payment is being verified. Once confirmed, your Drive access will open in <b>My Downloads</b>.</p>' +
     '<div class="order-code">' + esc(o.code) +
@@ -1602,14 +1564,14 @@ function orderCardHtml(o) {
     '<div style="margin-top:12px;display:grid;gap:9px">' +
     o.items.map((it) =>
       '<div style="display:flex;align-items:center;gap:11px"><span class="cart-thumb" style="width:56px;height:42px">' +
-      productArt({ image: it.image, art: it.art, name: it.name }) + '</span>' +
-      '<span style="font-weight:800;color:var(--navy);font-size:14px;flex:1">' + esc(it.name) + '</span>' +
+      appIconArt({ image: it.image, art: it.art, name: it.name }) + '</span>' +
+      '<span style="font-weight:800;color:var(--navy);font-size:14px;flex:1">' + esc(displayName(it.name)) + '</span>' +
       '<span style="font-weight:800;color:var(--muted)">' + taka(it.price) + '</span></div>'
     ).join('') + '</div>';
   if (o.status === 'confirmed') {
     html += '<p class="term-label granted">[ ACCESS GRANTED ]</p>' + o.items.filter((it) => it.driveLink).map((it) =>
       '<a class="btn drive-btn" href="' + esc(it.driveLink) + '" target="_blank" rel="noopener">' +
-      icon('download', 19) + 'Open Drive Access' + (o.items.length > 1 ? ' — ' + esc(it.name.replace(/^Sample:\s*/, '')) : '') + '</a>'
+      icon('download', 19) + 'Open Drive Access' + (o.items.length > 1 ? ' — ' + esc(displayName(it.name)) : '') + '</a>'
     ).join('');
   } else if (o.status === 'pending') {
     html += '<p style="color:var(--muted);font-weight:600;font-size:13.5px;margin:13px 0 0">Drive access will appear here after payment confirmation.</p>';
@@ -1709,7 +1671,7 @@ function wishlistHtml() {
   let html = '<h1 class="page-title">Wishlist</h1><p class="page-sub">Apps you saved for later</p>';
   if (!items.length) {
     html += '<div class="panel empty"><div class="empty-icon">' + icon('heart', 32) + '</div>' +
-      '<h3>Your wishlist is empty</h3><p>Tap the heart on any app to save it here.</p>' +
+      '<h3>Your wishlist is empty</h3><p>Save apps from their page to find them here.</p>' +
       '<a class="btn btn-primary" href="#/products" style="margin-top:14px">Explore Store</a></div>';
   } else {
     html += '<div class="grid">' + items.map(cardHtml).join('') + '</div>';
@@ -1752,7 +1714,7 @@ async function loadAdminData() {
   state.categories = state.adminData.categories;
 }
 function adminLoginHtml() {
-  return '<div class="login-wrap"><div class="login-bg-wrap">' + bgLayerHtml() + '<div class="panel" style="padding:30px 24px">' +
+  return '<div class="login-wrap"><div class="panel login-panel">' +
     '<div style="display:flex;justify-content:center;margin-bottom:8px">' + logoHtml() + '</div>' +
     '<h1 style="text-align:center;color:var(--navy);font-size:23px;margin:14px 0 4px">Admin Login</h1>' +
     '<p style="text-align:center;color:var(--muted);font-weight:600;margin:0 0 20px">Enter the admin password to continue.</p>' +
@@ -1761,7 +1723,7 @@ function adminLoginHtml() {
     '<input id="admin-password" type="password" autocomplete="current-password" placeholder="Admin password"></div>' +
     '<button class="btn btn-primary btn-block" id="login-btn" style="padding:15px">Login</button></form>' +
     '<a href="#/" style="display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center;margin-top:10px;color:var(--blue);font-weight:800">← Back to store</a>' +
-    '</div></div></div>';
+    '</div></div>';
 }
 function bindAdminLogin() {
   $('#login-form').onsubmit = async (e) => {
@@ -1866,8 +1828,8 @@ function adminOrderCardHtml(o) {
     '<div class="order-meta">Payment: <b>' + esc(o.payment.method) + '</b> • Sender ' + esc(o.payment.sender) + ' • TrxID <b>' + esc(o.payment.trxId) + '</b></div>' +
     '<div style="margin-top:10px;display:grid;gap:7px">' + o.items.map((it) =>
       '<div style="display:flex;gap:10px;align-items:center"><span class="cart-thumb" style="width:52px;height:38px">' +
-      productArt({ image: it.image, art: it.art, name: it.name }) + '</span>' +
-      '<span style="font-weight:800;color:var(--navy);font-size:14px;flex:1">' + esc(it.name) + '</span>' +
+      appIconArt({ image: it.image, art: it.art, name: it.name }) + '</span>' +
+      '<span style="font-weight:800;color:var(--navy);font-size:14px;flex:1">' + esc(displayName(it.name)) + '</span>' +
       '<span style="font-weight:800;color:var(--muted)">' + taka(it.price) + '</span></div>').join('') + '</div>' +
     '<div style="display:flex;gap:9px;margin-top:15px;flex-wrap:wrap">';
   if (o.status !== 'confirmed') {
@@ -1951,7 +1913,7 @@ function productFormHtml(p) {
     '<div class="field"><label>Price (৳)</label><input id="pf-price" type="number" min="0" inputmode="numeric" value="' + esc(p.price) + '"></div>' +
     '<div class="field"><label>Old Price (৳, for discount)</label><input id="pf-old-price" type="number" min="0" inputmode="numeric" value="' + esc(p.oldPrice || '') + '"></div>' +
     '</div>' +
-    '<div class="field"><label>App Image / Logo (optional — upload from phone)</label>' +
+    '<div class="field"><label>Real app icon / logo (upload PNG, JPG or WebP)</label><p class="field-hint">Upload the real icon here. It replaces the generic preview everywhere. Square image works best.</p>' +
     '<input id="pf-image-file" type="file" accept="image/png,image/jpeg,image/webp">' +
     (p.image ? '<div style="margin-top:10px" class="cart-thumb">' + productArt(p) + '</div>' : '') + '</div>' +
     '<div class="field"><label>Details</label><textarea id="pf-details" rows="3" placeholder="What the customer gets...">' + esc(p.details || '') + '</textarea></div>' +
@@ -2318,7 +2280,6 @@ async function render() {
     if (pageChanged || pendingScrollTop) { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); pendingScrollTop = false; }
     lastRouteKey = routeKey;
     if (bind) bind();
-    closeQuickMenu();
     initGliders();
     syncVisualViewport();
     initLiquidGlass();
