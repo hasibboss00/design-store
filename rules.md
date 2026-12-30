@@ -576,3 +576,22 @@ a literal reading of a rule.
 - Green corner wave made smaller and pushed up into the
   top-right corner, so the raised cards never sit on the
   green. Everything else unchanged. Assets v64.
+
+## v65 (2026-12-31, Jan: detail full screen, English text)
+- Product detail: floating Search slides down and hides
+  (direct landing starts hidden, no flash; leaving detail
+  it slides back up). Buy bar sits at the bottom edge;
+  detail fills the screen with icon, name, category,
+  price, save, What You Get, Details, How Access Works,
+  More Apps and Add to Cart / Buy Now.
+- All website text is English (Jan's rule for his sites):
+  home, categories, cards, steps, FAQ, detail, cart,
+  checkout, orders, support, footer, toasts. Admin-given
+  product name/details stay as the admin wrote them;
+  Bangla search synonyms stay invisible for search only.
+  Untouched Bangla default FAQ migrates to English.
+  Assets v65.
+- Back is previous page, never undo: products search /
+  category / stock toggle / sort / page replace the
+  current history entry, so back leaves the page and
+  the filter state stays exactly as it was on return.
