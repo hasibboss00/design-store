@@ -645,3 +645,12 @@ a literal reading of a rule.
   the app list all start higher with calm breathing
   room. Desktop top spacing tightened the same way.
   Assets v68.
+
+## v69 (2026-12-31, Jan: remove SAMPLE everywhere)
+- No SAMPLE label anywhere on the website: hero carousel,
+  app rows/tiles, detail, cart, checkout/order lines and
+  admin (product list and edit form) show no SAMPLE text.
+  Stored seed names/details are stripped on display
+  (displayName/cleanDetails), so no "Sample:" prefix or
+  sample note is ever visible. Layout unchanged.
+  Assets v69.
