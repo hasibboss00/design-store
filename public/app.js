@@ -40,6 +40,10 @@ const ICONS = {
   'external-link': '<path d="M15 3h6v6M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
   'more-vertical': '<circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-4.2M8.6 13.4l6.8 4.2"/>',
+  crown: '<path d="m2.5 18 1.8-9L9 12l3-6 3 6 4.7-3L21.5 18z"/><path d="M4 21h16"/>',
+  eye: '<path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/>',
+  headphones: '<path d="M4 15v-2.5a8 8 0 0 1 16 0V15"/><rect x="2.8" y="14" width="4" height="7" rx="1.8"/><rect x="17.2" y="14" width="4" height="7" rx="1.8"/><path d="M20.5 21H14"/>',
+  'chevron-down': '<path d="m6 9 6 6 6-6"/>',
   wallet: '<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
 };
 function icon(name, size) {
@@ -698,29 +702,33 @@ function homeHtml() {
   const inStock = state.products.filter((p) => p.stock);
   const flash = sortProducts(inStock.filter((p) => discountPct(p) > 0), 'discount');
   const featured = sortProducts(inStock, 'discount').slice(0, 4);
-  const heroPicks = (featured.length ? featured : state.products).slice(0, 3);
+  const heroPicks = orbitPool().slice(0, 6);
   const bundleCat = state.categories.find((c) => /bundle/i.test(c.name));
   const bundlesHref = bundleCat ? '#/products?cat=' + bundleCat.id : '#/products';
 
-  let html = '<section class="hero lux-hero rise">' + bgLayerHtml() + '<div class="hero-in"><div class="hero-text">' +
+  const hero = '<section class="home-hero hero">' + bgLayerHtml() +
+    (heroPicks.length ? heroOrbitHtml(heroPicks) : '<div class="hero-art">' + heroBagArt() + '</div>') +
+    '<div class="orbit-horizon" aria-hidden="true"></div>' +
+    '<div class="home-top">' + logoHtml() +
+    '<div class="top-actions">' +
+    (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 17) + 'Admin</a>' : '') +
+    '<a class="top-circle" href="#/products?focus=search" aria-label="Search">' + icon('search', 23) + '</a>' +
+    '<a class="top-avatar" href="#/account" aria-label="Account">' + icon('user', 24) + icon('chevron-down', 15) + '</a>' +
+    '</div></div>' +
+    '<div class="home-hero-in"><div class="hero-text">' +
+    '<span class="premium-pill">' + icon('crown', 19) + 'Premium Access</span>' +
     '<h1>' + esc(s.heroTitle) + '<span class="accent">' + esc(s.heroAccent) + '</span></h1>' +
     '<p class="hero-sub">' + esc(s.heroSub) + '</p>' +
     '<div class="hero-ctas">' +
-    '<a class="btn btn-gold" href="#shop" data-scroll-shop>' + esc(s.heroCtaPrimary || 'Shop designs') + ' ' + icon('arrow-right', 18) + '</a>' +
-    '<a class="btn btn-outline-gold" href="' + bundlesHref + '">' + esc(s.heroCtaSecondary || 'View bundles') + '</a>' +
-    '</div></div>' +
-    '<div class="hero-art lux-hero-art">' +
-    (heroPicks.length
-      ? '<div class="hero-collage">' + heroPicks.map((p, i) =>
-          '<a class="hero-card hero-card-' + i + '" href="#/product/' + p.id + '" aria-label="' + esc(p.name) + '">' + productArt(p) + '</a>').join('') + '</div>'
-      : heroBagArt()) +
-    '</div></div>' +
-    '<div class="trust-strip">' +
-    '<span>' + icon('shield', 19) + 'Drive access after payment confirmation</span>' +
-    '<span>' + icon('wallet', 19) + 'bKash · Nagad · Rocket</span>' +
-    '<span>' + icon('message-circle', 19) + 'Support when you need it</span>' +
+    '<a class="btn btn-gold" href="#shop" data-scroll-shop>' + esc(s.heroCtaPrimary || 'Shop designs') + ' ' + icon('arrow-right', 19) + '</a>' +
+    '<a class="btn btn-outline-gold" href="' + bundlesHref + '">' + icon('eye', 20) + esc(s.heroCtaSecondary || 'View bundles') + '</a>' +
+    '</div></div></div>' +
+    '<div class="trust-strip home-trust">' +
+    '<span>' + icon('shield', 30) + 'Drive access after payment confirmation</span>' +
+    '<span>' + icon('zap', 30) + 'Bkash · Nagad · Rocket</span>' +
+    '<span>' + icon('headphones', 30) + 'Support when you need it</span>' +
     '</div></section>';
-
+  let html = '';
   if (featured.length) {
     html += '<section class="section lux-section">' +
       sectionHeadHtml(s.featuredHeading || 'Featured designs',
@@ -801,9 +809,117 @@ function homeHtml() {
     html += '<div class="panel empty" style="margin-top:26px"><div class="empty-icon">' + icon('package', 32) + '</div>' +
       '<h3>No designs yet</h3><p>New premium designs are coming soon.</p></div>';
   }
-  return pageShell('home', html);
+  return hero + '<main class="wrap home-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('home');
 }
+
+/* Hero orbital system: product orbs travelling golden elliptical rings,
+   like planets in a solar system (owner reference 2026-12-30). */
+const ORBIT_RINGS = [
+  { period: 46000, dir: 1 },
+  { period: 64000, dir: 1 },
+  { period: 86000, dir: -1 },
+];
+const ORBIT_TILT = -0.42; /* -24deg, rings sweep diagonally like the reference */
+function orbitPool() {
+  /* Real catalog drives the orbit: in-stock first (biggest discount first),
+     then out-of-stock, so anything added in Admin joins the rotation. */
+  const inStock = sortProducts(state.products.filter((p) => p.stock), 'discount');
+  const rest = sortProducts(state.products.filter((p) => !p.stock), 'discount');
+  return inStock.concat(rest);
+}
+function heroOrbitHtml(picks) {
+  const stars = Array.from({ length: 70 }, (_, i) => {
+    const x = (i * 37.7 + 11) % 100, y = (i * 53.3 + 7) % 100, sz = i % 5 === 0 ? 2.4 : 1.4;
+    return '<i style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + sz + 'px;height:' + sz + 'px;animation-delay:' + (i * 0.37).toFixed(2) + 's"></i>';
+  }).join('');
+  const rings = [0, 1, 2, 3, 4, 5].map((i) => '<div class="orbit-ring orbit-ring-' + i + '" aria-hidden="true"></div>').join('') +
+    '<i class="asteroid ast-1" aria-hidden="true"></i><i class="asteroid ast-2" aria-hidden="true"></i>' +
+    '<i class="asteroid ast-3" aria-hidden="true"></i><i class="asteroid ast-4" aria-hidden="true"></i>';
+  const orbs = picks.map((p, i) => {
+    const ring = i % 3;
+    const phase = (picks.length <= 3 ? [-2.35, 2.65, -1.75] : [3.90, -2.11, -1.47, 3.06, -2.78, -3.36])[i % 6]; /* start spread down the right-side arc, like the reference */
+    return '<a class="orbit-orb orb-size-' + ring + '" data-orbit-ring="' + ring + '" data-orbit-phase="' + phase.toFixed(3) +
+      '" href="#/product/' + p.id + '" aria-label="' + esc(p.name) + '">' +
+      '<span class="orb-media">' + productArt(p) + '</span><span class="orb-gloss" aria-hidden="true"></span></a>';
+  }).join('');
+  return '<div class="hero-orbit hero-art" aria-label="Featured designs">' +
+    '<div class="orbit-stars" aria-hidden="true">' + stars + '</div>' + rings + orbs + '</div>';
+}
+let orbitRaf = null, orbitObserver = null;
+function initHeroOrbit() {
+  const box = $('.hero-orbit');
+  if (!box) return;
+  const orbs = $$('.orbit-orb', box);
+  if (!orbs.length) return;
+  const place = (t) => {
+    const w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    const cx = w * 1.20, cy = h * 0.43;
+    const ringEls = $$('.orbit-ring', box);
+    const cosT = Math.cos(ORBIT_TILT), sinT = Math.sin(ORBIT_TILT);
+    orbs.forEach((orb) => {
+      const ring = ORBIT_RINGS[Number(orb.getAttribute('data-orbit-ring')) || 0];
+      const phase = Number(orb.getAttribute('data-orbit-phase')) || 0;
+      const a = phase + (REDUCED_MOTION ? 0 : (t / ring.period) * Math.PI * 2 * ring.dir);
+      const ringEl = ringEls[Number(orb.getAttribute('data-orbit-ring')) || 0];
+      const ex = Math.cos(a) * (ringEl ? ringEl.offsetWidth / 2 : w * 0.4), ey = Math.sin(a) * (ringEl ? ringEl.offsetHeight / 2 : h * 0.3);
+      const x = cx + ex * cosT - ey * sinT;
+      const y = cy + ex * sinT + ey * cosT;
+      const depth = (Math.sin(a) + 1) / 2; /* 0 far side, 1 near side */
+      const scale = 0.86 + depth * 0.20; /* orbs stay 40-65px at 390px, reference proportion */
+      orb.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
+      orb.style.opacity = (0.78 + depth * 0.22).toFixed(2);
+      orb.style.zIndex = String(2 + Math.round(depth * 6));
+    });
+  };
+  place(performance.now());
+  if (REDUCED_MOTION) return;
+  /* More than 6 products: rotate the rest through the orbit, two orbs
+     cross-fading to the next products every 12 seconds. */
+  const pool = orbitPool();
+  if (pool.length > orbs.length) {
+    let nextIdx = orbs.length;
+    const swapTimer = setInterval(() => {
+      if (!document.body.contains(box)) { clearInterval(swapTimer); return; }
+      if (document.hidden) return;
+      [0, 3].forEach((slot, k) => {
+        const orb = orbs[slot];
+        if (!orb) return;
+        setTimeout(() => {
+          if (!document.body.contains(orb)) return;
+          const shown = new Set(orbs.map((o) => o.getAttribute('href')));
+          let p = pool[nextIdx % pool.length]; nextIdx++;
+          let guard = 0;
+          while (shown.has('#/product/' + p.id) && guard++ < pool.length) { p = pool[nextIdx % pool.length]; nextIdx++; }
+          orb.classList.add('orb-swap');
+          setTimeout(() => {
+            orb.href = '#/product/' + p.id;
+            orb.setAttribute('aria-label', p.name);
+            const media = $('.orb-media', orb);
+            if (media) media.innerHTML = productArt(p);
+            orb.classList.remove('orb-swap');
+          }, 450);
+        }, k * 900);
+      });
+    }, 12000);
+  }
+  let visible = true;
+  if ('IntersectionObserver' in window) {
+    if (orbitObserver) orbitObserver.disconnect();
+    orbitObserver = new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; }, { threshold: 0.02 });
+    orbitObserver.observe(box);
+  }
+  if (orbitRaf) cancelAnimationFrame(orbitRaf);
+  const tick = (t) => {
+    if (!document.body.contains(box)) { orbitRaf = null; return; }
+    if (visible && !document.hidden) place(t);
+    orbitRaf = requestAnimationFrame(tick);
+  };
+  orbitRaf = requestAnimationFrame(tick);
+}
+
 function bindHome() {
+  initHeroOrbit();
   bindChrome(); bindCards(document); bindAccordions(document);
   const sel = $('#flash-sort');
   if (sel) sel.onchange = () => { state.flashSort = sel.value; render(); };
