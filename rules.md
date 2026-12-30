@@ -248,3 +248,33 @@ a literal reading of a rule.
   This replaces the v37 load-time widening of the bar;
   LOCK -> UNLOCK, tight hero copy, one button, 3D fan and
   buying path unchanged. Assets v40.
+
+## v41 (2026-12-30, Jan's lock-icon hero)
+- Load animation: a lock icon first — the U glyph itself turned
+  over is the shackle (inverted U) above the lock body — then
+  the shackle flips round (180deg, ease-out, growing to full
+  size) into a straight U while the lock body fades away, then
+  NLOCK joins beside it to form UNLOCK (~1.7s; small copy/
+  button/trust last, all still by ~2.15s). Because the shackle
+  is the font's own U, the final U matches NLOCK in font, size
+  and baseline exactly. Calm, no bounce/flash/jump. This
+  replaces the v39 LOCK -> UNLOCK headline animation; tight
+  hero copy (PREMIUM APPS close above, Only for Android device
+  close below), v40 Search-only bottom bar, one button, 3D fan
+  and buying path unchanged. DOM word always UNLOCK with
+  aria-label="UNLOCK" and aria-hidden spans, so screen readers
+  read only UNLOCK, reduced motion shows UNLOCK still at once,
+  and JS failure keeps UNLOCK (never a stuck lock). Assets v41.
+
+## v42 (2026-12-30, Jan's floating Search + slow expand)
+- Search-only state: no white pill/bar behind the round Search
+  button — only the button floats (transparent background, no
+  shadow/blur, button's light ring also gone until expanded).
+- First scroll opens the bar slowly and smoothly: ~1.2s soft
+  ease widening (was ~0.65s), white bar fading in as it widens,
+  icons/labels fading in slowly from the centre out
+  (Category/Cart, then Home/Account, Search label last), no
+  jerk/bounce. No scroll = never opens, once open it stays
+  open, Search tap opens it too; reduced motion opens at once
+  with no animation. v41 lock hero and everything else
+  unchanged. Assets v42.
