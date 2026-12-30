@@ -4041,3 +4041,63 @@ body.load-anim .unlock-underline{animation-delay:2.05s}
   transform:none!important;animation:none!important}
 @media(max-width:380px){
   .bottom-nav.nav-expanded{left:8px;right:8px}}
+
+/* v56 (Jan reference: order button lock + key): black pill,
+   click -> gold lock at left, key in middle, lock slides to
+   middle and unlocks with the key (shackle opens, key turns),
+   lock slides right, dark-green "Order Placed" rises.
+   Transform/opacity only, smooth ease-out, no bounce. */
+.place-order{position:relative;overflow:hidden;border-radius:999px;
+  background:#111!important;color:#fff!important;min-height:58px}
+.place-order[disabled]{background:#262626!important;color:#8a8a8a!important}
+.place-order.order-placed-final{background:#064e3b!important;color:#fff!important}
+.place-order.order-anim{background:#111!important;color:#fff!important;cursor:wait}
+.oa-label{position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;font-weight:800;opacity:1;transform:translateY(0);
+  transition:opacity .3s ease,transform .3s ease;pointer-events:none}
+.place-order.order-anim .oa-label{opacity:0;transform:translateY(6px)}
+.oa-lock{position:absolute;top:50%;left:34px;z-index:2;line-height:0;
+  transform:translate(-50%,-50%) scale(.6);opacity:0;
+  transition:left .55s cubic-bezier(.22,.61,.21,1),transform .45s cubic-bezier(.22,.61,.21,1),opacity .3s ease}
+.place-order.order-anim .oa-lock{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.oa-shackle{transform-origin:34px 26px;transition:transform .45s cubic-bezier(.22,.61,.21,1)}
+.oa-key{position:absolute;top:50%;left:50%;z-index:1;line-height:0;
+  transform:translate(-118%,-50%) scale(.7) rotate(-14deg);opacity:0;
+  transition:transform .5s cubic-bezier(.22,.61,.21,1),opacity .3s ease}
+.place-order.oa-stage-2 .oa-key{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0deg)}
+.place-order.oa-stage-3 .oa-lock{left:50%}
+.place-order.oa-stage-3 .oa-key{transform:translate(-16%,-50%) scale(.92) rotate(38deg)}
+.place-order.oa-stage-3 .oa-shackle{transform:rotate(-38deg)}
+.place-order.oa-stage-4 .oa-lock{left:calc(100% - 34px)}
+.place-order.oa-stage-4 .oa-key{opacity:0;transform:translate(30%,-50%) scale(.8) rotate(38deg)}
+.oa-placed{position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;gap:8px;font-weight:800;color:#fff;
+  opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity .4s ease,transform .45s cubic-bezier(.22,.61,.21,1)}
+.place-order.oa-stage-5{background:#064e3b!important}
+.place-order.oa-stage-5 .oa-placed{opacity:1;transform:translateY(0)}
+.place-order.oa-stage-5 .oa-lock{opacity:0;transform:translate(-50%,-50%) scale(.8)}
+@media(prefers-reduced-motion:reduce){
+  .oa-lock,.oa-key,.oa-placed,.oa-label,.oa-shackle{transition:none!important}}
+#pay-now.order-anim{opacity:1!important;background:#111!important;color:#fff!important}
+#pay-now.oa-stage-5{background:#064e3b!important}
+.place-order .oa-placed span{flex:none}
+
+/* v57 (Human NOT PASS v56): checkout steps readable.
+   Dark text/numbers on light ground (contrast > 4.5:1),
+   third step on one line at 390px. */
+.checkout-trust{grid-template-columns:.6fr .95fr 1.6fr;gap:8px;
+  margin:28px 0 20px}
+.checkout-trust li{color:#1c1c18!important;font-weight:800;
+  font-size:13.5px;line-height:1.25;gap:7px;justify-content:flex-start;
+  white-space:nowrap}
+.checkout-trust li:nth-child(2){justify-content:center}
+.checkout-trust li:nth-child(3){justify-content:flex-end}
+.checkout-trust li b{width:26px;height:26px;background:#157f49;
+  border:0;color:#fff!important;font-size:13px;font-weight:900;
+  box-shadow:0 6px 14px rgba(21,127,73,.28)}
+.checkout-trust li span{white-space:nowrap}
+@media(max-width:360px){
+  .checkout-trust{gap:6px}
+  .checkout-trust li{font-size:12.5px;gap:5px}
+  .checkout-trust li b{width:23px;height:23px;font-size:12px}}

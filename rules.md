@@ -455,3 +455,25 @@ a literal reading of a rule.
   Measured 390x844: bar x12 y760 w366 h68, bottom gap 16px
   on every tab, even with a simulated 56px viewport offset.
   Assets v55.
+
+## v56 (2026-12-31, Jan reference: order button lock + key)
+- Checkout Place order is a black pill. Click: label fades,
+  gold lock appears at left, key appears in the middle, lock
+  slides to the middle and unlocks with the key (shackle
+  opens, key turns), lock slides right, dark-green
+  "Order Placed" rises — reference timing/easing, transform
+  and opacity only, no bounce.
+- The unlock stage holds until the real order API answers:
+  success completes the sequence then goes to order-done;
+  failure reverts the button and shows the error (never a
+  false Order Placed). Double submit blocked while running.
+  Payment-number rule unchanged (button stays disabled with
+  no valid number). Reduced motion: direct result.
+  Assets v56.
+
+## v57 (2026-12-31, Human NOT PASS v56: checkout steps)
+- Checkout steps above the order button (1 Pay / 2 We
+  verify / 3 Drive access opens) are dark and readable:
+  #1c1c18 text, white numbers in green circles, contrast
+  above 4.5:1; third step stays on one line at 390px.
+  Order button animation unchanged. Assets v57.
