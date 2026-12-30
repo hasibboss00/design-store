@@ -663,14 +663,15 @@ function headerHtml(backHref, opts) {
       : cartBtnHtml() + profileBtnHtml()) +
     '</div></header>';
 }
-/* v40 (Jan): bottom bar loads as ONLY the round Search icon in
-   the centre. It never opens on a timer — the first real scroll
-   widens it from Search into the full
-   Home/Category/Search/Cart/Account bar, calm ease-out, and
-   once open it stays open (scrolling back up never re-collapses
-   it). Tapping Search also opens it so nobody is trapped.
-   Reduced motion: opens at once on scroll, no animation.
-   JS failure: noscript nav in index.html shows all five. */
+/* v40+v42 (Jan): bottom bar loads as ONLY the round Search
+   button floating in the centre — no white pill/bar behind it.
+   It never opens on a timer — the first real scroll widens it
+   slowly (~1.2s, soft ease, icons/labels fading in from the
+   centre out) into the full Home/Category/Search/Cart/Account
+   bar, and once open it stays open (scrolling back up never
+   re-collapses it). Tapping Search also opens it so nobody is
+   trapped. Reduced motion: opens at once on scroll, no
+   animation. JS failure: noscript nav shows all five. */
 let bottomNavExpanded = false;
 let bottomNavScrollBound = false;
 function expandBottomNav() {
@@ -890,8 +891,13 @@ function lightHeroHtml(flash, featured) {
     '<div class="hero-grid"><div class="hero-copy">' +
     '<p class="hero-kicker">Premium apps</p>' +
     '<h1 class="unlock-word" id="unlock-word" aria-label="UNLOCK">' +
-    '<span class="unlock-un" aria-hidden="true">UN</span>' +
-    '<span class="unlock-lock" aria-hidden="true">LOCK</span></h1>' +
+    '<span class="unlock-u" aria-hidden="true">' +
+    '<span class="unlock-u-letter">U</span>' +
+    '<svg class="lock-body" viewBox="0 0 100 68" aria-hidden="true" focusable="false">' +
+    '<rect x="4" y="4" width="92" height="60" rx="14"></rect>' +
+    '<circle class="lock-keyhole" cx="50" cy="29" r="9"></circle>' +
+    '<path class="lock-keyhole" d="M45.5 34h9l3 16H42.5z"></path></svg></span>' +
+    '<span class="unlock-nlock" aria-hidden="true">NLOCK</span></h1>' +
     '<p class="hero-sub-bn hero-reveal-2">Only for Android device</p>' +
     '<div class="hero-ctas hero-reveal-3">' +
     '<a class="btn btn-main btn-press" href="#shop" data-scroll-shop><span>অ্যাপ দেখুন</span>' +
@@ -973,31 +979,30 @@ function homeHtml() {
 }
 
 
-/* v37 load animation (Jan's reference, 240fps grid): card + fan
-   already present; bottom-nav pill widens from a small centred
-   pill (~0-0.8s, items fade in, Search last); small
-   copy/button/trust fade last, all still by ~1.8s.
-   v39: headline starts as LOCK, then UN joins on the left and
-   LOCK slides calmly right into place — UNLOCK by ~1.0s.
-   Ease-out only, no spring/bounce/flash. Plays once on first
-   home render; class removed after so re-renders never replay.
-   The DOM word is always UNLOCK (aria-label too, spans
-   aria-hidden), so reduced motion / JS failure shows UNLOCK. */
+/* v41 load animation (Jan): a lock icon first — the U glyph
+   itself turned over is the shackle (inverted U) above the lock
+   body — then the shackle flips round into a straight U while
+   the body fades away, then NLOCK joins it to form UNLOCK.
+   Because the shackle IS the font's U, the final U matches the
+   other letters exactly. Small copy/button/trust fade last,
+   all still by ~2.15s. Ease-out only, no bounce/flash. Plays
+   once on first home render; class removed after so re-renders
+   never replay. The DOM word is always UNLOCK (aria-label too,
+   spans aria-hidden), so reduced motion / JS failure shows
+   UNLOCK still, never a stuck lock. */
 let heroRevealed = false;
 function initHeroReveal() {
   const h = $('#unlock-word');
   if (!h || heroRevealed || REDUCED_MOTION) return;
   heroRevealed = true;
-  const un = h.querySelector('.unlock-un');
-  if (un && un.offsetWidth) h.style.setProperty('--un-w', un.offsetWidth + 'px');
   document.body.classList.add('load-anim');
-  setTimeout(() => document.body.classList.remove('load-anim'), 2000);
+  setTimeout(() => document.body.classList.remove('load-anim'), 2500);
 }
 /* v35 directive 5: Three.js loads after the text, home only. */
 function initHero3d() {
   const host = $('#hero-3d');
   if (!host || REDUCED_MOTION) return;
-  const load = () => import('/hero3d.js?v=40').catch(() => {});
+  const load = () => import('/hero3d.js?v=42').catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1200 });
   else setTimeout(load, 350);
 }
