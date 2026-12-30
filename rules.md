@@ -611,3 +611,27 @@ a literal reading of a rule.
   descending sweep, order unlock = sparkle arpeggio,
   order success = warm bell chime, error = low descending
   buzz. Assets v66.
+
+## v67 (2026-12-31, Jan: apply every taught button animation)
+- Reel 15 UI effects all live on the light theme: shared-element
+  story morph, skeleton handoff, search expand + smoked-glass
+  live-search chip (result count), tap-pill glide remembered
+  across re-renders (elastic stretch), directional tab/view
+  slide, accordion reveal, toast swipe & stack, undo countdown
+  ring, button-to-progress success/error morph, liquid heart,
+  copy-to-check morph + copy chip, parallax header collapse
+  (hero copy drift + compact solid header), origin-aware share
+  menu + modal sheet, toggle squash, staggered list entry.
+- Smoked-glass: live-search chip, cart +1 float absorbed into
+  the header cart with badge pop/glow, copy chip, share bloom,
+  elastic buttons everywhere, order lock slides to confirm
+  (v56 unchanged). 36-ways layer: press .97, arrow slide 2px,
+  shine (primary), border draw (ghost), liquid fill (black
+  CTA), heart burst, error shake, delete wiggle + instant
+  remove/undo, chip ripple, Search jelly + echo ring, share
+  split/bloom, support bell wiggle. ChatGPT-card absorb on
+  category tiles + cart; word-roll of category names under
+  Categories (active sharp + green dot, neighbours blurred).
+- Find Order / admin Login / Settings save use the button
+  progress morph with error shake. Reduced motion: all of it
+  still. Assets v67.
