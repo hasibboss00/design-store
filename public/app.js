@@ -325,7 +325,7 @@ function undoToast(msg, onUndo) {
   el.innerHTML = '<span class="undo-msg">' + esc(msg) + '</span>' +
     '<button class="undo-btn" id="undo-btn"><svg class="undo-ring" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">' +
     '<circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2.6"/>' +
-    '<circle class="undo-ring-bar" cx="12" cy="12" r="9" fill="none" stroke="#39ff14" stroke-width="2.6" stroke-linecap="round" ' +
+    '<circle class="undo-ring-bar" cx="12" cy="12" r="9" fill="none" stroke="#57c96b" stroke-width="2.6" stroke-linecap="round" ' +
     'stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0"/></svg>Undo</button>';
   document.body.appendChild(el);
   requestAnimationFrame(() => {
@@ -431,10 +431,10 @@ function startOrderAnim(btn) {
 async function copyWithMorph(btn, text, toastMsg) {
   try { await navigator.clipboard.writeText(text); } catch (e) { toast(text); return; }
   const original = btn.innerHTML;
-  btn.classList.add('copied');
+  btn.classList.add('copied','copy-chip-pop');
   btn.innerHTML = icon('check', 15) + 'Copied';
   if (toastMsg) toast(toastMsg);
-  setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = original; }, 1800);
+  setTimeout(() => { btn.classList.remove('copied','copy-chip-pop'); btn.innerHTML = original; }, 1800);
 }
 /* Skeleton handoff */
 function skeletonGridHtml(n) {
@@ -447,18 +447,83 @@ function bootLoaderHtml() {
     '<div class="boot-core"><p class="boot-logo">App Store<span>.</span></p>' +
     '<div class="boot-bar" aria-hidden="true"><span></span></div></div></div>';
 }
-/* Tap-pill glide: elastic highlight that stretches to the new selection */
+/* Tap-pill glide: elastic highlight that stretches to the new
+   selection. Position is remembered across re-renders, so the
+   pill visibly glides from the old chip/tab to the new one
+   instead of appearing already there. */
+const pillMemory = {};
+let pendingTabDirection = 0; /* directional tab slide */
+function noteTabDirection(clicked) {
+  if (!clicked || !clicked.parentElement) return;
+  const sibs = [...clicked.parentElement.children].filter((el) =>
+    el.matches && el.matches('.chip,.tab,[data-order-filter],[data-settings-tab],[data-admin-view],[data-chart-days]'));
+  const prev = sibs.findIndex((el) => el.classList.contains('active'));
+  const next = sibs.indexOf(clicked);
+  if (prev >= 0 && next >= 0 && prev !== next)
+    pendingTabDirection = next > prev ? 1 : -1;
+}
 function glidePill(container, activeEl, pillClass) {
   if (!container || !activeEl) return;
   let pill = $('.' + pillClass, container);
   if (!pill) { pill = document.createElement('span'); pill.className = pillClass; container.prepend(pill); }
-  const place = () => {
-    pill.style.width = activeEl.offsetWidth + 'px';
-    pill.style.height = activeEl.offsetHeight + 'px';
-    pill.style.transform = 'translate(' + activeEl.offsetLeft + 'px,' + activeEl.offsetTop + 'px)';
+  const key = pillClass + ':' + (container.id || container.className);
+  const from = pillMemory[key];
+  const to = { x: activeEl.offsetLeft, y: activeEl.offsetTop,
+    w: activeEl.offsetWidth, h: activeEl.offsetHeight };
+  pillMemory[key] = to;
+  if (from && !REDUCED_MOTION &&
+      (Math.abs(from.x - to.x) > 2 || Math.abs(from.w - to.w) > 2)) {
+    pill.style.transition = 'none';
+    pill.style.width = from.w + 'px'; pill.style.height = from.h + 'px';
+    pill.style.transform = 'translate(' + from.x + 'px,' + from.y + 'px)';
     pill.classList.add('ready');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      pill.style.transition = '';
+      pill.style.width = to.w + 'px'; pill.style.height = to.h + 'px';
+      pill.style.transform = 'translate(' + to.x + 'px,' + to.y + 'px)';
+    }));
+    return;
+  }
+  requestAnimationFrame(() => {
+    pill.style.width = to.w + 'px'; pill.style.height = to.h + 'px';
+    pill.style.transform = 'translate(' + to.x + 'px,' + to.y + 'px)';
+    pill.classList.add('ready');
+  });
+}
+/* ChatGPT-card absorb + smoked-glass cart +1: a chip emerges
+   from the Add button, floats up and is absorbed into the
+   header cart (badge pops with a green glow); on detail,
+   where the header shows Share, it rises from the buy bar. */
+function flyCartPlus(sourceBtn) {
+  if (REDUCED_MOTION || !sourceBtn) return;
+  const r = sourceBtn.getBoundingClientRect();
+  const chip = document.createElement('span');
+  chip.className = 'cart-plus-one'; chip.textContent = '+1';
+  chip.setAttribute('aria-hidden', 'true');
+  chip.style.left = (r.left + r.width / 2) + 'px';
+  chip.style.top = r.top + 'px';
+  document.body.appendChild(chip);
+  const cart = $('.top-cart');
+  const t = cart ? cart.getBoundingClientRect() : null;
+  const dx = t ? (t.left + t.width / 2) - (r.left + r.width / 2) : 0;
+  const dy = t ? (t.top + t.height / 2) - r.top : -72;
+  const anim = chip.animate([
+    { transform: 'translate(-50%,0) scale(.6)', opacity: 0 },
+    { transform: 'translate(-50%,-26px) scale(1.08)', opacity: 1, offset: .28 },
+    { transform: 'translate(calc(-50% + ' + (dx * .55) + 'px),' +
+        (dy * .55 - 34) + 'px) scale(1)', opacity: 1, offset: .62 },
+    { transform: 'translate(calc(-50% + ' + dx + 'px),' + dy + 'px) scale(.45)',
+      opacity: t ? .9 : 0 },
+  ], { duration: 820, easing: 'cubic-bezier(.22,.9,.26,1)', fill: 'both' });
+  const done = () => {
+    chip.remove();
+    if (cart) {
+      cart.classList.remove('cart-absorb'); void cart.offsetWidth;
+      cart.classList.add('cart-absorb');
+      setTimeout(() => cart.classList.remove('cart-absorb'), 560);
+    }
   };
-  requestAnimationFrame(place);
+  anim.onfinish = done; setTimeout(done, 820);
 }
 function initGliders() {
   $$('.chips, .filter-row, .tabs').forEach((box) => {
@@ -674,7 +739,7 @@ function runFlip() {
     clone.remove(); veil.remove();
   };
   anim.onfinish = done;
-  setTimeout(done, 700); /* never leave a stuck clone */
+  setTimeout(done, 880); /* never leave a stuck clone */
 }
 function toggleWish(id, btn) {
   const idx = state.wishlist.indexOf(id);
@@ -717,8 +782,17 @@ function bindAccordions(root) {
     head.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 }
+let lastPointerAt = null;
+document.addEventListener('pointerdown', (e) => {
+  lastPointerAt = { x: e.clientX, y: e.clientY };
+}, { passive: true });
 function openModal(html) {
-  $('#modal-root').innerHTML = '<div class="modal-scrim" data-close-modal><div class="modal" role="dialog">' + html + '</div></div>';
+  /* origin-aware: the sheet grows from the tapped button */
+  const ox = lastPointerAt ? lastPointerAt.x : innerWidth / 2;
+  const oy = lastPointerAt ? lastPointerAt.y : innerHeight / 2;
+  $('#modal-root').innerHTML = '<div class="modal-scrim" data-close-modal>' +
+    '<div class="modal modal-origin" role="dialog" style="--ox:' + ox +
+    'px;--oy:' + oy + 'px">' + html + '</div></div>';
   $('.modal-scrim').addEventListener('click', (e) => { if (e.target.classList.contains('modal-scrim')) closeModal(); });
 }
 function closeModal() { $('#modal-root').innerHTML = ''; }
@@ -976,10 +1050,28 @@ function addRipple(el, e) {
   setTimeout(() => rip.remove(), 520);
 }
 function bindMicroInteractions(root) {
-  $$('.chip, .tab', root || document).forEach((el) => {
+  $$('.chip, .tab, .page-btn, .pay-option, .small-btn, .range-toggle button',
+    root || document).forEach((el) => {
     if (el.dataset.microBound) return; el.dataset.microBound = '1';
     el.addEventListener('pointerdown', (e) => addRipple(el, e));
+    el.addEventListener('click', () => noteTabDirection(el));
   });
+  $$('[data-admin-view]', root || document).forEach((el) => {
+    if (el.dataset.dirBound) return; el.dataset.dirBound = '1';
+    el.addEventListener('click', () => noteTabDirection(el));
+  });
+  const searchBtn = $('.bottom-nav .nav-item-search', root || document);
+  if (searchBtn && !searchBtn.dataset.jellyBound) {
+    searchBtn.dataset.jellyBound = '1';
+    searchBtn.addEventListener('pointerdown', () => {
+      if (REDUCED_MOTION) return;
+      const disc = $('.nav-search', searchBtn);
+      if (!disc) return;
+      disc.classList.remove('nav-jelly','echo-ring'); void disc.offsetWidth;
+      disc.classList.add('nav-jelly','echo-ring');
+      setTimeout(() => disc.classList.remove('nav-jelly','echo-ring'), 620);
+    });
+  }
 }
 function bindChrome() {
   bindMicroInteractions(document);
@@ -1002,7 +1094,7 @@ function cardHtml(p, idx, variant) {
      small icon left, name + category middle, price right.
      No more two big cards side by side. */
   if (v === 'grid') {
-    return '<article class="app-tile app-card app-row' + (p.stock ? '' : ' is-out') + '" data-card-id="' + p.id + '">' +
+    return '<article class="app-tile app-card app-row' + (p.stock ? '' : ' is-out') + '" style="--i:' + Math.min(idx || 0, 8) + '" data-card-id="' + p.id + '">' +
       '<a class="app-icon-link app-row-link" href="#/product/' + p.id + '" aria-label="' + esc(displayName(p)) + '">' +
       '<span class="app-icon-wrap"><span class="app-icon">' + appIconArt(p) + '</span></span>' +
       '<span class="app-row-main">' +
@@ -1018,7 +1110,7 @@ function cardHtml(p, idx, variant) {
       sampleBadge(p) +
       '</span></a></article>';
   }
-  return '<article class="app-tile app-card app-tile-' + v + (p.stock ? '' : ' is-out') + '" data-card-id="' + p.id + '">' +
+  return '<article class="app-tile app-card app-tile-' + v + (p.stock ? '' : ' is-out') + '" style="--i:' + Math.min(idx || 0, 8) + '" data-card-id="' + p.id + '">' +
     '<a class="app-icon-link" href="#/product/' + p.id + '" aria-label="' + esc(displayName(p)) + '">' +
     '<span class="app-card-top"><span class="app-icon-wrap">' +
     '<span class="app-icon">' + appIconArt(p) + '</span>' +
@@ -1039,7 +1131,7 @@ function bindCards(root) {
     const id = b.getAttribute('data-add-cart');
     if (state.cart.includes(id)) { location.hash = '#/cart'; return; }
     state.cart.push(id); saveLocal('ds_cart', state.cart);
-    playSfx('cart');
+    playSfx('cart'); flyCartPlus(b);
     const done = morphButton(b);
     setTimeout(() => { done(true); toast('Added to cart'); }, REDUCED_MOTION ? 0 : 260);
     setTimeout(render, REDUCED_MOTION ? 60 : 760);
@@ -1110,11 +1202,15 @@ function seeAllHtml(href) {
   return '<a class="view-all" href="' + (href || '#/products') + '">See All ' +
     '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>';
 }
-function toolbarHtml(prefix, query, catId, stockOnly, sort) {
+function toolbarHtml(prefix, query, catId, stockOnly, sort, resultCount) {
   return '<div class="shop-toolbar">' +
     '<div class="search-bar"><span class="search-ic">' + icon('search', 19) + '</span>' +
     '<input id="' + prefix + '-search-input" type="search" placeholder="Search apps" value="' +
-    esc(query || '') + '" aria-label="Search apps"></div>' +
+    esc(query || '') + '" aria-label="Search apps">' +
+    '<span class="live-search-chip' + (query ? ' show' : '') + '" id="' + prefix +
+    '-live-chip" aria-hidden="true"><span class="live-dot"></span>' +
+    (query && resultCount != null ? resultCount + ' found' : 'Live') +
+    '</span></div>' +
     '<div class="chips-wrap"><div class="chips" id="' + prefix + '-chips">' +
     '<button class="chip' + (catId === 'all' ? ' active' : '') + '" data-' + prefix + '-chip="all">All</button>' +
     state.categories.map((c) => '<button class="chip' + (catId === c.id ? ' active' : '') +
@@ -1209,8 +1305,19 @@ function categoryIcon(name) {
 }
 function homeCategoriesHtml() {
   if (!state.categories.length) return '';
+  /* word-roll (Jan's approved style): category names roll
+     vertically, active sharp with a green dot, neighbours
+     blurred grey. Reduced motion shows the first name. */
+  const names = state.categories.map((c) => chipLabel(c.name));
+  const roll = names.length > 1 && !REDUCED_MOTION
+    ? '<span class="word-roll" aria-hidden="true"><span class="word-roll-track">' +
+      names.concat(names[0]).map((n) =>
+        '<span class="word-roll-word"><span class="word-roll-dot"></span>' +
+        esc(n) + '</span>').join('') + '</span></span>'
+    : '<span class="word-roll-static">' + esc(names[0] || '') + '</span>';
   return '<section class="section light-section" id="home-categories" data-reveal>' +
-    '<div class="lux-head"><h2>Categories</h2><p class="section-sub">Choose the type you need</p></div>' +
+    '<div class="lux-head"><h2>Categories</h2><p class="section-sub">Choose the type you need · ' +
+    roll + '</p></div>' +
     '<div class="home-cat-grid">' +
     state.categories.map((c) => {
       const count = state.products.filter((p) => p.categoryId === c.id).length;
@@ -1529,6 +1636,13 @@ function initScrollLinked() {
     if (bg) bg.style.transform = 'translateY(' + (window.scrollY * 0.12).toFixed(1) + 'px)';
     const fg = $('#hero-carousel');
     if (fg && window.scrollY < vh) fg.style.transform = 'translateY(' + (window.scrollY * -0.06).toFixed(1) + 'px)';
+    /* parallax header collapse: hero copy drifts slower and
+       settles as the solid header takes over (sharp, no blur) */
+    const heroCopy = $('.hero-copy');
+    if (heroCopy && window.scrollY < vh) {
+      heroCopy.style.transform = 'translateY(' + (window.scrollY * 0.08).toFixed(1) + 'px)';
+      heroCopy.style.opacity = String(1 - Math.min(.32, window.scrollY / vh * .32));
+    }
     updateGridStagger(vh);
     const pin = $('#featured-pin'), car = $('#featured-carousel');
     if (pin && car) {
@@ -1561,8 +1675,37 @@ function initGridOverlay() {
     document.body.appendChild(ov);
   });
 }
+let wordRollTimer = null;
+function initWordRoll() {
+  clearInterval(wordRollTimer); wordRollTimer = null;
+  const track = $('.word-roll-track');
+  if (!track || REDUCED_MOTION) return;
+  const words = $$('.word-roll-word', track);
+  if (words.length < 3) return;
+  let i = 0;
+  const show = () => {
+    track.style.transform = 'translateY(' + (6 - i * 24) + 'px)';
+    words.forEach((w, j) => {
+      w.classList.toggle('active', j === i);
+      w.classList.toggle('near', Math.abs(j - i) === 1);
+    });
+  };
+  show();
+  wordRollTimer = setInterval(() => {
+    if (!document.body.contains(track)) { clearInterval(wordRollTimer); return; }
+    i += 1;
+    track.style.transition = 'transform .55s cubic-bezier(.22,.9,.26,1)';
+    show();
+    if (i === words.length - 1) {
+      setTimeout(() => {
+        track.style.transition = 'none'; i = 0; show();
+      }, 580);
+    }
+  }, 1700);
+}
 function bindHome() {
   bindChrome(); bindCards(document); bindAccordions(document);
+  initWordRoll();
   initHeroReveal(); initHeroCarousel(); assignGridLag(); initScrollLinked(); initGridOverlay();
   const homeSort = $('#home-sort');
   if (homeSort) homeSort.onchange = () => { state.homeSort = homeSort.value; render(); };
@@ -1635,7 +1778,7 @@ function productsHtml() {
   const pages = Math.ceil(list.length / perPage);
   const pageItems = list.slice((page - 1) * perPage, page * perPage);
 
-  let html = toolbarHtml('products', q.q || '', catId, inStockOnly, sort);
+  let html = toolbarHtml('products', q.q || '', catId, inStockOnly, sort, list.length);
   html += sectionHeadHtml(catId === 'all' ? 'All apps' :
     ((categoryById(catId) || {}).name || 'Apps'), catId === 'all' ? '' : seeAllHtml('#/products'));
   if (!pageItems.length) {
@@ -1692,7 +1835,20 @@ function bindProducts() {
     if (grid && !REDUCED_MOTION && val.trim()) { grid.outerHTML = skeletonGridHtml(4); setTimeout(finish, 200); }
     else finish();
   };
-  input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(applySearch, 350); });
+  input.addEventListener('input', () => {
+    const chip = $('#products-live-chip');
+    if (chip) {
+      chip.classList.toggle('show', !!input.value.trim());
+      chip.innerHTML = '<span class="live-dot"></span>Live';
+    }
+    clearTimeout(timer); timer = setTimeout(applySearch, 350);
+  });
+  const searchBar = input.closest('.search-bar');
+  if (searchBar) {
+    if (state.route.query.focus === 'search') searchBar.classList.add('search-expand');
+    input.addEventListener('focus', () => searchBar.classList.add('search-expanded'));
+    input.addEventListener('blur', () => searchBar.classList.remove('search-expanded'));
+  }
   if (state.route.query.focus === 'search') setTimeout(() => input.focus({ preventScroll: true }), 60);
   $$('[data-products-chip]').forEach((b) => b.onclick = () => {
     const grid = $('#products-grid');
@@ -1776,21 +1932,55 @@ function detailHtml(p) {
 function bindDetail(p) {
   bindChrome(); bindCards(document); bindAccordions(document);
   const shareBtn = $('#detail-share');
-  if (shareBtn) shareBtn.onclick = async () => {
+  if (shareBtn) shareBtn.onclick = () => {
+    /* share bloom + origin-aware menu growing from the button */
     const url = location.origin + location.pathname + '#/product/' + p.id;
-    if (navigator.share) { try { await navigator.share({ title: displayName(p), url }); } catch (e) {} }
-    else { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { toast(url); } }
+    const old = $('#share-menu'); if (old) { old.remove(); return; }
+    if (!REDUCED_MOTION) {
+      shareBtn.classList.remove('share-bloom'); void shareBtn.offsetWidth;
+      shareBtn.classList.add('share-bloom');
+      setTimeout(() => shareBtn.classList.remove('share-bloom'), 700);
+    }
+    const menu = document.createElement('div');
+    menu.id = 'share-menu'; menu.className = 'share-menu';
+    menu.setAttribute('role', 'menu');
+    menu.innerHTML =
+      (navigator.share
+        ? '<button type="button" id="share-native">' + icon('share', 17) + 'Share</button>' : '') +
+      '<button type="button" id="share-copy">' + icon('copy', 17) + 'Copy Link</button>';
+    document.body.appendChild(menu);
+    const r = shareBtn.getBoundingClientRect();
+    menu.style.top = (r.bottom + 10) + 'px';
+    menu.style.right = Math.max(12, innerWidth - r.right) + 'px';
+    requestAnimationFrame(() => menu.classList.add('open'));
+    const close = () => { menu.remove(); document.removeEventListener('pointerdown', outside); };
+    const outside = (e) => { if (!menu.contains(e.target) && e.target !== shareBtn) close(); };
+    setTimeout(() => document.addEventListener('pointerdown', outside), 30);
+    const nativeBtn = $('#share-native', menu);
+    if (nativeBtn) nativeBtn.onclick = async () => {
+      close();
+      try { await navigator.share({ title: displayName(p), url }); } catch (e) {}
+    };
+    $('#share-copy', menu).onclick = async () => {
+      const btn = $('#share-copy', menu);
+      try { await navigator.clipboard.writeText(url); } catch (e) { toast(url); close(); return; }
+      btn.classList.add('copied');
+      btn.innerHTML = icon('check', 17) + 'Copied';
+      toast('Link copied');
+      setTimeout(close, REDUCED_MOTION ? 60 : 650);
+    };
   };
   $$('[data-wish]').forEach((b) => b.onclick = () => toggleWish(b.getAttribute('data-wish'), b));
   const add = $('#detail-add'), buy = $('#detail-buy');
   if (add) add.onclick = () => {
-    playSfx('cart');
+    playSfx('cart'); flyCartPlus(add);
     if (!state.cart.includes(p.id)) { state.cart.push(p.id); saveLocal('ds_cart', state.cart); }
     const done = morphButton(add, 'Added');
     setTimeout(() => { done(true); toast('Added to cart'); }, REDUCED_MOTION ? 0 : 300);
     setTimeout(render, REDUCED_MOTION ? 80 : 1050);
   };
   if (buy) buy.onclick = () => {
+    flyCartPlus(buy);
     if (!state.cart.includes(p.id)) { state.cart.push(p.id); saveLocal('ds_cart', state.cart); }
     const done = morphButton(buy);
     setTimeout(() => { done(true); location.hash = '#/checkout'; }, REDUCED_MOTION ? 0 : 280);
@@ -1837,6 +2027,7 @@ function bindCart() {
     const id = b.getAttribute('data-remove-cart');
     const idx = state.cart.indexOf(id);
     const row = b.closest('.cart-item');
+    if (!REDUCED_MOTION) b.classList.add('deleting');
     const doRemove = () => {
     state.cart = state.cart.filter((x) => x !== id);
     saveLocal('ds_cart', state.cart);
@@ -1952,6 +2143,9 @@ function checkoutHtml() {
 function bindCheckout() {
   bindChrome();
   $$('[data-pay-method]').forEach((b) => b.onclick = () => {
+    const methods = $$('[data-pay-method]');
+    pendingTabDirection = methods.indexOf(b) >=
+      methods.findIndex((x) => x.classList.contains('selected')) ? 1 : -1;
     state.checkoutMethod = b.getAttribute('data-pay-method');
     const keep = {
       name: $('#co-name').value, phone: $('#co-phone').value,
@@ -1963,8 +2157,16 @@ function bindCheckout() {
   });
   const pasteBtn = $('#paste-trx');
   if (pasteBtn) pasteBtn.onclick = async () => {
-    try { const t = await navigator.clipboard.readText(); if (t) $('#co-trx').value = t.trim(); }
-    catch (e) { $('#co-trx').focus(); }
+    try {
+      const t = await navigator.clipboard.readText();
+      if (t) {
+        $('#co-trx').value = t.trim();
+        const original = pasteBtn.innerHTML;
+        pasteBtn.classList.add('copied');
+        pasteBtn.innerHTML = icon('check', 15) + 'Pasted';
+        setTimeout(() => { pasteBtn.classList.remove('copied'); pasteBtn.innerHTML = original; }, 1500);
+      }
+    } catch (e) { $('#co-trx').focus(); }
   };
   const copyBtn = $('#copy-pay-number');
   if (copyBtn) copyBtn.onclick = () => copyWithMorph(copyBtn, state.settings[state.checkoutMethod] || '', 'Number copied');
@@ -2085,7 +2287,7 @@ function bindFindOrder() {
   const btn = $('#find-go');
   if (!btn) return;
   btn.onclick = async () => {
-    btn.disabled = true; btn.textContent = 'Searching…';
+    const done = morphButton(btn, 'Found');
     try {
       const code = $('#find-code').value.trim().toUpperCase();
       const phone = $('#find-phone').value.trim();
@@ -2094,11 +2296,12 @@ function bindFindOrder() {
         state.myOrders.unshift({ code: data.order.code, phone });
         saveLocal('ds_my_orders', state.myOrders);
       }
-      toast('Order found');
-      render();
+      done(true); toast('Order found');
+      setTimeout(render, REDUCED_MOTION ? 60 : 650);
     } catch (err) {
-      playSfx('error'); $('#find-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
-      btn.disabled = false; btn.textContent = 'Find Order';
+      playSfx('error'); done(false);
+      if (!REDUCED_MOTION) { btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); }
+      $('#find-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
     }
   };
 }
@@ -2212,15 +2415,16 @@ function bindAdminLogin() {
   $('#login-form').onsubmit = async (e) => {
     e.preventDefault();
     const btn = $('#login-btn');
-    btn.disabled = true; btn.textContent = 'Checking…';
+    const done = morphButton(btn, 'Welcome');
     try {
       await api('/api/admin/login', { method: 'POST', body: { password: $('#admin-password').value } });
-      state.admin = true;
+      state.admin = true; done(true);
       toast('Welcome back, Admin');
-      render();
+      setTimeout(render, REDUCED_MOTION ? 60 : 650);
     } catch (err) {
-      playSfx('error'); $('#login-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
-      btn.disabled = false; btn.textContent = 'Login';
+      playSfx('error'); done(false);
+      if (!REDUCED_MOTION) { btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake'); }
+      $('#login-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
     }
   };
 }
@@ -2661,7 +2865,7 @@ function bindAdminSettings() {
   $('#settings-form').onsubmit = async (e) => {
     e.preventDefault();
     const btn = $('#settings-save');
-    btn.disabled = true; btn.textContent = 'Saving…';
+    const done = morphButton(btn, 'Saved');
     const body = { notifyNewOrder: notify, storyEnabled, bgEffect: state.pendingBgEffect || state.adminData.settings.bgEffect || 'code-rain' };
     ['storeName', 'tagline', 'supportWhatsApp', 'bkash', 'nagad', 'rocket', 'heroTitle', 'heroAccent', 'heroSub',
      'heroCtaPrimary', 'heroCtaSecondary', 'featuredHeading', 'categoriesHeading', 'whyHeading', 'howHeading',
@@ -2681,12 +2885,12 @@ function bindAdminSettings() {
       const { resendApiKey, emailFrom, emailTo, ...publicSaved } = data.settings || {};
       state.settings = { ...state.settings, ...publicSaved };
       state.pendingBgEffect = null;
-      toast('Settings saved');
+      done(true); toast('Settings saved');
       await loadAdminData();
-      render();
+      setTimeout(render, REDUCED_MOTION ? 60 : 650);
     } catch (err) {
+      done(false);
       $('#settings-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
-      btn.disabled = false; btn.textContent = 'Save Changes';
     }
   };
 }
@@ -2702,6 +2906,7 @@ async function adminPageHtml() {
 }
 function bindAdminPage() {
   if (!state.admin) { bindAdminLogin(); return; }
+  bindMicroInteractions(document);
   bindAdminShell();
   bindAdminOrders();
   if (state.adminView === 'products') bindAdminProducts();
@@ -2799,6 +3004,13 @@ async function render() {
     lastRouteKey = routeKey;
     if (bind) bind();
     initGliders();
+    if (!REDUCED_MOTION && pendingTabDirection) {
+      const target = $('#products-grid', app) || $('.admin-main', app) ||
+        $('.checkout-form', app) || $('.wrap', app);
+      if (target) target.classList.add(
+        pendingTabDirection > 0 ? 'slide-from-right' : 'slide-from-left');
+      pendingTabDirection = 0;
+    }
     syncVisualViewport();
     initLiquidGlass();
     initScrollExperience();

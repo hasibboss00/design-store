@@ -4354,3 +4354,348 @@ html:has(.home-wrap){scroll-behavior:auto}
 .app-row .app-out-label{display:inline}
 .app-row-price .sample-label{display:inline-flex;margin:2px 0 0}
 .app-row .app-name{font-size:15.5px}
+
+/* ============================================================
+   v67 (Jan): every taught button animation applied across
+   the site — reel 15 UI effects, smoked-glass micro-
+   interactions, 36-ways button layer, ChatGPT-card absorb,
+   word-roll, Jan's 8-directive micro-interactions.
+   Calm green/black on the light theme, fast + smooth,
+   reduced motion respected. Order lock-key unchanged.
+   ============================================================ */
+:root{--ease-btn:cubic-bezier(.22,.9,.26,1);
+  --ease-elastic:cubic-bezier(.22,1.25,.36,1);--t-btn:150ms}
+
+/* elastic press + hover lift on every tappable control */
+.btn,.small-btn,.page-btn,.pay-option,.quick-tile,.home-cat-tile,
+.top-avatar,.circle-btn,.icon-btn,.copy-btn,.paste-btn,.trash-btn,
+.detail-save,.view-all,.admin-nav a,.bg-pick,.range-toggle button,
+.footer-links a,.logo{-webkit-tap-highlight-color:transparent;
+  transition:transform .28s var(--ease-elastic),
+  background-color var(--t-btn) ease,color var(--t-btn) ease,
+  border-color var(--t-btn) ease,box-shadow .25s ease}
+.btn:active,.small-btn:active,.page-btn:active,.pay-option:active,
+.quick-tile:active,.top-avatar:active,.circle-btn:active,
+.copy-btn:active,.paste-btn:active,.detail-save:active,
+.view-all:active,.admin-nav a:active,.bg-pick:active,
+.range-toggle button:active{transform:scale(.97)}
+.home-cat-tile:active{transform:scale(.97)}
+@media(hover:hover){
+  .btn:hover,.small-btn:hover,.quick-tile:hover,.view-all:hover{
+    transform:translateY(-1px)}
+  .btn:active,.small-btn:active,.quick-tile:active{transform:scale(.97)}
+}
+/* arrow slide 2px / 150ms (Jan directive 8), all arrows */
+.btn svg,.view-all svg{transition:transform var(--t-btn) ease}
+@media(hover:hover){
+  .btn:hover svg:last-child,.view-all:hover svg{transform:translateX(2px)}
+}
+.btn:active svg:last-child{transform:translateX(2px)}
+/* focus ring everywhere except the clean search input (v62) */
+a:focus-visible,button:focus-visible,select:focus-visible{
+  outline:2.5px solid rgba(21,127,73,.55);outline-offset:2px}
+
+/* shine sweep on primary/main/drive buttons */
+.btn{position:relative;overflow:hidden}
+.btn-primary::after,.btn-main::after,.drive-btn::after{
+  content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);
+  transform:skewX(-18deg);pointer-events:none}
+@media(hover:hover){
+  .btn-primary:hover::after,.btn-main:hover::after,.drive-btn:hover::after{
+    animation:v67Shine .6s ease}
+}
+.btn-primary:active::after,.btn-main:active::after{animation:v67Shine .6s ease}
+@keyframes v67Shine{to{left:130%}}
+/* border draw on ghost buttons */
+.btn-ghost::before{content:"";position:absolute;inset:0;border-radius:inherit;
+  padding:1.5px;pointer-events:none;opacity:0;
+  background:conic-gradient(from var(--bd,0deg),#157f49 0 25%,transparent 25% 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude}
+@media(hover:hover){.btn-ghost:hover::before{opacity:1;animation:borderDraw .7s ease}}
+.btn-ghost:active::before{opacity:1;animation:borderDraw .7s ease}
+/* liquid fill on the black CTA */
+.btn-black{background-image:linear-gradient(#157f49,#157f49);
+  background-repeat:no-repeat;background-position:left bottom;
+  background-size:100% 0%;transition:background-size .4s var(--ease-btn),
+  transform .28s var(--ease-elastic),color .3s ease}
+@media(hover:hover){.btn-black:hover{background-size:100% 100%}}
+.btn-black:active{background-size:100% 100%}
+/* button -> progress -> success/error, calm colours */
+.btn-morph-done{background:#157f49!important;color:#fff!important}
+.btn-ghost .btn-spinner{border-color:rgba(21,127,73,.25);border-top-color:#157f49}
+.btn-spinner{border-top-color:#fff}
+.shake{animation:errorShake .4s ease}
+
+/* header icon life: back chevron, cart wiggle, account pop */
+.back-btn svg{transition:transform var(--t-btn) ease}
+.back-btn:active svg{transform:translateX(-3px)}
+@media(hover:hover){.back-btn:hover svg{transform:translateX(-2px)}}
+.top-cart:active svg{animation:v67CartWiggle .4s ease}
+@keyframes v67CartWiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-9deg)}65%{transform:rotate(7deg)}}
+.top-avatar:not(.top-cart):active svg{animation:checkPop .35s ease}
+#detail-share svg{transition:transform .25s var(--ease-elastic)}
+#detail-share:active svg{transform:translateY(-2px) scale(1.12)}
+/* share bloom rings */
+#detail-share{position:relative;overflow:visible}
+#detail-share.share-bloom::before,#detail-share.share-bloom::after{
+  content:"";position:absolute;inset:-2px;border-radius:50%;
+  border:2px solid rgba(21,127,73,.55);pointer-events:none;
+  animation:v67Bloom .65s ease-out forwards}
+#detail-share.share-bloom::after{animation-delay:.14s}
+@keyframes v67Bloom{from{transform:scale(1);opacity:.9}to{transform:scale(1.65);opacity:0}}
+/* origin-aware share menu */
+.share-menu{position:fixed;z-index:130;min-width:188px;background:#fff;
+  border-radius:18px;box-shadow:0 22px 48px rgba(20,20,20,.20);
+  padding:7px;opacity:0;transform:scale(.6) translateY(-8px);
+  transform-origin:top right;
+  transition:opacity .22s ease,transform .34s var(--ease-elastic)}
+.share-menu.open{opacity:1;transform:scale(1) translateY(0)}
+.share-menu button{display:flex;align-items:center;gap:11px;width:100%;
+  text-align:left;padding:12px 13px;min-height:48px;border:0;background:none;
+  border-radius:12px;font:inherit;font-weight:800;font-size:14.5px;color:#111;
+  cursor:pointer;transition:background-color var(--t-btn) ease,transform .2s var(--ease-elastic)}
+.share-menu button:hover,.share-menu button:active{background:#e7f4ec}
+.share-menu button:active{transform:scale(.97)}
+.share-menu button svg{color:#157f49;flex:none}
+.share-menu button.copied{background:#157f49;color:#fff}
+.share-menu button.copied svg{color:#fff;animation:checkPop .35s ease}
+/* origin-aware modal sheet */
+.modal-origin{transform-origin:var(--ox,50%) var(--oy,50%);
+  animation:v67ModalIn .38s var(--ease-elastic) both}
+@keyframes v67ModalIn{from{opacity:0;transform:scale(.82) translateY(14px)}
+  to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-scrim{animation:v67ScrimIn .25s ease both}
+@keyframes v67ScrimIn{from{opacity:0}to{opacity:1}}
+
+/* parallax header collapse: solid + slightly compact on scroll */
+.header-in{transition:padding .3s var(--ease-btn)}
+.logo-name{transition:transform .3s var(--ease-btn);display:inline-block;
+  transform-origin:left center}
+body.header-scrolled .logo-name{transform:scale(.94)}
+.brand-pill{transition:opacity .3s ease,transform .3s var(--ease-btn)}
+body.header-scrolled .brand-pill{opacity:.85;transform:scale(.96)}
+
+/* search expand + smoked-glass live-search chip */
+.search-bar{transition:transform .4s var(--ease-elastic),
+  border-color .25s ease,box-shadow .25s ease;transform-origin:left center}
+.search-bar.search-expand{animation:v67SearchExpand .5s var(--ease-elastic) both}
+@keyframes v67SearchExpand{from{transform:scaleX(.72);opacity:.45}
+  to{transform:scaleX(1);opacity:1}}
+.search-bar.search-expanded{transform:scale(1.012)}
+.search-bar .search-ic{display:inline-flex;transition:transform .3s var(--ease-elastic)}
+.search-bar.search-expanded .search-ic{transform:scale(1.18) rotate(-8deg)}
+.live-search-chip{display:inline-flex;align-items:center;gap:6px;flex:none;
+  padding:6px 11px;border-radius:999px;font-size:12px;font-weight:900;
+  color:#eafff1;background:rgba(17,60,36,.78);
+  backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px rgba(17,60,36,.25);
+  opacity:0;transform:scale(.6) translateX(8px);pointer-events:none;
+  transition:opacity .25s ease,transform .34s var(--ease-elastic)}
+.live-search-chip.show{opacity:1;transform:scale(1) translateX(0)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#57c96b;
+  animation:v67LivePulse 1.4s ease-in-out infinite}
+@keyframes v67LivePulse{0%,100%{transform:scale(1);opacity:1}
+  50%{transform:scale(1.45);opacity:.55}}
+
+/* tap-pill glide, elastic stretch, calm colours */
+.pill-glider{background:#e7f4ec!important;box-shadow:none!important;
+  transition:transform .44s var(--ease-elastic),width .44s var(--ease-elastic),
+  height .3s ease,opacity .2s ease!important}
+.tabs.has-glider .tab.active{color:#0d5c34!important}
+.chip,.tab{position:relative;overflow:hidden}
+.chip:active,.tab:active{transform:scale(.95)}
+.btn-ripple{background:rgba(21,127,73,.28)!important}
+/* directional tab/view slide, sharper + faster */
+.slide-from-right{animation:v67SlideR .34s var(--ease-btn) both}
+.slide-from-left{animation:v67SlideL .34s var(--ease-btn) both}
+@keyframes v67SlideR{from{opacity:.25;transform:translateX(30px)}to{opacity:1;transform:none}}
+@keyframes v67SlideL{from{opacity:.25;transform:translateX(-30px)}to{opacity:1;transform:none}}
+
+/* toggle squash (stock toggle + admin switches) */
+.switch-mini{transition:background-color .3s ease}
+.switch-mini::after{transition:left .36s var(--ease-elastic),transform .2s ease}
+.stock-toggle:active .switch-mini::after{transform:scaleX(1.35)}
+.stock-toggle.on:active .switch-mini::after{transform-origin:right center}
+.stock-toggle:not(.on):active .switch-mini::after{transform-origin:left center}
+.switch::after{transition:left .38s var(--ease-elastic),transform .2s ease}
+.switch:active::after{transform:scaleX(1.32)}
+.sort-pill{transition:transform .25s var(--ease-elastic)}
+.sort-pill:active{transform:scale(.97)}
+
+/* staggered list entry (rows + featured), sharp, no blur */
+.app-row .app-row-link{animation:v67RowIn .4s var(--ease-btn) both;
+  animation-delay:calc(var(--i,0)*38ms)}
+.app-tile-featured{animation:v67RowIn .42s var(--ease-btn) both;
+  animation-delay:calc(var(--i,0)*45ms)}
+@keyframes v67RowIn{from{opacity:0;transform:translateY(14px)}
+  to{opacity:1;transform:none}}
+.app-row{transition:transform .28s var(--ease-elastic),box-shadow .25s ease}
+@media(hover:hover){.app-row:hover{transform:translateY(-2px)}}
+.app-row:active{transform:scale(.99)}
+.app-row .app-icon{transition:transform .3s var(--ease-elastic)}
+.app-row:active .app-icon{transform:scale(.92)}
+/* skeleton handoff, calm shimmer + row stagger */
+.skel{background:#eceae2!important}
+.skel::after{background:linear-gradient(90deg,transparent,
+  rgba(255,255,255,.85),transparent)!important}
+.skel-tile{animation:v67RowIn .35s var(--ease-btn) both}
+.skel-tile:nth-child(2){animation-delay:45ms}
+.skel-tile:nth-child(3){animation-delay:90ms}
+.skel-tile:nth-child(4){animation-delay:135ms}
+.skel-tile:nth-child(5){animation-delay:180ms}
+.skel-tile:nth-child(6){animation-delay:225ms}
+
+/* category tiles: ChatGPT-card emerge + glow absorb */
+.home-cat-tile{position:relative;overflow:hidden}
+.home-cat-icon{transition:transform .34s var(--ease-elastic),
+  background-color .25s ease,color .25s ease}
+.home-cat-tile:active .home-cat-icon{transform:translateY(-4px) scale(1.14)}
+@media(hover:hover){.home-cat-tile:hover .home-cat-icon{
+  transform:translateY(-3px) scale(1.08)}}
+.home-cat-tile::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  box-shadow:inset 0 0 0 2px rgba(21,127,73,0);pointer-events:none;
+  transition:box-shadow .3s ease}
+.home-cat-tile:active::after{box-shadow:inset 0 0 0 2px rgba(21,127,73,.5),
+  inset 0 0 26px rgba(21,127,73,.18)}
+/* word-roll categories */
+.word-roll{display:inline-block;height:24px;overflow:hidden;vertical-align:-6px;
+  mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent);
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 28%,#000 72%,transparent)}
+.word-roll-track{display:flex;flex-direction:column;
+  transition:transform .55s var(--ease-btn)}
+.word-roll-word{height:24px;display:inline-flex;align-items:center;gap:7px;
+  font-weight:900;color:#111;white-space:nowrap;
+  opacity:.28;filter:blur(1.6px);transform:scale(.94);
+  transition:opacity .4s ease,filter .4s ease,transform .4s var(--ease-btn)}
+.word-roll-word.near{opacity:.5;filter:blur(.8px)}
+.word-roll-word.active{opacity:1;filter:none;transform:scale(1)}
+.word-roll-dot{width:7px;height:7px;border-radius:50%;background:#157f49;
+  flex:none;opacity:0;transform:scale(.4);transition:all .35s var(--ease-elastic)}
+.word-roll-word.active .word-roll-dot{opacity:1;transform:scale(1)}
+.word-roll-static{font-weight:900;color:#111}
+
+/* liquid heart / save */
+.detail-save{position:relative;overflow:visible}
+.detail-save svg{transition:transform .3s var(--ease-elastic),fill .25s ease}
+.detail-save:active svg{transform:scale(1.3)}
+.detail-save.on svg{fill:#157f49;color:#157f49}
+.heart-burst svg{animation:heartPop .42s var(--ease-elastic)}
+.burst-dot{background:#157f49!important}
+/* accordion reveal, spring chevron + inner rise */
+.accordion-body{transition:grid-template-rows .4s var(--ease-elastic)}
+.accordion-chev{transition:transform .38s var(--ease-elastic)}
+.accordion-inner{transition:opacity .3s ease .08s,transform .34s var(--ease-btn) .08s}
+.accordion-head:active{transform:scale(.995)}
+
+/* toast swipe & stack + undo ring, calm smoked glass */
+.toast-item,#undo-snack{background:rgba(17,17,17,.92)!important;color:#fff!important;
+  backdrop-filter:blur(12px) saturate(1.25);
+  -webkit-backdrop-filter:blur(12px) saturate(1.25);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 18px 38px rgba(17,17,17,.30)!important}
+.undo-btn{background:rgba(87,201,107,.20)!important;color:#8fe6a8!important;
+  transition:transform .25s var(--ease-elastic),background-color .2s ease}
+.undo-btn:active{transform:scale(.94)}
+.undo-ring-bar{stroke:#57c96b}
+
+/* copy chip pop + paste morph */
+.copy-btn,.paste-btn{position:relative}
+.copy-btn.copied,.paste-btn.copied{background:#157f49!important;color:#fff!important;
+  border-color:transparent!important;animation:morphPop .4s var(--ease-elastic)}
+.copy-btn.copied svg,.paste-btn.copied svg{animation:checkPop .35s var(--ease-elastic)}
+.copy-btn.copy-chip-pop::after{content:"Copied";position:absolute;left:50%;
+  bottom:calc(100% + 8px);transform:translateX(-50%);padding:5px 11px;
+  border-radius:999px;background:rgba(17,17,17,.92);color:#fff;
+  font-size:11.5px;font-weight:900;white-space:nowrap;pointer-events:none;
+  animation:v67ChipPop .5s var(--ease-elastic) both}
+@keyframes v67ChipPop{0%{opacity:0;transform:translateX(-50%) translateY(6px) scale(.7)}
+  55%{opacity:1;transform:translateX(-50%) translateY(0) scale(1.06)}
+  100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+
+/* cart +1 float + absorb glow */
+.cart-plus-one{position:fixed;z-index:140;pointer-events:none;
+  padding:5px 12px;border-radius:999px;background:#157f49;color:#fff;
+  font-weight:900;font-size:13.5px;box-shadow:0 12px 26px rgba(21,127,73,.38)}
+.top-cart{position:relative}
+.top-cart.cart-absorb{animation:v67Absorb .55s var(--ease-elastic)}
+.top-cart.cart-absorb .top-cart-badge{animation:checkPop .45s var(--ease-elastic)}
+@keyframes v67Absorb{0%{transform:scale(1)}
+  40%{transform:scale(1.16);box-shadow:0 0 0 7px rgba(21,127,73,.28),
+    0 0 26px rgba(21,127,73,.45)}
+  100%{transform:scale(1);box-shadow:var(--shadow)}}
+.top-cart-badge{background:#157f49!important}
+
+/* checkout: payment slide/pop, steps pop in sequence */
+.pay-option{transition:transform .28s var(--ease-elastic),
+  border-color .25s ease,background-color .25s ease,box-shadow .25s ease}
+.pay-option .radio-dot{transition:transform .3s var(--ease-elastic),
+  border-color .25s ease}
+.pay-option.selected .radio-dot{transform:scale(1.18)}
+.pay-option .pay-logo{transition:transform .3s var(--ease-elastic)}
+.pay-option.selected .pay-logo{transform:scale(1.1)}
+.pay-number-box{animation:v67RowIn .38s var(--ease-btn) both}
+.checkout-trust li b{animation:v67StepPop .45s var(--ease-elastic) both}
+.checkout-trust li:nth-child(2) b{animation-delay:.12s}
+.checkout-trust li:nth-child(3) b{animation-delay:.24s}
+@keyframes v67StepPop{0%{transform:scale(.4);opacity:0}
+  65%{transform:scale(1.22);opacity:1}100%{transform:scale(1);opacity:1}}
+.field input{transition:border-color .25s ease,box-shadow .25s ease,
+  transform .25s var(--ease-btn)}
+.field input:focus{transform:scale(1.008)}
+
+/* cart row delete wiggle + slide out (instant, undo after) */
+.trash-btn.deleting{animation:trashWiggle .19s ease;color:#a3332c!important}
+.cart-item{transition:opacity .2s ease,transform .24s var(--ease-btn)}
+.cart-item-out{opacity:0;transform:translateX(34px)}
+/* pagination / admin controls */
+.page-btn.active{animation:morphPop .38s var(--ease-elastic)}
+.admin-nav a svg{transition:transform .28s var(--ease-elastic)}
+.admin-nav a:active svg{transform:scale(1.18)}
+.admin-nav a.active{animation:v67RowIn .3s var(--ease-btn) both}
+.range-toggle button.active{animation:morphPop .36s var(--ease-elastic)}
+.bg-pick{transition:transform .28s var(--ease-elastic),box-shadow .25s ease}
+.bg-pick:active{transform:scale(.96)}
+.bg-pick.selected{animation:morphPop .4s var(--ease-elastic)}
+.quick-tile .cat-icon{transition:transform .32s var(--ease-elastic)}
+.quick-tile:active .cat-icon{transform:translateY(-3px) scale(1.14)}
+/* support bell wiggle */
+.bell-wiggle{display:inline-flex;transform-origin:top center}
+.btn:active .bell-wiggle,.btn:hover .bell-wiggle{animation:bellRing .5s ease}
+/* floating Search jelly + echo ring */
+.nav-search{position:relative}
+.nav-jelly svg{animation:navJelly .4s var(--ease-elastic)}
+.echo-ring::after{content:"";position:absolute;inset:-3px;border-radius:50%;
+  border:2px solid rgba(21,127,73,.65);pointer-events:none;
+  animation:echoPing .55s ease-out forwards}
+.bottom-nav .nav-item-search:active .nav-search{transform:scale(.93)}
+.bottom-nav .nav-search{transition:transform .3s var(--ease-elastic)}
+
+@media(prefers-reduced-motion:reduce){
+  .btn,.small-btn,.page-btn,.pay-option,.quick-tile,.home-cat-tile,
+  .top-avatar,.circle-btn,.copy-btn,.paste-btn,.detail-save,.view-all,
+  .admin-nav a,.bg-pick,.search-bar,.live-search-chip,.live-dot,
+  .pill-glider,.switch-mini::after,.switch::after,.app-row,
+  .app-row .app-row-link,.app-tile-featured,.skel-tile,.home-cat-icon,
+  .word-roll-track,.word-roll-word,.accordion-body,.accordion-chev,
+  .accordion-inner,.share-menu,.modal-origin,.modal-scrim,
+  .checkout-trust li b,.pay-number-box,.slide-from-right,.slide-from-left,
+  .search-bar.search-expand,.top-cart.cart-absorb,.shake,.heart-burst svg,
+  .nav-jelly svg,.bell-wiggle,.trash-btn.deleting,.page-btn.active,
+  .bg-pick.selected,.range-toggle button.active,.admin-nav a.active,
+  .copy-btn.copied,.paste-btn.copied{animation:none!important;transition:none!important}
+  .btn-primary::after,.btn-main::after,.drive-btn::after,
+  .btn-ghost::before,.btn-ripple,.burst-dot,.echo-ring::after,
+  #detail-share.share-bloom::before,#detail-share.share-bloom::after,
+  .copy-btn.copy-chip-pop::after{display:none!important}
+  .word-roll-word{opacity:1;filter:none;transform:none}
+  .live-dot{animation:none!important}
+  .app-row .app-row-link,.app-tile-featured,.skel-tile{opacity:1;transform:none}
+}
+/* v67 fix: toast/undo stay centred (vv-offset transform must
+   keep the -50% centring), word-roll neighbours visible */
+#toast-stack{transform:translate(-50%,calc(-1 * var(--vv-offset,0px)))!important}
+#undo-snack{transform:translate(-50%,calc(18px - var(--vv-offset,0px)))}
+#undo-snack.show{transform:translate(-50%,calc(-1 * var(--vv-offset,0px)))}
+.word-roll{height:36px;vertical-align:-12px;margin:-6px 0}
+.cart-plus-one{padding:7px 15px;font-size:15px}
