@@ -1434,12 +1434,7 @@ function homeHtml() {
     '<div class="faq-list">' + faqs.map(([q, a], i) =>
       accordionHtml(q, '<p class="details-text" style="margin:0">' + esc(a) + '</p>', i === 0)).join('') +
     '</div></section>';
-  html += '<section class="final-cta" data-reveal="zoom"><div class="final-cta-card">' +
-    '<h2>Choose Your App</h2>' +
-    '<p>Drive access opens in your order after payment confirmation.</p>' +
-    '<a class="btn btn-black btn-press" href="#all-apps" data-scroll-all><span>View Apps</span>' +
-    '<span class="btn-arrow-ic">' + icon('arrow-right', 18) + '</span></a>' +
-    '</div></section>';
+  /* v74 (Jan): 'Choose Your App' final-CTA section deleted entirely, box included. */
   return '<div class="scroll-bg" aria-hidden="true"></div>' + headerHtml(null, { home: true }) + '<main class="wrap home-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('home');
 }
 
@@ -1474,7 +1469,11 @@ function initHeroReveal() {
    ~1.9s strong ease). One pure pose function carries it.
    Adapted to the shop: app cards (not video), no loader
    counter, page scroll is never locked; vertical wheel still
-   scrolls the page, horizontal wheel / drag / swipe turn it. */
+   scrolls the page, horizontal wheel / drag / swipe turn it.
+   v73 (Jan): the ring never pauses at the arc — expansion
+   overlaps the tail of formation and the spin runs from the
+   first frame, ramping smoothly into the idle turn, so the
+   motion is one continuous flow with no held frame. */
 /* reelPose:start */
 function reelPose(angle, formation, scene) {
   const slotAngle = scene.slotAngle;
@@ -1513,8 +1512,16 @@ function initHeroCarousel() {
   let raf = 0, startTime = performance.now(), lastTime = startTime;
   let finished = REDUCED_MOTION;
   const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp01 = (t) => Math.min(1, Math.max(0, t));
+  const smoothstep = (t) => { t = clamp01(t); return t * t * (3 - 2 * t); };
   const easeExpansion = (t) => t < 0.5
     ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  /* v73: entrance timeline — expansion starts at 1.9s, while
+     the last cards are still dealing, and lands at 3.8s; the
+     spin is already turning by then, so nothing ever holds. */
+  const EXPANSION_START = 1.9, EXPANSION_TIME = 1.9;
+  const ENTRANCE_END = EXPANSION_START + EXPANSION_TIME;
+  const IDLE_SPIN = 5; /* deg/s, clearly alive, still calm */
   function finishEntrance() {
     formation = 1; expansion = 1; finished = true;
     host.classList.add('is-settled');
@@ -1523,16 +1530,25 @@ function initHeroCarousel() {
   function render(now) {
     const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
     lastTime = now;
+    const elapsed = (now - startTime) / 1000;
     if (!finished) {
-      const elapsed = (now - startTime) / 1000;
       formation = Math.min(1, elapsed / 2.6);
-      if (formation >= 1) {
-        expansion = Math.min(1, (elapsed - 2.6) / 1.9);
-        if (expansion >= 1) finishEntrance();
-      }
+      /* v73: expansion overlaps formation's tail instead of
+         waiting for it — no held arc between the two phases */
+      expansion = clamp01((elapsed - EXPANSION_START) / EXPANSION_TIME);
+      if (formation >= 1 && expansion >= 1) finishEntrance();
     }
-    if (!dragging && finished && !REDUCED_MOTION && now - lastInteract > 2500) {
-      targetAngle += dt * 3.2; /* slow idle spin */
+    if (!dragging && !REDUCED_MOTION) {
+      /* v73: continuous spin from the first frame, ramping
+         2 -> IDLE_SPIN deg/s across the entrance and holding
+         that rate after it, so formation -> expansion -> idle
+         turn is one unbroken motion. After a drag/wheel the
+         spin eases back in (0.6s grace, full by 1.8s) rather
+         than sitting still. */
+      const rate = lerp(2, IDLE_SPIN, smoothstep(elapsed / ENTRANCE_END));
+      const resume = lastInteract
+        ? smoothstep((now - lastInteract - 600) / 1200) : 1;
+      targetAngle += dt * rate * resume;
     }
     /* spring: visible angle follows target, never snaps */
     const stiffness = 42, damping = 11;
@@ -1795,7 +1811,6 @@ function bindHome() {
   };
   $$('[data-scroll-shop]').forEach((a) => a.onclick = (e) => { e.preventDefault(); scrollToId(document.getElementById('flash-sale') ? 'flash-sale' : 'all-apps'); });
   $$('[data-scroll-flash]').forEach((a) => a.onclick = (e) => { e.preventDefault(); scrollToId('flash-sale'); });
-  $$('[data-scroll-all]').forEach((a) => a.onclick = (e) => { e.preventDefault(); scrollToId('all-apps'); });
   /* v52: bottom-nav Search goes to the products search page
      (#/products?focus=search, input auto-focused there);
      Category goes to #/products. Home has no search section. */
