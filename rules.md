@@ -532,3 +532,30 @@ a literal reading of a rule.
   both screen edges on drag/auto-slide, blurring and
   fading at the sides (edge mask + per-card blur), centre
   card stays sharp and readable.
+
+## v61 (2026-12-31, Jan: carousel tap + story opening)
+- Carousel tap fixed: pointer capture on the scene was
+  retargeting the click away from the card anchor, so
+  tapping a spinning card never opened detail. Drag now
+  tracks on window; a real tap (<=7px move) opens the
+  app, a drag still turns the ring and never navigates.
+- Story-type animation: tapping any app (carousel,
+  Flash Sale, all-apps grid, search/products) flies its
+  icon in an arc into the detail hero over a soft veil
+  (~480ms) while name/price rise in behind it. Back
+  flies the icon home to the most visible copy of the
+  card. Reduced motion: plain navigation, no clone.
+  Assets v61.
+- Flash Sale section deleted from home (Jan, same v61);
+  categories now come right after hero / See More Apps.
+- Loading Skip button removed (Jan, same v61); entrance
+  still ends on Escape/focus/reduced motion.
+- Soft SFX from Jan's file (trimmed, no music, no
+  autoplay, only at the action moment): click tick,
+  product select, add-to-cart pop, order unlock,
+  order success chime. Files public/sfx-*.mp3.
+
+## v62 (2026-12-31, Jan: clean search focus)
+- Search input click no longer shows the green focus
+  outline/border/ring; the bar keeps its calm neutral
+  border and no shadow. Assets v62.
