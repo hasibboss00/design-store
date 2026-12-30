@@ -515,3 +515,20 @@ a literal reading of a rule.
   দেখুন" gone from the hero). Below the carousel a
   "See More Apps" button scrolls to the all-apps grid.
   UNLOCK, wave, nav unchanged. Assets v59.
+
+## v60 (2026-12-31, Jan: See More -> Category, Search-only bottom)
+- "See More Apps" now goes straight to the Category/apps
+  page (#/products) instead of scrolling to the home grid.
+- Bottom bar: Home, Category, Cart and Account deleted —
+  only the round Search button floats, always, and never
+  expands on scroll. Search tap opens the search page as
+  before; cart/account stay reachable from header icons.
+- Categories added on home below Flash Sale (admin
+  categories, tile per category with app count); tap opens
+  that category's apps (#/products?cat=...).
+- Curved carousel, UNLOCK and See More Apps position
+  unchanged. Assets v60.
+- Carousel is full screen edge to edge: cards slide off
+  both screen edges on drag/auto-slide, blurring and
+  fading at the sides (edge mask + per-card blur), centre
+  card stays sharp and readable.
