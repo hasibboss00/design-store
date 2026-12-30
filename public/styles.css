@@ -3743,3 +3743,111 @@ body.load-anim .trust-row{animation-delay:1.95s}
 /* v44 (Jan): the three trust lines under the hero button are
    removed — button, then straight to the fan/next section.
    FAQ / how-to-buy keep the same information. Assets v44. */
+
+/* ============================================================
+   v45 (Jan's exact padlock U): his flat black padlock with
+   green border first, big; the shackle flips round into a U
+   while the body fades away, and that SAME shackle image
+   (green border) stays as the U of UNLOCK — no font U ever
+   replaces it. NLOCK joins beside it. Default state (reduced
+   motion / no load animation) is the final UNLOCK with the
+   image U; JS failure keeps the noscript UNLOCK text.
+   Tight hero copy, no trust lines, floating Search + slow
+   scroll expand, one button, 3D fan unchanged. Assets v45.
+   ============================================================ */
+.unlock-word{position:relative;z-index:2;width:fit-content;max-width:100%}
+.unlock-u{width:1.14em;height:.76em;vertical-align:baseline}
+.padlock-u{position:absolute;inset:0;display:block;
+  transform-origin:50% 54%;pointer-events:none;
+  --pad-scale:2.4;--pad-x:.78em;--pad-y:.28em}
+@media(min-width:760px){
+  .padlock-u{--pad-scale:2.5;--pad-x:.95em;--pad-y:.1em}}
+.padlock-u img{position:absolute;left:0;display:block;width:1.14em}
+.padlock-u-shackle{bottom:0;height:.698em;transform:rotate(180deg);
+  transform-origin:50% 50%}
+.padlock-u-body{top:.733em;height:.965em;opacity:0;z-index:2;
+  transform-origin:50% 50%}
+body.load-anim .padlock-u{
+  animation:padlockUSettle 2.2s cubic-bezier(.45,.05,.25,1) both}
+@keyframes padlockUSettle{
+  0%{opacity:0;transform:translate(var(--pad-x),var(--pad-y)) scale(calc(var(--pad-scale) * .96))}
+  10%{opacity:1;transform:translate(var(--pad-x),var(--pad-y)) scale(var(--pad-scale))}
+  42%{opacity:1;transform:translate(var(--pad-x),var(--pad-y)) scale(var(--pad-scale))}
+  80%,100%{opacity:1;transform:translate(0,0) scale(1)}}
+body.load-anim .padlock-u-shackle{
+  animation:padlockUShackleFlip 2.2s cubic-bezier(.45,.05,.25,1) both}
+@keyframes padlockUShackleFlip{
+  0%,38%{transform:rotate(0deg)}
+  62%,100%{transform:rotate(180deg)}}
+body.load-anim .padlock-u-body{
+  animation:padlockUBodyAway 2.2s cubic-bezier(.22,.61,.21,1) both}
+@keyframes padlockUBodyAway{
+  0%,36%{opacity:1;transform:none}
+  56%,100%{opacity:0;transform:translateY(4%) scale(.97)}}
+@media(prefers-reduced-motion:reduce){
+  body.load-anim .padlock-u,body.load-anim .padlock-u-shackle,
+  body.load-anim .padlock-u-body{animation:none!important}
+  body.load-anim .padlock-u{opacity:1!important;transform:none!important}
+  body.load-anim .padlock-u-shackle{transform:rotate(180deg)!important}
+  body.load-anim .padlock-u-body{opacity:0!important}}
+
+/* ============================================================
+   v46 (Jan's green-wave background, from his reference image):
+   soft green waves in the corners over off-white on the hero /
+   first screen only — dark green top-right, light mid-right,
+   green bottom-left, pale glow under the fan. CSS/SVG only,
+   no image download. Text and cards stay clear on top.
+   ============================================================ */
+.home-wrap{position:relative;isolation:isolate}
+.home-wrap::before{content:'';position:absolute;left:0;right:0;top:-96px;
+  height:min(1020px,124vh);z-index:-1;pointer-events:none;
+  border-radius:38px 38px 0 0;
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201000%20900%27%20preserveAspectRatio%3D%27none%27%3E%3Cellipse%20cx%3D%27500%27%20cy%3D%27815%27%20rx%3D%27430%27%20ry%3D%2772%27%20fill%3D%27%23d9f4e1%27%20opacity%3D%27.85%27/%3E%3Cpath%20d%3D%27M540%200%20C700%20130%20845%20305%201000%20350%20L1000%200%20Z%27%20fill%3D%27%23b9e8c8%27%20opacity%3D%27.65%27/%3E%3Cpath%20d%3D%27M650%200%20C780%2085%20875%20205%201000%20245%20L1000%200%20Z%27%20fill%3D%27%23169f4d%27%20opacity%3D%27.82%27/%3E%3Cpath%20d%3D%27M1000%20425%20C905%20465%20858%20580%20882%20735%20L1000%20775%20Z%27%20fill%3D%27%23cdeed8%27%20opacity%3D%27.8%27/%3E%3Cpath%20d%3D%27M0%20555%20C185%20605%20305%20755%20335%20900%20L0%20900%20Z%27%20fill%3D%27%23c9eed6%27%20opacity%3D%27.7%27/%3E%3Cpath%20d%3D%27M0%20625%20C135%20660%20215%20770%20238%20900%20L0%20900%20Z%27%20fill%3D%27%238fd8a6%27%20opacity%3D%27.72%27/%3E%3C/svg%3E") top center/100% 100% no-repeat;
+  -webkit-mask-image:linear-gradient(180deg,#000 82%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 82%,transparent 100%)}
+@media(max-width:759px){
+  .header-home{background:transparent!important;border-bottom:0!important}
+  .home-wrap::before{border-radius:0}
+}
+@media(min-width:760px){.home-wrap::before{top:0}}
+
+/* ============================================================
+   v47 (Jan): hand-drawn green underline under UNLOCK, drawn
+   left -> right as UNLOCK completes (~1.55s), then still.
+   Reduced motion / no JS animation: line simply present.
+   ============================================================ */
+.unlock-underline{position:absolute;left:21%;bottom:-.21em;width:77%;
+  height:.22em;overflow:visible;pointer-events:none}
+.unlock-underline path{fill:none;stroke:#159947;stroke-width:3.2;
+  stroke-linecap:round;vector-effect:non-scaling-stroke}
+body.load-anim .unlock-underline{
+  animation:unlockUnderlineDraw .55s cubic-bezier(.22,.61,.21,1) 1.55s both}
+@keyframes unlockUnderlineDraw{
+  from{clip-path:inset(0 100% 0 0)} to{clip-path:inset(0 0 0 0)}}
+.hero-sub-bn{margin-top:24px}
+@media(prefers-reduced-motion:reduce){
+  body.load-anim .unlock-underline{animation:none!important;
+    clip-path:none!important}}
+
+/* ============================================================
+   v48 (Jan): active bottom-nav item sits on a light-green
+   round pill — colour sampled from his reference image's
+   Home pill: #def7e2 (icon/label dark green #033015, also
+   sampled). The pill slides smoothly to the tapped item
+   (calm ease-out, no bounce), previous item returns to the
+   normal colour. Round black Search button unchanged and
+   never covered; Search-only load + scroll expand unchanged
+   (pill hidden while collapsed). Reduced motion: pill moves
+   at once. Assets v48.
+   ============================================================ */
+.bottom-nav .nav-glider{display:block!important;background:#def7e2!important;
+  border-radius:999px;box-shadow:none!important;z-index:0;
+  transition:transform .45s cubic-bezier(.22,.61,.21,1),
+             width .45s cubic-bezier(.22,.61,.21,1),opacity .3s ease-out}
+.bottom-nav.nav-search-only .nav-glider{opacity:0!important}
+.bottom-nav .nav-item{position:relative;z-index:1}
+.bottom-nav .nav-item.active{color:#033015!important;background:transparent!important}
+.bottom-nav .nav-item.active svg{color:#033015!important}
+.bottom-nav .nav-item.active .nav-search{color:#fff!important}
+@media(prefers-reduced-motion:reduce){
+  .bottom-nav .nav-glider{transition:none!important}}

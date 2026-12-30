@@ -320,7 +320,23 @@ function initGliders() {
   const nav = $('.bottom-nav-in');
   if (nav) {
     const active = $('.nav-item.active', nav);
-    if (active && !$('.nav-search', active)) glidePill(nav, active, 'nav-glider');
+    if (active && !$('.nav-search', active)) {
+      if (navPillFrom && !REDUCED_MOTION) {
+        let pill = $('.nav-glider', nav);
+        if (!pill) { pill = document.createElement('span'); pill.className = 'nav-glider'; nav.prepend(pill); }
+        pill.style.transition = 'none';
+        pill.style.width = navPillFrom.w + 'px';
+        pill.style.height = active.offsetHeight + 'px';
+        pill.style.transform = 'translate(' + navPillFrom.x + 'px,' + active.offsetTop + 'px)';
+        pill.classList.add('ready');
+        const from = navPillFrom; navPillFrom = null;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          pill.style.transition = '';
+          pill.style.width = active.offsetWidth + 'px';
+          pill.style.transform = 'translate(' + active.offsetLeft + 'px,' + active.offsetTop + 'px)';
+        }));
+      } else { navPillFrom = null; glidePill(nav, active, 'nav-glider'); }
+    }
   }
 }
 /* Liquid glass refraction: displacement map (0 at centre, ramping
@@ -673,12 +689,17 @@ function headerHtml(backHref, opts) {
    trapped. Reduced motion: opens at once on scroll, no
    animation. JS failure: noscript nav shows all five. */
 let bottomNavExpanded = false;
+let navPillFrom = null; /* v48: active-pill slide across renders */
 let bottomNavScrollBound = false;
 function expandBottomNav() {
   if (bottomNavExpanded) return;
   bottomNavExpanded = true;
   const nav = $('.bottom-nav');
-  if (nav) { nav.classList.remove('nav-search-only'); nav.classList.add('nav-expanded'); }
+  if (nav) {
+    nav.classList.remove('nav-search-only'); nav.classList.add('nav-expanded');
+    /* v48: re-place the active pill once the bar has widened */
+    setTimeout(initGliders, REDUCED_MOTION ? 0 : 1250);
+  }
 }
 function initBottomNavExpand() {
   if (bottomNavScrollBound) return;
@@ -745,6 +766,14 @@ function bindChrome() {
   initBottomNavExpand();
   $$('.bottom-nav .nav-item').forEach((a) => a.addEventListener('click', () => {
     if (a.classList.contains('nav-item-search')) expandBottomNav();
+    else {
+      const navIn = a.closest('.bottom-nav-in');
+      const cur = navIn && $('.nav-item.active', navIn);
+      if (navIn && cur && cur !== a && !$('.nav-search', cur)) {
+        navPillFrom = { x: cur.offsetLeft, w: cur.offsetWidth };
+        glidePill(navIn, a, 'nav-glider');
+      }
+    }
     if (!REDUCED_MOTION) {
       a.classList.remove('nav-jelly'); void a.offsetWidth; a.classList.add('nav-jelly');
       const sc = $('.nav-search', a);
@@ -892,12 +921,12 @@ function lightHeroHtml(flash, featured) {
     '<p class="hero-kicker">Premium apps</p>' +
     '<h1 class="unlock-word" id="unlock-word" aria-label="UNLOCK">' +
     '<span class="unlock-u" aria-hidden="true">' +
-    '<span class="unlock-u-letter">U</span>' +
-    '<span class="padlock">' +
-    '<img class="padlock-shackle" src="/padlock-shackle.webp" alt="" width="640" height="786">' +
-    '<img class="padlock-body" src="/padlock-body.webp" alt="" width="640" height="786">' +
+    '<span class="padlock-u">' +
+    '<img class="padlock-u-shackle" src="/padlock-u-shackle.webp" alt="" width="640" height="392">' +
+    '<img class="padlock-u-body" src="/padlock-u-body.webp" alt="" width="640" height="542">' +
     '</span></span>' +
-    '<span class="unlock-nlock" aria-hidden="true">NLOCK</span></h1>' +
+    '<span class="unlock-nlock" aria-hidden="true">NLOCK</span>' +
+    '<svg class="unlock-underline" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10 C30 4 70 4 98 9" pathLength="100"/></svg></h1>' +
     '<p class="hero-sub-bn hero-reveal-2">Only for Android device</p>' +
     '<div class="hero-ctas hero-reveal-3">' +
     '<a class="btn btn-main btn-press" href="#shop" data-scroll-shop><span>অ্যাপ দেখুন</span>' +
@@ -974,10 +1003,10 @@ function homeHtml() {
 }
 
 
-/* v43 load animation (Jan): the big glossy padlock first —
-   its real shackle (cut from Jan's padlock image) flips round
-   into a U while the body fades away and the whole lock
-   settles into the U slot, crossfading to the font's U, then
+/* v45 load animation (Jan): his exact padlock first —
+   its shackle flips round into a U while the body fades
+   away, and that SAME shackle image (green border) stays
+   as the U of UNLOCK, never replaced by a font U; then
    NLOCK joins it to form UNLOCK. Small copy/button fade
    last, all still by ~2.3s. Ease-out only, no bounce/flash.
    Plays once on first home render; class removed after so
@@ -996,7 +1025,7 @@ function initHeroReveal() {
 function initHero3d() {
   const host = $('#hero-3d');
   if (!host || REDUCED_MOTION) return;
-  const load = () => import('/hero3d.js?v=44').catch(() => {});
+  const load = () => import('/hero3d.js?v=48').catch(() => {});
   if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1200 });
   else setTimeout(load, 350);
 }
