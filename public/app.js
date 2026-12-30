@@ -1,5 +1,5 @@
 'use strict';
-/* Design Store — customer storefront + admin (single-page app). */
+/* App Store — customer storefront + admin (single-page app). */
 
 /* ---------- professional SVG icons (Lucide-style, one stroke system) ---------- */
 const ICONS = {
@@ -95,36 +95,49 @@ function productArt(p) {
     '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="278" cy="24" r="86" fill="#ff2233" opacity=".22"/><circle cx="26" cy="196" r="70" fill="#ff2233" opacity=".16"/>' +
     '<rect x="96" y="34" width="104" height="72" rx="18" fill="#ff1f2e"/><path d="M138 52l34 18-34 18z" fill="#fff"/>' +
     '<text x="160" y="146" text-anchor="middle" font-family="Nunito,sans-serif" font-size="37" font-weight="900" fill="#fff">YouTube</text>' +
-    '<text x="160" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-size="31" font-weight="900" fill="#ff4655">Thumbnail</text>');
+    '<text x="160" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-size="31" font-weight="900" fill="#ff4655">Premium</text>');
   if (art === 'facebook') return wrap(defs('#0b5cff', '#063a9e', '#041f57') +
     '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="292" cy="196" r="92" fill="#38b6ff" opacity=".25"/>' +
     '<circle cx="104" cy="105" r="56" fill="#1877f2"/><text x="104" y="140" text-anchor="middle" font-family="Nunito,sans-serif" font-size="86" font-weight="900" fill="#fff">f</text>' +
     '<text x="182" y="98" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#fff">Facebook</text>' +
-    '<text x="182" y="132" font-family="Nunito,sans-serif" font-size="24" font-weight="800" fill="#bcd9ff">Post Design</text>');
+    '<text x="182" y="132" font-family="Nunito,sans-serif" font-size="24" font-weight="800" fill="#bcd9ff">Premium</text>');
   if (art === 'eid') return wrap(defs('#7b1fa2', '#4a0e6e', '#24043d') +
     '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="272" cy="42" r="24" fill="#ffd54f" opacity=".9"/><circle cx="262" cy="36" r="21" fill="#5e1785"/>' +
-    '<text x="34" y="84" font-family="Nunito,sans-serif" font-size="46" font-weight="900" fill="#fff">EID</text>' +
-    '<text x="34" y="128" font-family="Nunito,sans-serif" font-size="40" font-weight="900" fill="#f3d9ff">POSTER</text>' +
+    '<text x="34" y="84" font-family="Nunito,sans-serif" font-size="46" font-weight="900" fill="#fff">PREMIUM</text>' +
+    '<text x="34" y="128" font-family="Nunito,sans-serif" font-size="40" font-weight="900" fill="#f3d9ff">APP</text>' +
     '<path d="M150 210v-38a34 34 0 0 1 68 0v38zM176 138v-16m0 0-7 9m7-9 7 9" fill="#17032b" stroke="#17032b" stroke-width="5"/>' +
     '<path d="M238 210v-58h14v58zM228 210v-44h12v44zM96 210v-30a20 20 0 0 1 40 0v30z" fill="#17032b"/>');
   if (art === 'instagram') return wrap(defs('#feda75', '#d62976', '#4f5bd5') +
     '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="300" cy="20" r="70" fill="#fff" opacity=".14"/>' +
     '<rect x="56" y="48" width="104" height="104" rx="30" fill="none" stroke="#fff" stroke-width="9"/><circle cx="108" cy="100" r="26" fill="none" stroke="#fff" stroke-width="9"/><circle cx="140" cy="68" r="7" fill="#fff"/>' +
     '<text x="182" y="98" font-family="Nunito,sans-serif" font-size="28" font-weight="900" fill="#fff">Instagram</text>' +
-    '<text x="182" y="134" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#ffe3f1">Story</text>');
+    '<text x="182" y="134" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#ffe3f1">Premium</text>');
   if (art === 'logo') return wrap(defs('#041007', '#0b3d16', '#39ff14') +
     '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="160" cy="92" r="52" fill="none" stroke="#7dff57" stroke-width="4" stroke-dasharray="6 8"/>' +
     '<path d="M160 52l34 40-34 40-34-40z" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><circle cx="160" cy="92" r="11" fill="#7dff57"/>' +
-    '<text x="160" y="182" text-anchor="middle" font-family="Nunito,sans-serif" font-size="25" font-weight="900" fill="#fff" letter-spacing="3">LOGO PACK</text>');
+    '<text x="160" y="182" text-anchor="middle" font-family="Nunito,sans-serif" font-size="25" font-weight="900" fill="#fff" letter-spacing="3">PREMIUM APP</text>');
+  const appArt = (c1, c2, glyph, name, sub, glyphFill) => wrap(defs(c1, c2, '#020604') +
+    '<rect width="320" height="210" fill="url(#' + id + ')"/>' +
+    '<circle cx="286" cy="18" r="82" fill="#39ff14" opacity=".14"/><circle cx="22" cy="198" r="64" fill="#fff" opacity=".08"/>' +
+    '<rect x="118" y="26" width="84" height="84" rx="24" fill="rgba(0,0,0,.42)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>' +
+    '<text x="160" y="88" text-anchor="middle" font-family="Nunito,sans-serif" font-size="52" font-weight="900" fill="' + (glyphFill || '#fff') + '">' + glyph + '</text>' +
+    '<text x="160" y="152" text-anchor="middle" font-family="Nunito,sans-serif" font-size="30" font-weight="900" fill="#fff">' + name + '</text>' +
+    '<text x="160" y="182" text-anchor="middle" font-family="Nunito,sans-serif" font-size="19" font-weight="800" fill="#b8ffc0">' + sub + '</text>');
+  if (art === 'capcut') return appArt('#0b1220', '#1e3a5f', '✂', 'CapCut', 'Pro');
+  if (art === 'netflix') return appArt('#1a0205', '#5c060d', 'N', 'Netflix', 'Premium', '#ff2e3e');
+  if (art === 'chatgpt') return appArt('#04231c', '#0b5c46', '◎', 'ChatGPT', 'Plus', '#7dffd4');
+  if (art === 'spotify') return appArt('#03170a', '#0d5c26', '♫', 'Spotify', 'Premium', '#39ff6a');
+  if (art === 'canva') return appArt('#1b0b3d', '#5b2ee5', 'C', 'Canva', 'Pro', '#a8e6ff');
+  if (art === 'vpn') return appArt('#04182e', '#0b4a7a', '⛰', 'NordVPN', 'Premium', '#8fd0ff');
   if (art === 'bundle') return wrap(defs('#0b5cff', '#5b2ee5', '#c2189e') +
     '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="34" cy="26" r="66" fill="#fff" opacity=".13"/><circle cx="300" cy="196" r="76" fill="#fff" opacity=".12"/>' +
     '<g transform="translate(122,34) scale(3.2)" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v9h14v-9"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/></g>' +
-    '<text x="160" y="168" text-anchor="middle" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#fff">MEGA BUNDLE</text>' +
-    '<text x="160" y="194" text-anchor="middle" font-family="Nunito,sans-serif" font-size="15" font-weight="800" fill="#d9e8ff">Posters • Thumbnails • Stories</text>');
+    '<text x="160" y="168" text-anchor="middle" font-family="Nunito,sans-serif" font-size="27" font-weight="900" fill="#fff">APP BUNDLE</text>' +
+    '<text x="160" y="194" text-anchor="middle" font-family="Nunito,sans-serif" font-size="15" font-weight="800" fill="#d9e8ff">Premium apps together</text>');
   return wrap(defs('#041007', '#0b3d16', '#39ff14') +
     '<rect width="320" height="210" fill="url(#' + id + ')"/><circle cx="272" cy="30" r="76" fill="#fff" opacity=".14"/>' +
     '<g transform="translate(118,48) scale(3.5)" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></g>' +
-    '<text x="160" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-size="21" font-weight="900" fill="#fff">Premium Design</text>');
+    '<text x="160" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-size="21" font-weight="900" fill="#fff">Premium App</text>');
 }
 
 /* ---------- state ---------- */
@@ -272,15 +285,15 @@ function bootLoaderHtml() {
     '0010110100101101001011010010110100', '1101001011010010110100101101001011',
     '0101101001011010010110100101101001', '1010010110100101101001011010010110',
     '0011010010110100101101001011010010', '1100101101001011010010110100101101'];
-  return '<div class="boot-loader" role="status" aria-label="Loading Design Store">' +
+  return '<div class="boot-loader" role="status" aria-label="Loading App Store">' +
     '<div class="boot-rain" aria-hidden="true">' +
     cols.map((t, i) => '<span class="boot-rain-col" style="--i:' + i + '">' + t + '</span>').join('') + '</div>' +
     '<div class="boot-core">' +
     '<div class="boot-emblem" aria-hidden="true"><span class="boot-ring"></span><span class="boot-prompt">&gt;_</span></div>' +
-    '<p class="boot-logo">Design Store<span>.</span></p>' +
+    '<p class="boot-logo">App Store<span>.</span></p>' +
     '<div class="boot-terminal" aria-hidden="true">' +
-    '<p class="boot-term-head"><i></i><i></i><i></i><b>root@design-store:~</b></p>' +
-    '<p class="boot-line"><em>$</em> loading premium files<span class="boot-cursor"></span></p>' +
+    '<p class="boot-term-head"><i></i><i></i><i></i><b>root@app-store:~</b></p>' +
+    '<p class="boot-line"><em>$</em> loading premium apps<span class="boot-cursor"></span></p>' +
     '<p class="boot-line dim">[ status: decrypting_ ]</p>' +
     '<div class="boot-bar"><span></span></div>' +
     '</div></div></div>';
@@ -379,10 +392,69 @@ function initParallax() {
       if (y > h + 80) return;
       const p = Math.min(1, y / h);
       const art = $('.hero-art', hero), text = $('.hero-text', hero);
+      const hacker = $('.hacker-img', hero), term = $('.terminal-panel', hero);
+      if (hacker) hacker.style.transform = 'translateY(' + (y * 0.16).toFixed(1) + 'px) scale(' + (1 + p * 0.06).toFixed(3) + ')';
+      if (term) term.style.transform = 'translateY(' + (-y * 0.05).toFixed(1) + 'px)';
       if (art) art.style.transform = 'translateY(' + (y * 0.22).toFixed(1) + 'px) scale(' + (1 - p * 0.05).toFixed(3) + ')';
       if (text) { text.style.transform = 'translateY(' + (y * 0.1).toFixed(1) + 'px)'; text.style.opacity = String(1 - p * 0.35); }
     });
   }, { passive: true });
+}
+
+/* Scroll-based trending experience: reveal, counters, progress.
+   Transform/opacity only; content visible if this never runs. */
+let revealObserver = null;
+let progressBound = false;
+function initScrollExperience() {
+  const bar = $('#scroll-progress');
+  if (bar && !progressBound) {
+    progressBound = true;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const el = $('#scroll-progress');
+      if (!el) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      el.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    };
+    window.addEventListener('scroll', () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  }
+  if (revealObserver) { revealObserver.disconnect(); revealObserver = null; }
+  const targets = $$('[data-reveal], [data-count]');
+  if (!targets.length) return;
+  if (REDUCED_MOTION || !('IntersectionObserver' in window)) {
+    targets.forEach((el) => {
+      el.classList.add('in');
+      if (el.hasAttribute('data-count')) el.textContent = el.getAttribute('data-count');
+    });
+    return;
+  }
+  document.body.classList.add('reveal-on');
+  targets.forEach((el, i) => { el.style.setProperty('--rd', (i % 4) * 70 + 'ms'); });
+  revealObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const el = entry.target;
+      el.classList.add('in');
+      revealObserver.unobserve(el);
+      if (el.hasAttribute('data-count')) {
+        const end = Number(el.getAttribute('data-count')) || 0;
+        const t0 = performance.now();
+        const step = (t) => {
+          const p = Math.min(1, (t - t0) / 900);
+          el.textContent = String(Math.round(end * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+    }
+  }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+  targets.forEach((el) => revealObserver.observe(el));
 }
 /* Shared-element morph (FLIP): card media <-> detail media */
 let pendingFlip = null;
@@ -425,10 +497,10 @@ function openQuickMenu(btn, p, event) {
   const menu = document.createElement('div'); menu.id = 'quick-menu'; menu.setAttribute('role', 'menu');
   const inCart = state.cart.includes(p.id), wished = state.wishlist.includes(p.id);
   menu.innerHTML =
-    '<button data-qa="view">' + icon('image', 19) + 'View design</button>' +
+    '<button data-qa="view">' + icon('image', 19) + 'View app</button>' +
     (p.stock ? '<button data-qa="cart">' + icon(inCart ? 'check' : 'cart', 19) + (inCart ? 'In cart — open cart' : 'Add to cart') + '</button>' : '') +
     '<button data-qa="wish">' + icon('heart', 19) + (wished ? 'Remove from wishlist' : 'Save to wishlist') + '</button>' +
-    '<button data-qa="share">' + icon('share', 19) + 'Share design</button>';
+    '<button data-qa="share">' + icon('share', 19) + 'Share app</button>';
   document.body.appendChild(scrim); document.body.appendChild(menu);
   const r = btn.getBoundingClientRect();
   const mw = 232, mh = menu.offsetHeight || 210;
@@ -614,8 +686,8 @@ document.addEventListener('visibilitychange', () => {
 function logoHtml() {
   const s = state.settings || {};
   return '<a class="logo" href="#/">' + bagLogo(42) +
-    '<span><span class="logo-name">' + esc(s.storeName || 'Design Store.') + '</span><br>' +
-    '<span class="logo-tag">' + esc(s.tagline || 'Create • Design • Inspire') + '</span></span></a>';
+    '<span><span class="logo-name">' + esc(s.storeName || 'App Store.') + '</span><br>' +
+    '<span class="logo-tag">' + esc(s.tagline || 'Unlock • Premium • Apps') + '</span></span></a>';
 }
 function headerHtml(backHref) {
   return '<header class="header"><div class="header-in">' +
@@ -628,7 +700,7 @@ function headerHtml(backHref) {
     '<div class="drawer-scrim" id="drawer-scrim"></div>' +
     '<nav class="drawer" id="drawer">' + logoHtml() +
     drawerLink('#/', 'home', 'Home') +
-    drawerLink('#/products', 'grid', 'All Products') +
+    drawerLink('#/products', 'grid', 'All Apps') +
     drawerLink('#/products', 'image', 'Categories') +
     drawerLink('#/products?focus=search', 'search', 'Search') +
     drawerLink('#/orders', 'package', 'My Orders') +
@@ -660,15 +732,15 @@ function footerHtml() {
   const wa = (s.supportWhatsApp || '').replace(/\D/g, '');
   return '<footer class="footer lux-footer"><div class="footer-in">' +
     '<div class="footer-brand">' + logoHtml() +
-    '<p>Premium designs with Drive access after payment confirmation.</p></div>' +
+    '<p>Premium apps with Drive access after payment confirmation.</p></div>' +
     '<nav class="footer-links" aria-label="Store">' +
-    '<a href="#/products">All designs</a><a href="#/orders">My orders</a>' +
+    '<a href="#/products">All apps</a><a href="#/orders">My orders</a>' +
     '<a href="#/downloads">My downloads</a><a href="#/wishlist">Wishlist</a></nav>' +
     '<nav class="footer-links" aria-label="Help">' +
     '<a href="#/support">Support</a><a href="#/account">Account</a>' +
     (wa ? '<a target="_blank" rel="noopener" href="https://wa.me/' + wa + '">WhatsApp support</a>' : '') +
     '</nav></div>' +
-    '<div class="footer-base">© ' + new Date().getFullYear() + ' ' + esc(s.storeName || 'Design Store.') +
+    '<div class="footer-base">© ' + new Date().getFullYear() + ' ' + esc(s.storeName || 'App Store.') +
     ' · Pay with bKash, Nagad or Rocket</div></footer>';
 }
 function bindChrome() {
@@ -749,7 +821,7 @@ function sortSelectHtml(id, value) {
     ['discount', 'Highest Discount First'], ['newest', 'Newest First'],
     ['price-low', 'Price: Low to High'], ['price-high', 'Price: High to Low'],
   ];
-  return '<span class="sort-pill"><select id="' + id + '" aria-label="Sort products">' +
+  return '<span class="sort-pill"><select id="' + id + '" aria-label="Sort apps">' +
     opts.map(([v, l]) => '<option value="' + v + '"' + (v === value ? ' selected' : '') + '>' + l + '</option>').join('') +
     '</select></span>';
 }
@@ -787,11 +859,11 @@ function homeHtml() {
     '<div class="hacker-stage" aria-hidden="false">' +
       '<img class="hacker-img" src="/hacker-hero.jpg" alt="" aria-hidden="true"></div>' +
     '<div class="emblem-hub" id="emblem-hub">' +
-        '<button class="chest-emblem" id="chest-emblem" type="button" aria-label="Show Flash Sale designs" aria-expanded="false">' +
+        '<button class="chest-emblem" id="chest-emblem" type="button" aria-label="Show Flash Sale apps" aria-expanded="false">' +
           '<span class="emblem-ring" aria-hidden="true"></span>' +
           '<span class="emblem-core" aria-hidden="true">' + icon('shopping-bag', 30) + '</span>' +
         '</button>' +
-        '<div class="emblem-apps" id="emblem-apps" aria-label="Flash Sale designs">' + emblemApps + '</div>' +
+        '<div class="emblem-apps" id="emblem-apps" aria-label="Flash Sale apps">' + emblemApps + '</div>' +
     '</div>' +
     '<div class="home-top">' + logoHtml() +
     '<div class="top-actions">' +
@@ -803,12 +875,12 @@ function homeHtml() {
     '<h1>' + esc(s.heroTitle) + '<span class="accent">' + esc(s.heroAccent) + '</span></h1>' +
     '<p class="hero-sub">' + esc(s.heroSub) + '</p>' +
     '<div class="hero-ctas">' +
-    '<a class="btn btn-neon" href="#shop" data-scroll-shop>' + esc(s.heroCtaPrimary || 'Shop designs') + ' ' + icon('arrow-right', 19) + '</a>' +
+    '<a class="btn btn-neon" href="#shop" data-scroll-shop>' + esc(s.heroCtaPrimary || 'Shop apps') + ' ' + icon('arrow-right', 19) + '</a>' +
     '<a class="btn btn-outline-neon" href="' + bundlesHref + '">' + icon('eye', 20) + esc(s.heroCtaSecondary || 'View bundles') + '</a>' +
     '</div>' +
     '<div class="terminal-panel" aria-hidden="true">' +
-      '<div class="terminal-head"><span></span><span></span><span></span><b>root@design-store:~</b><i>// ×</i></div>' +
-      '<code><em>$ whoami</em>\ndesigner_\n<em>$ ls /premium</em>\nui_kits&nbsp;&nbsp;templates\ngraphics&nbsp;&nbsp;mockups\n<em>$ access granted_</em></code>' +
+      '<div class="terminal-head"><span></span><span></span><span></span><b>root@app-store:~</b><i>// ×</i></div>' +
+      '<code><em>$ whoami</em>\napp_hunter_\n<em>$ ls /premium</em>\ncapcut&nbsp;&nbsp;netflix\nchatgpt&nbsp;&nbsp;vpn\n<em>$ access granted_</em></code>' +
     '</div>' +
     '</div></div>' +
     '<div class="trust-strip home-trust">' +
@@ -816,86 +888,98 @@ function homeHtml() {
     '<span>' + icon('wallet', 30) + 'Bkash · Nagad · Rocket</span>' +
     '<span>' + icon('headphones', 30) + 'Support when you need it</span>' +
     '</div></section>';
-  let html = '';
+  const marqueeItems = state.products.filter((p) => p.stock).map((p) => p.name.replace(/^Sample:\s*/, ''))
+    .concat(state.categories.map((c) => c.name));
+  const marquee = marqueeItems.length
+    ? '<div class="marquee" aria-hidden="true"><div class="marquee-track">' +
+      [0, 1].map(() => '<span class="marquee-set">' + marqueeItems.map((t) => '<span>' + esc(t) + '</span><i>✦</i>').join('') + '</span>').join('') +
+      '</div></div>'
+    : '';
+  let html = marquee;
   if (featured.length) {
-    html += '<section class="section lux-section">' +
-      sectionHeadHtml(s.featuredHeading || 'Featured designs',
+    html += '<section class="section lux-section" data-reveal>' +
+      sectionHeadHtml(s.featuredHeading || 'Featured apps',
         '<a class="view-all" href="#/products">View all ' + icon('arrow-right', 17) + '</a>') +
-      '<div class="grid">' + featured.map(cardHtml).join('') + '</div></section>';
+      '<div class="hrow" data-hrow>' + featured.map(cardHtml).join('') + '</div></section>';
   }
 
   if (state.categories.length) {
-    html += '<section class="section lux-section">' +
+    html += '<section class="section lux-section" data-reveal="left">' +
       sectionHeadHtml(s.categoriesHeading || 'Shop by category',
         '<a class="view-all" href="#/products">View all ' + icon('arrow-right', 17) + '</a>') +
       '<div class="cat-row lux-cat-row">' + state.categories.map((c) => {
         const count = state.products.filter((p) => p.categoryId === c.id).length;
-        return '<a class="cat-tile" href="#/products?cat=' + c.id + '"><span class="cat-icon">' + icon(c.icon || 'grid', 24) + '</span>' +
+        return '<a class="cat-tile" data-reveal="zoom" href="#/products?cat=' + c.id + '"><span class="cat-icon">' + icon(c.icon || 'grid', 24) + '</span>' +
           '<span>' + esc(c.name) + '</span>' +
-          (count ? '<small class="cat-count">' + count + (count === 1 ? ' design' : ' designs') + '</small>' : '') + '</a>';
+          (count ? '<small class="cat-count">' + count + (count === 1 ? ' app' : ' apps') + '</small>' : '') + '</a>';
       }).join('') + '</div></section>';
   }
 
+  html += '<section class="stats-strip" data-reveal="zoom" aria-label="Store numbers">' +
+    [['apps in store', state.products.length], ['categories', state.categories.length], ['flash sale apps', flash.length]]
+      .map(([label, n]) => '<div class="stat-chip"><b data-count="' + n + '">0</b><span>' + label + '</span></div>').join('') +
+    '</section>';
+
   const benefits = [
-    ['pen-tool', 'Editable design files', 'Open the files, change the text and colours, and make each design your own.'],
+    ['zap', 'Premium apps, ready to use', 'Choose the premium app you need and get access after payment confirmation.'],
     ['download', 'Drive access, kept safe', 'Your access link opens in My Downloads only after payment is confirmed.'],
     ['wallet', 'Easy local payment', 'Pay with bKash, Nagad or Rocket Send Money — no card needed.'],
     ['message-circle', 'Real support', 'Stuck with an order? Message support with your order code and TrxID.'],
   ];
-  html += '<section class="section lux-section">' + sectionHeadHtml(s.whyHeading || 'Why buy here') +
+  html += '<section class="section lux-section" data-reveal="right">' + sectionHeadHtml(s.whyHeading || 'Why buy here') +
     '<div class="benefit-grid">' + benefits.map(([ic, t, d]) =>
-      '<div class="benefit"><span class="benefit-icon">' + icon(ic, 23) + '</span><h3>' + t + '</h3><p>' + d + '</p></div>').join('') +
+      '<div class="benefit" data-reveal="zoom"><span class="benefit-icon">' + icon(ic, 23) + '</span><h3>' + t + '</h3><p>' + d + '</p></div>').join('') +
     '</div></section>';
 
   const steps = [
-    ['Choose your design', 'Pick a pack from the collection below and tap Buy Now.'],
+    ['Choose your app', 'Pick an app from the collection below and tap Buy Now.'],
     ['Pay by Send Money', 'Send the amount with bKash, Nagad or Rocket to the number shown at checkout.'],
     ['We confirm payment', 'Enter your sender number and TrxID. Your order stays pending until payment is confirmed.'],
     ['Drive access opens', 'Once confirmed, your Drive button appears in My Downloads.'],
   ];
-  html += '<section class="section lux-section">' + sectionHeadHtml(s.howHeading || 'How it works') +
+  html += '<section class="section lux-section how-section" data-reveal>' + sectionHeadHtml(s.howHeading || 'How it works') +
     '<ol class="how-steps">' + steps.map(([t, d], i) =>
-      '<li><span class="how-num">' + (i + 1) + '</span><div><h3>' + t + '</h3><p>' + d + '</p></div></li>').join('') +
+      '<li data-reveal="left"><span class="how-num">' + (i + 1) + '</span><div><h3>' + t + '</h3><p>' + d + '</p></div></li>').join('') +
     '</ol></section>';
 
   if (flash.length) {
-    html += '<section class="section lux-section">' +
+    html += '<section class="section lux-section" data-reveal>' +
       sectionHeadHtml(s.flashHeading || 'Flash Sale', sortSelectHtml('flash-sort', state.flashSort || 'discount')) +
-      '<div class="grid" id="flash-grid">' + sortProducts(flash, state.flashSort || 'discount').slice(0, 8).map(cardHtml).join('') + '</div></section>';
+      '<div class="hrow" id="flash-grid" data-hrow>' + sortProducts(flash, state.flashSort || 'discount').slice(0, 8).map(cardHtml).join('') + '</div></section>';
   }
 
   const shopList = homeShopList();
-  html += '<section class="section lux-section" id="shop">' +
-    sectionHeadHtml(s.shopHeading || 'The full collection', sortSelectHtml('home-sort', state.homeSort || 'discount')) +
-    '<div class="search-bar home-search"><input id="home-search-input" type="search" placeholder="Search designs..." value="' +
-    esc(state.homeQuery || '') + '" aria-label="Search designs">' +
+  html += '<section class="section lux-section" id="shop" data-reveal>' +
+    sectionHeadHtml(s.shopHeading || 'The full app collection', sortSelectHtml('home-sort', state.homeSort || 'discount')) +
+    '<div class="shop-toolbar"><div class="search-bar home-search"><input id="home-search-input" type="search" placeholder="Search apps..." value="' +
+    esc(state.homeQuery || '') + '" aria-label="Search apps">' +
     '<button class="icon-btn" id="home-search-go" aria-label="Search">' + icon('search', 20) + '</button></div>' +
     '<div class="chips" id="home-chips">' +
     '<button class="chip' + ((state.homeCat || 'all') === 'all' ? ' active' : '') + '" data-home-chip="all">All</button>' +
     state.categories.map((c) => '<button class="chip' + (state.homeCat === c.id ? ' active' : '') + '" data-home-chip="' + c.id + '">' + esc(c.name) + '</button>').join('') +
-    '</div>' +
+    '</div></div>' +
     (shopList.length
       ? '<div class="grid" id="home-grid">' + shopList.map(cardHtml).join('') + '</div>'
-      : '<div class="panel empty"><div class="empty-icon">' + icon('search', 32) + '</div><h3>No designs found</h3><p>Try a different search or category.</p></div>') +
+      : '<div class="panel empty"><div class="empty-icon">' + icon('search', 32) + '</div><h3>No apps found</h3><p>Try a different search or category.</p></div>') +
     '</section>';
 
   const faqs = Array.isArray(s.faqItems) ? s.faqItems.filter((f) => f && f.q && f.a) : [];
   if (faqs.length) {
-    html += '<section class="section lux-section">' + sectionHeadHtml(s.faqHeading || 'Questions, answered') +
+    html += '<section class="section lux-section" data-reveal="left">' + sectionHeadHtml(s.faqHeading || 'Questions, answered') +
       '<div class="faq-list">' + faqs.map((f, i) =>
         accordionHtml(f.q, '<p class="details-text" style="margin:0">' + esc(f.a) + '</p>', i === 0)).join('') +
       '</div></section>';
   }
 
-  html += '<section class="final-cta lux-section">' + bgLayerHtml() + '<div class="final-cta-in">' +
-    '<h2>' + esc(s.finalCtaHeading || 'Your next design is waiting') + '</h2>' +
+  html += '<section class="final-cta lux-section" data-reveal="zoom">' + bgLayerHtml() + '<div class="final-cta-in">' +
+    '<h2>' + esc(s.finalCtaHeading || 'Your next premium app is waiting') + '</h2>' +
     '<p>' + esc(s.finalCtaText || '') + '</p>' +
-    '<a class="btn btn-neon" href="#/products">' + esc(s.heroCtaPrimary || 'Shop designs') + ' ' + icon('arrow-right', 18) + '</a>' +
+    '<a class="btn btn-neon" href="#/products">' + esc(s.heroCtaPrimary || 'Shop apps') + ' ' + icon('arrow-right', 18) + '</a>' +
     '</div></section>';
 
   if (!state.products.length) {
     html += '<div class="panel empty" style="margin-top:26px"><div class="empty-icon">' + icon('package', 32) + '</div>' +
-      '<h3>No designs yet</h3><p>New premium designs are coming soon.</p></div>';
+      '<h3>No apps yet</h3><p>New premium apps are coming soon.</p></div>';
   }
   return hero + '<main class="wrap home-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('home');
 }
@@ -1006,27 +1090,27 @@ function productsHtml() {
   const pageItems = list.slice((page - 1) * perPage, page * perPage);
 
   let html = '<section class="hero rise" style="margin-top:16px">' + bgLayerHtml() + '<div class="hero-in"><div class="hero-text">' +
-    '<h1>Our Products</h1><p>Premium quality designs for you</p></div>' +
+    '<h1>Our Apps</h1><p>Premium apps for you</p></div>' +
     '<div class="hero-art">' + heroBagArt() + '</div></div></section>';
 
   html += '<div style="margin-top:18px"><div class="search-bar' + (q.focus === 'search' ? ' search-expand' : '') + '">' +
-    '<input id="search-input" type="search" placeholder="Search products..." value="' + esc(q.q || '') + '" aria-label="Search products">' +
+    '<input id="search-input" type="search" placeholder="Search apps..." value="' + esc(q.q || '') + '" aria-label="Search apps">' +
     '<button class="icon-btn" id="search-go" aria-label="Search">' + icon('search', 20) + '</button></div>' +
-    '<div class="filter-toggle-row"><span>Show in-stock designs only</span>' +
-    '<button type="button" class="switch' + (inStockOnly ? ' on' : '') + '" id="stock-toggle" aria-label="Show in-stock designs only" aria-pressed="' + inStockOnly + '"></button></div>' +
+    '<div class="filter-toggle-row"><span>Show in-stock apps only</span>' +
+    '<button type="button" class="switch' + (inStockOnly ? ' on' : '') + '" id="stock-toggle" aria-label="Show in-stock apps only" aria-pressed="' + inStockOnly + '"></button></div>' +
     '<div class="chips">' +
     '<button class="chip' + (catId === 'all' ? ' active' : '') + '" data-chip="all">All</button>' +
     state.categories.map((c) => '<button class="chip' + (catId === c.id ? ' active' : '') + '" data-chip="' + c.id + '">' + esc(c.name) + '</button>').join('') +
     '</div></div>';
 
   html += '<div class="section-head" style="margin-top:16px"><h2 style="font-size:19px">' +
-    (catId === 'all' ? 'All Designs' : esc((categoryById(catId) || {}).name || 'Designs')) +
+    (catId === 'all' ? 'All Apps' : esc((categoryById(catId) || {}).name || 'Apps')) +
     ' <span style="color:var(--muted);font-size:14px">(' + list.length + ')</span></h2><div class="spacer"></div>' +
     sortSelectHtml('products-sort', sort) + '</div>';
 
   if (!pageItems.length) {
     html += '<div class="panel empty"><div class="empty-icon">' + icon('search', 32) + '</div>' +
-      '<h3>No designs found</h3><p>Try a different search or category.</p></div>';
+      '<h3>No apps found</h3><p>Try a different search or category.</p></div>';
   } else {
     html += '<div class="grid" id="products-grid">' + pageItems.map(cardHtml).join('') + '</div>';
   }
@@ -1097,7 +1181,7 @@ function detailHtml(p) {
 
   html += '<div style="margin-top:20px;display:grid;gap:11px">';
   if (p.includes && p.includes.length) {
-    html += accordionHtml('Product Includes', '<ul class="includes" style="margin:0">' +
+    html += accordionHtml('App Includes', '<ul class="includes" style="margin:0">' +
       p.includes.map((i) => '<li>' + icon('check', 20) + esc(i) + '</li>').join('') + '</ul>', true);
   }
   if (p.details) {
@@ -1155,7 +1239,7 @@ function cartHtml() {
   let html = '<h1 class="page-title">Your Cart</h1><p class="page-sub">Review your items before checkout</p>';
   if (!items.length) {
     html += '<div class="panel empty"><div class="empty-icon">' + icon('cart', 32) + '</div>' +
-      '<h3>Your cart is empty</h3><p>Add a premium design to get started.</p>' +
+      '<h3>Your cart is empty</h3><p>Add a premium app to get started.</p>' +
       '<a class="btn btn-primary" href="#/products" style="margin-top:14px">Explore Store</a></div>';
     return pageShell('cart', html);
   }
@@ -1210,7 +1294,7 @@ function checkoutHtml() {
   let html = '<h1 class="page-title">Checkout</h1><p class="page-sub">Complete your purchase</p>' + stepsHtml(2);
   if (!items.length) {
     html += '<div class="panel empty"><div class="empty-icon">' + icon('cart', 32) + '</div>' +
-      '<h3>Your cart is empty</h3><p>Add a design before checkout.</p>' +
+      '<h3>Your cart is empty</h3><p>Add an app before checkout.</p>' +
       '<a class="btn btn-primary" href="#/products" style="margin-top:14px">Explore Store</a></div>';
     return pageShell('cart', html);
   }
@@ -1377,7 +1461,7 @@ function findOrderHtml() {
   return '<div class="panel" style="margin-bottom:16px"><h3 style="margin:0 0 6px;color:var(--navy)">Find My Order</h3>' +
     '<p style="color:var(--muted);font-weight:600;margin:0 0 14px;font-size:14px">Ordered on another phone? Enter your order code and phone number.</p>' +
     '<div id="find-error"></div>' +
-    '<div class="field"><label for="find-code">Order Code</label><input id="find-code" placeholder="DS-XXXXXXXX" autocapitalize="characters"></div>' +
+    '<div class="field"><label for="find-code">Order Code</label><input id="find-code" placeholder="AS-XXXXXXXX" autocapitalize="characters"></div>' +
     '<div class="field"><label for="find-phone">Phone Number</label><input id="find-phone" inputmode="tel" placeholder="01XXXXXXXXX" value="' + esc(state.profile.phone || '') + '"></div>' +
     '<button class="btn btn-primary btn-block" id="find-go">Find Order</button></div>';
 }
@@ -1407,7 +1491,7 @@ async function ordersPageHtml(downloadsOnly) {
   const list = downloadsOnly ? orders.filter((o) => o.status === 'confirmed') : orders;
   let html = '<h1 class="page-title">' + (downloadsOnly ? 'My Downloads' : 'My Orders') + '</h1>' +
     '<p class="page-sub">' + (downloadsOnly
-      ? 'Your confirmed designs — open Drive access anytime.'
+      ? 'Your confirmed apps — open Drive access anytime.'
       : 'Track your orders and payment status.') + '</p>' + findOrderHtml();
   if (!list.length) {
     html += '<div class="panel empty"><div class="empty-icon">' + icon(downloadsOnly ? 'download' : 'package', 32) + '</div>' +
@@ -1451,10 +1535,10 @@ async function accountHtml() {
 }
 function wishlistHtml() {
   const items = state.wishlist.map(productById).filter(Boolean);
-  let html = '<h1 class="page-title">Wishlist</h1><p class="page-sub">Designs you saved for later</p>';
+  let html = '<h1 class="page-title">Wishlist</h1><p class="page-sub">Apps you saved for later</p>';
   if (!items.length) {
     html += '<div class="panel empty"><div class="empty-icon">' + icon('heart', 32) + '</div>' +
-      '<h3>Your wishlist is empty</h3><p>Tap the heart on any design to save it here.</p>' +
+      '<h3>Your wishlist is empty</h3><p>Tap the heart on any app to save it here.</p>' +
       '<a class="btn btn-primary" href="#/products" style="margin-top:14px">Explore Store</a></div>';
   } else {
     html += '<div class="grid">' + items.map(cardHtml).join('') + '</div>';
@@ -1467,7 +1551,7 @@ function supportHtml() {
   let html = '<h1 class="page-title">Support</h1><p class="page-sub">We are here to help you</p>' +
     '<div class="panel"><h3 style="margin:0 0 10px;color:var(--navy)">How buying works</h3>' +
     '<ul class="includes">' +
-    '<li>' + icon('check', 20) + 'Choose a design and tap Buy Now.</li>' +
+    '<li>' + icon('check', 20) + 'Choose an app and tap Buy Now.</li>' +
     '<li>' + icon('check', 20) + 'Send Money with bKash, Nagad or Rocket to the number shown at checkout.</li>' +
     '<li>' + icon('check', 20) + 'Enter your sender number and TrxID, then submit.</li>' +
     '<li>' + icon('check', 20) + 'After payment confirmation, your Drive access opens in My Downloads.</li></ul></div>';
@@ -1529,7 +1613,7 @@ function adminShellHtml(inner) {
   const pending = d ? d.stats.pendingOrders : 0;
   const nav = [
     ['dashboard', 'layout-dashboard', 'Dashboard'],
-    ['products', 'shopping-bag', 'Products'],
+    ['products', 'shopping-bag', 'Apps'],
     ['orders', 'package', 'Orders'],
     ['customers', 'users', 'Customers'],
     ['categories', 'grid', 'Categories'],
@@ -1661,7 +1745,7 @@ function adminOrdersHtml() {
 }
 function adminProductsHtml() {
   const d = state.adminData;
-  let html = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>Products Management</h1>' +
+  let html = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>Apps Management</h1>' +
     '<p class="sub" style="margin-bottom:0">' + d.products.length + ' products</p></div><div style="flex:1"></div>' +
     '<button class="btn btn-primary" id="add-product-btn">' + icon('plus', 18) + 'Add Product</button></div>' +
     '<div class="table-wrap" style="margin-top:20px"><table><thead><tr>' +
@@ -1683,30 +1767,30 @@ function adminProductsHtml() {
 function productFormHtml(p) {
   const d = state.adminData;
   const isNew = !p;
-  p = p || { name: '', categoryId: d.categories[0] ? d.categories[0].id : '', price: '', oldPrice: '', details: '', includes: ['High Quality Designs', 'Editable Files'], driveLink: '', stock: true, art: 'generic', image: '' };
-  return '<h3>' + (isNew ? 'Add Product' : 'Edit Product') + '</h3>' +
+  p = p || { name: '', categoryId: d.categories[0] ? d.categories[0].id : '', price: '', oldPrice: '', details: '', includes: ['Premium App Access', 'Drive Access After Payment Confirmation'], driveLink: '', stock: true, art: 'generic', image: '' };
+  return '<h3>' + (isNew ? 'Add App' : 'Edit App') + '</h3>' +
     '<form id="product-form"><div id="product-error"></div>' +
-    '<div class="field"><label>Product Name</label><input id="pf-name" value="' + esc(p.name) + '" placeholder="e.g. Eid Poster Design Pack"></div>' +
+    '<div class="field"><label>App Name</label><input id="pf-name" value="' + esc(p.name) + '" placeholder="e.g. CapCut Pro"></div>' +
     '<div class="form-grid">' +
     '<div class="field"><label>Category</label><select id="pf-category">' +
     d.categories.map((c) => '<option value="' + c.id + '"' + (p.categoryId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></div>' +
     '<div class="field"><label>Preview Style (if no image)</label><select id="pf-art">' +
-    [['generic', 'Generic'], ['youtube', 'YouTube'], ['facebook', 'Facebook'], ['eid', 'Eid Poster'], ['instagram', 'Instagram'], ['logo', 'Logo'], ['bundle', 'Bundle']]
+    [['generic', 'Generic App'], ['capcut', 'CapCut'], ['netflix', 'Netflix'], ['chatgpt', 'ChatGPT'], ['spotify', 'Spotify'], ['canva', 'Canva'], ['vpn', 'VPN'], ['bundle', 'Bundle'], ['youtube', 'YouTube'], ['facebook', 'Facebook'], ['instagram', 'Instagram']]
       .map(([v, l]) => '<option value="' + v + '"' + (p.art === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>' +
     '<div class="field"><label>Price (৳)</label><input id="pf-price" type="number" min="0" inputmode="numeric" value="' + esc(p.price) + '"></div>' +
     '<div class="field"><label>Old Price (৳, for discount)</label><input id="pf-old-price" type="number" min="0" inputmode="numeric" value="' + esc(p.oldPrice || '') + '"></div>' +
     '</div>' +
-    '<div class="field"><label>Product Image (optional — upload from phone)</label>' +
+    '<div class="field"><label>App Image / Logo (optional — upload from phone)</label>' +
     '<input id="pf-image-file" type="file" accept="image/png,image/jpeg,image/webp">' +
     (p.image ? '<div style="margin-top:10px" class="cart-thumb">' + productArt(p) + '</div>' : '') + '</div>' +
     '<div class="field"><label>Details</label><textarea id="pf-details" rows="3" placeholder="What the customer gets...">' + esc(p.details || '') + '</textarea></div>' +
-    '<div class="field"><label>Product Includes (one per line)</label><textarea id="pf-includes" rows="3">' + esc((p.includes || []).join('\n')) + '</textarea></div>' +
+    '<div class="field"><label>App Includes (one per line)</label><textarea id="pf-includes" rows="3">' + esc((p.includes || []).join('\n')) + '</textarea></div>' +
     '<div class="field"><label>Google Drive Link (hidden until payment confirmation)</label>' +
     '<input id="pf-drive" value="' + esc(p.driveLink || '') + '" placeholder="https://drive.google.com/..."></div>' +
     '<div class="switch-row"><span>In Stock (visible &amp; buyable)</span>' +
     '<button type="button" class="switch' + (p.stock ? ' on' : '') + '" id="pf-stock" aria-label="In stock"></button></div>' +
     '<div style="display:flex;gap:10px;margin-top:18px"><button type="button" class="btn btn-ghost" id="pf-cancel" style="flex:1">Cancel</button>' +
-    '<button class="btn btn-primary" id="pf-save" style="flex:1">' + (isNew ? 'Add Product' : 'Save Changes') + '</button></div></form>';
+    '<button class="btn btn-primary" id="pf-save" style="flex:1">' + (isNew ? 'Add App' : 'Save Changes') + '</button></div></form>';
 }
 function bindProductForm(existing) {
   let imageData = existing ? (existing.image || '') : '';
@@ -1737,12 +1821,12 @@ function bindProductForm(existing) {
       if (existing) await api('/api/admin/products/' + existing.id, { method: 'PUT', body });
       else await api('/api/admin/products', { method: 'POST', body });
       closeModal();
-      toast(existing ? 'Product saved' : 'Product added');
+      toast(existing ? 'App saved' : 'App added');
       await loadAdminData();
       render();
     } catch (err) {
       $('#product-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>';
-      btn.disabled = false; btn.textContent = existing ? 'Save Changes' : 'Add Product';
+      btn.disabled = false; btn.textContent = existing ? 'Save Changes' : 'Add App';
     }
   };
 }
@@ -1754,14 +1838,14 @@ function bindAdminProducts() {
   });
   $$('[data-dup-product]').forEach((b) => b.onclick = async () => {
     await api('/api/admin/products/' + b.getAttribute('data-dup-product') + '/duplicate', { method: 'POST' });
-    toast('Product duplicated');
+    toast('App duplicated');
     await loadAdminData(); render();
   });
   $$('[data-del-product]').forEach((b) => b.onclick = () => {
     const p = state.adminData.products.find((x) => x.id === b.getAttribute('data-del-product'));
-    confirmModal('Delete product?', '"' + p.name + '" will be removed from the store.', 'Delete', async () => {
+    confirmModal('Delete app?', '"' + p.name + '" will be removed from the store.', 'Delete', async () => {
       await api('/api/admin/products/' + p.id, { method: 'DELETE' });
-      toast('Product deleted');
+      toast('App deleted');
       await loadAdminData(); render();
     });
   });
@@ -1769,9 +1853,9 @@ function bindAdminProducts() {
 function adminCategoriesHtml() {
   const d = state.adminData;
   let html = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>Categories</h1>' +
-    '<p class="sub" style="margin-bottom:0">Organise your designs</p></div><div style="flex:1"></div>' +
+    '<p class="sub" style="margin-bottom:0">Organise your apps</p></div><div style="flex:1"></div>' +
     '<button class="btn btn-primary" id="add-category-btn">' + icon('plus', 18) + 'Add Category</button></div>' +
-    '<div class="table-wrap" style="margin-top:20px"><table><thead><tr><th>Category</th><th>Products</th><th>Action</th></tr></thead><tbody>' +
+    '<div class="table-wrap" style="margin-top:20px"><table><thead><tr><th>Category</th><th>Apps</th><th>Action</th></tr></thead><tbody>' +
     d.categories.map((c) => '<tr><td><span style="display:inline-flex;align-items:center;gap:11px"><span class="cat-icon" style="width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#eaf3ff,#dbeaff);color:var(--navy2)">' +
       icon(c.icon || 'grid', 21) + '</span><b style="color:var(--navy)">' + esc(c.name) + '</b></span></td>' +
       '<td>' + d.products.filter((p) => p.categoryId === c.id).length + '</td>' +
@@ -1781,9 +1865,9 @@ function adminCategoriesHtml() {
   return adminShellHtml(html);
 }
 function categoryFormHtml(c) {
-  const icons = ['image', 'play', 'instagram', 'gift', 'star', 'pen-tool', 'grid', 'shopping-bag'];
+  const icons = ['crown', 'pen-tool', 'play', 'shield', 'zap', 'gift', 'star', 'grid', 'shopping-bag', 'instagram', 'image'];
   return '<h3>' + (c ? 'Edit Category' : 'Add Category') + '</h3><form id="category-form"><div id="category-error"></div>' +
-    '<div class="field"><label>Category Name</label><input id="cf-name" value="' + esc(c ? c.name : '') + '" placeholder="e.g. Posters"></div>' +
+    '<div class="field"><label>Category Name</label><input id="cf-name" value="' + esc(c ? c.name : '') + '" placeholder="e.g. Editing Apps"></div>' +
     '<div class="field"><label>Icon</label><select id="cf-icon">' +
     icons.map((i) => '<option value="' + i + '"' + (c && c.icon === i ? ' selected' : '') + '>' + i + '</option>').join('') + '</select></div>' +
     '<div style="display:flex;gap:10px;margin-top:6px"><button type="button" class="btn btn-ghost" id="cf-cancel" style="flex:1">Cancel</button>' +
@@ -1985,7 +2069,7 @@ async function render() {
     else if (r.name === 'products') { html = productsHtml(); bind = bindProducts; }
     else if (r.name === 'detail') {
       const p = productById(r.params.id);
-      if (!p) { html = pageShell('category', '<div class="panel empty" style="margin-top:26px"><div class="empty-icon">' + icon('search', 32) + '</div><h3>Design not found</h3><p>It may have been removed.</p><a class="btn btn-primary" href="#/products" style="margin-top:14px">All Products</a></div>'); bind = bindChrome; }
+      if (!p) { html = pageShell('category', '<div class="panel empty" style="margin-top:26px"><div class="empty-icon">' + icon('search', 32) + '</div><h3>App not found</h3><p>It may have been removed.</p><a class="btn btn-primary" href="#/products" style="margin-top:14px">All Apps</a></div>'); bind = bindChrome; }
       else { html = detailHtml(p); bind = () => bindDetail(p); }
     }
     else if (r.name === 'cart') { html = cartHtml(); bind = bindCart; }
@@ -2010,6 +2094,7 @@ async function render() {
     initGliders();
     initLiquidGlass();
     initParallax();
+    initScrollExperience();
     initBgLayers();
     if (!REDUCED_MOTION && lastRouteName && lastRouteName !== r.name) {
       const dir = (ROUTE_ORDER[r.name] || 0) >= (ROUTE_ORDER[lastRouteName] || 0) ? 'slide-from-right' : 'slide-from-left';
@@ -2018,8 +2103,8 @@ async function render() {
     }
     lastRouteName = r.name;
     runFlip();
-    document.title = (state.settings ? state.settings.storeName : 'Design Store.') +
-      (r.name === 'admin' ? ' — Admin' : ' — Premium designs, Drive access');
+    document.title = (state.settings ? state.settings.storeName : 'App Store.') +
+      (r.name === 'admin' ? ' — Admin' : ' — Premium apps, Drive access');
   } catch (err) {
     if (seq !== renderSeq) return;
     app.innerHTML = '<div class="wrap"><div class="panel empty" style="margin-top:40px">' +

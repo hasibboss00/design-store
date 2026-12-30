@@ -1,7 +1,7 @@
-# Design Store.
+# App Store.
 
-Premium design e-commerce website. Customers buy design packs with
-bKash / Nagad / Rocket (Send Money + TrxID). Each product's Google
+Premium app e-commerce website. Customers buy premium apps with
+bKash / Nagad / Rocket (Send Money + TrxID). Each app's Google
 Drive link is stored **only on the server** and is revealed to the
 customer inside the website **only after the admin confirms payment**
 in the admin panel. Before confirmation the Drive link is never sent
@@ -36,7 +36,7 @@ Optional env vars: `SESSION_SECRET` (cookie signing; derived from
 1. Open `/admin`, log in with `ADMIN_PASSWORD`.
 2. **Settings → Payment**: add your bKash / Nagad / Rocket numbers.
 3. **Settings → General**: set store name, tagline, support WhatsApp.
-4. **Products**: edit the Sample products (name, price, image, real
+4. **Apps**: edit the Sample apps (name, price, image, real
    Drive link) or delete them and add your own.
 
 ## How orders work

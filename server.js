@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Design Store — production server (zero dependencies, Node >= 18).
+ * App Store — production server (zero dependencies, Node >= 18).
  *
  * Core rule: a product's Google Drive link lives ONLY on the server.
  * It is never included in any customer-facing API response until an
@@ -69,7 +69,7 @@ function orderCode() {
   let s = '';
   const bytes = crypto.randomBytes(8);
   for (let i = 0; i < 8; i++) s += chars[bytes[i] % chars.length];
-  return 'DS-' + s;
+  return 'AS-' + s;
 }
 
 /* ---------------- admin auth ---------------- */
@@ -309,7 +309,7 @@ async function api(req, res, url) {
     const prodMatch = route.match(/^\/api\/admin\/products\/([^/]+)$/);
     if (prodMatch && method === 'PUT') {
       const idx = db.products.findIndex((x) => x.id === prodMatch[1]);
-      if (idx < 0) return sendJson(res, 404, { error: 'Product not found.' });
+      if (idx < 0) return sendJson(res, 404, { error: 'App not found.' });
       const body = await readBody(req);
       const p = sanitizeProduct(body, db.products[idx]);
       if (p.error) return sendJson(res, 400, { error: p.error });
@@ -319,14 +319,14 @@ async function api(req, res, url) {
     }
     if (prodMatch && method === 'DELETE') {
       const idx = db.products.findIndex((x) => x.id === prodMatch[1]);
-      if (idx < 0) return sendJson(res, 404, { error: 'Product not found.' });
+      if (idx < 0) return sendJson(res, 404, { error: 'App not found.' });
       db.products.splice(idx, 1); store.saveSoon();
       return sendJson(res, 200, { ok: true });
     }
     const dupMatch = route.match(/^\/api\/admin\/products\/([^/]+)\/duplicate$/);
     if (dupMatch && method === 'POST') {
       const src = db.products.find((x) => x.id === dupMatch[1]);
-      if (!src) return sendJson(res, 404, { error: 'Product not found.' });
+      if (!src) return sendJson(res, 404, { error: 'App not found.' });
       const copy = { ...JSON.parse(JSON.stringify(src)), id: store.uid('p-'), name: src.name + ' (Copy)', createdAt: Date.now() };
       db.products.unshift(copy); store.saveSoon();
       return sendJson(res, 201, { ok: true, product: copy });
@@ -353,7 +353,7 @@ async function api(req, res, url) {
     }
     if (catMatch && method === 'DELETE') {
       if (db.products.some((p) => p.categoryId === catMatch[1])) {
-        return sendJson(res, 400, { error: 'This category still has products. Move or delete them first.' });
+        return sendJson(res, 400, { error: 'This category still has apps. Move or delete them first.' });
       }
       db.categories = db.categories.filter((c) => c.id !== catMatch[1]);
       store.saveSoon();
@@ -470,6 +470,6 @@ const server = http.createServer(async (req, res) => {
 
 store.load();
 server.listen(PORT, () => {
-  console.log('Design Store listening on port ' + PORT);
+  console.log('App Store listening on port ' + PORT);
   if (!ADMIN_PASSWORD) console.warn('WARNING: ADMIN_PASSWORD is not set — /admin login is disabled until it is set.');
 });

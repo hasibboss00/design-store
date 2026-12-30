@@ -1,8 +1,8 @@
-# Design Store — design rules
+# App Store — design rules
 
 Rules from Fayzur's reference reel on fixing websites that look AI-generated.
 Apply them to every future change to this store. Fayzur's chosen reference
-design (light blue-white theme, navy hero, "Design Store." logo, category
+design (light blue-white theme, navy hero, "App Store." logo, category
 tiles, discount badges, bottom navigation) and the features he asked for
 (15 UI effects, 20 animated backgrounds with admin picker) always win over
 a literal reading of a rule.
@@ -39,7 +39,7 @@ a literal reading of a rule.
 - Checkout step numbers — they show a real sequence.
 - Borders on inputs, selects, search field and payment-method options —
   they show where to type and what is selected.
-- The "Design Store." logo, including its full stop and tagline — it is
+- The "App Store." logo, including its full stop and tagline — it is
   Fayzur's chosen brand identity.
 - The navy hero and the animated background-effect picker Fayzur asked
   for (default Flowing Lines); product artwork may use gradients.
@@ -67,3 +67,12 @@ a literal reading of a rule.
   without tapping still scrolls normally.
 - Default background effect is Code Rain (admin picker still available).
 - Bottom navigation is floating liquid glass (dark translucent hacker glass, backdrop blur/saturate, glossy refraction edge, neon-green active state, raised glass Search) with safe-area spacing and a solid fallback when backdrop-filter is unsupported.
+
+- Apps pivot (2026-12-30): store sells premium APPS, brand display name
+  "App Store." (repo/domain unchanged). Seed categories/products are
+  app categories/sample apps; one-time migration only touches untouched
+  seed defaults/samples, preserving orders/payment/custom products.
+- Scroll-based trending home: reveal-on-scroll, parallax hacker hero,
+  marquee strip, horizontal featured/flash rows, scroll progress bar,
+  sticky shop toolbar. No global smooth scroll; route change goes
+  instant to top (scroll-jump bug must not return). Reduced-motion off.

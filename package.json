@@ -1,1 +1,1 @@
-{"description":"Design Store — premium design e-commerce with Drive access after payment confirmation.","engines":{"node":">=18"},"name":"design-store","private":true,"scripts":{"dev":"node server.js","start":"node server.js"},"version":"1.0.0"}
+{"description":"App Store — premium app e-commerce with Drive access after payment confirmation.","engines":{"node":">=18"},"name":"design-store","private":true,"scripts":{"dev":"node server.js","start":"node server.js"},"version":"1.0.0"}
