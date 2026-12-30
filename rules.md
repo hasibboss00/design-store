@@ -559,3 +559,12 @@ a literal reading of a rule.
 - Search input click no longer shows the green focus
   outline/border/ring; the bar keeps its calm neutral
   border and no shadow. Assets v62.
+
+## v63 (2026-12-31, Jan: back button on subpages)
+- Round white back button at the top of every subpage
+  (search/products, category, detail, cart, checkout,
+  account, orders, downloads, wishlist, support); home
+  has none. Click goes to the previous in-app page
+  (history back tracked in-app); a direct landing with
+  nowhere to go back to falls back to home. Detail back
+  keeps the story fly-home animation. Assets v63.
