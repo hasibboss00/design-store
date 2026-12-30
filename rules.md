@@ -115,3 +115,23 @@ a literal reading of a rule.
   Detail/checkout follow mockups. Bottom nav = translucent capsule,
   centre Search with thin green ring, low glow, fully visible.
   Final screenshots: screenshots/final-match/ (assets v28).
+
+- Light premium store-first homepage (2026-12-30, CEO decision + Human
+  reviewer agreement; replaces Unlock Journey): off-white, black text,
+  ONE calm green accent, mobile-first real store. Hero: only "App Store."
+  + cart/account, small line "Premium apps, এক জায়গায়", huge UNLOCK
+  (never clipped on mobile), real admin app icons in front of the letters
+  (SAMPLE clearly shown, word stays readable), Bangla support line, black
+  "অ্যাপ দেখুন" button, white Flash Sale button only when a real discount
+  exists. Trust row = real process only. Search + category pills once
+  (Premium/Editing/Streaming/VPN/AI Tools/Bundles); bottom-nav Search
+  opens the same search on home; no top search button. Flash Sale only
+  with real admin discounts, highest first, otherwise section + hero
+  button hidden. Featured carousel centre-large/side-small, admin-chosen
+  (product form Featured toggle), max 5, hidden when none chosen.
+  All apps: 2-column mobile grid, white cards, price + real stock on
+  card, SAMPLE on samples. How-to-buy 3 steps, small FAQ, final CTA
+  card, huge light "App Store." footer watermark. Reveal 0.3-0.45s,
+  varied, reduced-motion respected. No hacker/code-rain/long story/
+  scroll-jacking, no fake numbers/reviews/claims/prices. Drive link
+  still never before admin payment confirmation.

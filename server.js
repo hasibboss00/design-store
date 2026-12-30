@@ -152,7 +152,7 @@ function publicProduct(p) {
     price: p.price, oldPrice: p.oldPrice || 0, stock: !!p.stock,
     art: p.art || 'generic', image: p.image || '',
     details: p.details || '', includes: Array.isArray(p.includes) ? p.includes : [],
-    sample: !!p.sample, createdAt: p.createdAt || 0,
+    sample: !!p.sample, featured: !!p.featured, createdAt: p.createdAt || 0,
   };
 }
 function publicSettings(s) {
@@ -498,6 +498,7 @@ function sanitizeProduct(body, existing) {
     includes,
     driveLink,
     sample: existing ? !!existing.sample : false,
+    featured: !!body.featured,
   };
 }
 
