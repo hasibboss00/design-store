@@ -501,3 +501,17 @@ a literal reading of a rule.
   the entrance; reduced motion shows the settled carousel.
   No loader counter / "Loading Reels" (Jan asked only for
   the app presentation). SAMPLE label kept. Assets v58.
+
+## v59 (2026-12-31, Jan: much more curved carousel)
+- Hero cylinder curve deepened to match Jan's video: much
+  lower perspective (280px mobile / 340px desktop), larger
+  radius and card scale, so centre cards sit far and small
+  while side cards come near, large and strongly turned —
+  the inside-of-cylinder bow is clearly visible, names in
+  the middle still readable. Formation/expansion, drag/
+  swipe spring, every-app + admin-auto-join and click-to-
+  detail unchanged.
+- Top hero buttons removed ("অ্যাপ দেখুন" and "Flash Sale
+  দেখুন" gone from the hero). Below the carousel a
+  "See More Apps" button scrolls to the all-apps grid.
+  UNLOCK, wave, nav unchanged. Assets v59.
