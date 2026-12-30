@@ -4217,24 +4217,28 @@ body.load-anim .unlock-underline{animation-delay:2.05s}
 
 /* v61 (Jan): story-type opening — tapped app icon flies
    into the detail hero over a soft veil, page content
-   rises in behind it; back flies the icon home. */
+   rises in behind it; back flies the icon home.
+   v72 (Jan): smoother staged path (rise first, then glide
+   in; back: slide over, then descend) so the icon never
+   crosses the app name; veil holds until the icon is clear
+   of the text, detail text rises only after it settles.
+   No transform on .story-open — scaling the page moved the
+   measured landing spot and made the icon jump on land. */
 .story-veil{position:fixed;inset:0;z-index:110;pointer-events:none;
   background:#fbfbf8}
 .story-clone{transform-origin:top left;will-change:transform;
   box-shadow:0 24px 54px rgba(20,20,20,.28);transition:none!important}
-.story-open{animation:storyOpen .48s cubic-bezier(.22,.9,.26,1) both;
-  transform-origin:50% 18%}
-@keyframes storyOpen{from{opacity:.35;transform:scale(.965) translateY(10px)}
-  to{opacity:1;transform:none}}
+.story-open{animation:storyOpen .54s cubic-bezier(.22,.9,.26,1) both}
+@keyframes storyOpen{from{opacity:.55}to{opacity:1}}
 .story-open .detail-name,.story-open .detail-cat-pill,
 .story-open .detail-price,.story-open .detail-pay-note,
-.story-open .detail-save{animation:storyRise .5s cubic-bezier(.22,.9,.26,1) both}
-.story-open .detail-name{animation-delay:.10s}
-.story-open .detail-cat-pill{animation-delay:.16s}
-.story-open .detail-price{animation-delay:.22s}
-.story-open .detail-pay-note{animation-delay:.28s}
-.story-open .detail-save{animation-delay:.34s}
-@keyframes storyRise{from{opacity:0;transform:translateY(14px)}
+.story-open .detail-save{animation:storyRise .38s cubic-bezier(.22,.9,.26,1) both}
+.story-open .detail-name{animation-delay:.30s}
+.story-open .detail-cat-pill{animation-delay:.35s}
+.story-open .detail-price{animation-delay:.40s}
+.story-open .detail-pay-note{animation-delay:.45s}
+.story-open .detail-save{animation-delay:.50s}
+@keyframes storyRise{from{opacity:0;transform:translateY(10px)}
   to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){
   .story-veil,.story-clone{display:none}

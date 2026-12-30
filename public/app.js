@@ -678,7 +678,7 @@ function captureFlip(mediaEl, productId) {
 function openProduct(productId, mediaEl) {
   if (storyOpening) return;
   storyOpening = true;
-  setTimeout(() => { storyOpening = false; }, 700);
+  setTimeout(() => { storyOpening = false; }, 640);
   playSfx('select');
   captureFlip(mediaEl, productId);
   location.hash = '#/product/' + productId;
@@ -723,21 +723,72 @@ function runFlip() {
   target.classList.add('flip-target-hidden');
   const dx = flip.rect.left - end.left, dy = flip.rect.top - end.top;
   const sx = flip.rect.width / end.width, sy = flip.rect.height / end.height;
-  const lift = Math.min(46, Math.abs(dy) * 0.16 + 14);
-  const anim = clone.animate([
-    { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')', opacity: 1 },
-    { transform: 'translate(' + (dx * 0.42) + 'px,' + (dy * 0.42 - lift) + 'px) scale(' +
-        (sx + (1 - sx) * 0.62) + ',' + (sy + (1 - sy) * 0.62) + ')', opacity: 1, offset: 0.55 },
-    { transform: 'translate(0,0) scale(1,1)', opacity: 1 },
-  ], { duration: 480, easing: 'cubic-bezier(.22,.9,.26,1)', fill: 'both' });
-  veil.animate([{ opacity: 0.92 }, { opacity: 0 }],
-    { duration: 460, easing: 'cubic-bezier(.22,.61,.21,1)', fill: 'both' });
+  /* v72 (Jan): the icon used to fly diagonally over the app
+     name, then rise into place. Now the path is staged and
+     smooth: opening, it rises to the hero row first (above
+     where the name will be) and only then glides sideways
+     into its slot while growing; closing, it slides to the
+     destination column first and descends straight into the
+     slot. The veil stays near-opaque until the icon is clear
+     of the text zone, and the detail text rises in only
+     after the icon has settled above it — the icon never
+     crosses a visible name. */
+  const opening = target.classList.contains('detail-hero-icon');
+  const duration = opening ? 540 : 500;
+  const smoother = (t) => {
+    t = Math.min(1, Math.max(0, t));
+    return t * t * t * (t * (t * 6 - 15) + 10);
+  };
+  const frames = [];
+  const STEPS = 28;
+  for (let i = 0; i <= STEPS; i++) {
+    const p = i / STEPS;
+    let xp, yp;
+    if (opening) {
+      yp = smoother(p * 1.45);            /* rise first */
+      xp = smoother((p - 0.05) / 0.95);   /* then glide in */
+    } else {
+      xp = smoother(p * 1.35);            /* slide over first */
+      yp = smoother((p - 0.18) / 0.82);   /* then descend */
+    }
+    const sp = smoother(p);
+    const sh = opening ? sp : 1 - sp;
+    frames.push({
+      transform: 'translate(' + (dx * (1 - xp)).toFixed(2) + 'px,' +
+        (dy * (1 - yp)).toFixed(2) + 'px) scale(' +
+        (sx + (1 - sx) * sp).toFixed(4) + ',' +
+        (sy + (1 - sy) * sp).toFixed(4) + ')',
+      boxShadow: '0 ' + (10 + 14 * sh).toFixed(1) + 'px ' +
+        (24 + 30 * sh).toFixed(1) + 'px rgba(20,20,20,' +
+        (0.16 + 0.12 * sh).toFixed(3) + ')',
+      opacity: 1, offset: p,
+    });
+  }
+  const anim = clone.animate(frames,
+    { duration, easing: 'linear', fill: 'both' });
+  /* veil holds until the icon is in its slot row/column,
+     then the page reveals around it — text never shows
+     under the flying icon, opening or back */
+  veil.animate(opening ? [
+    { opacity: 0.97, offset: 0 },
+    { opacity: 0.95, offset: 0.45 },
+    { opacity: 0.5, offset: 0.78 },
+    { opacity: 0, offset: 1 },
+  ] : [
+    { opacity: 0.97, offset: 0 },
+    { opacity: 0.96, offset: 0.55 },
+    { opacity: 0.5, offset: 0.85 },
+    { opacity: 0, offset: 1 },
+  ], { duration, easing: 'linear', fill: 'both' });
+  let finished = false;
   const done = () => {
+    if (finished) return;
+    finished = true;
     target.classList.remove('flip-target-hidden');
     clone.remove(); veil.remove();
   };
   anim.onfinish = done;
-  setTimeout(done, 880); /* never leave a stuck clone */
+  setTimeout(done, duration + 340); /* never leave a stuck clone */
 }
 function toggleWish(id, btn) {
   const idx = state.wishlist.indexOf(id);
