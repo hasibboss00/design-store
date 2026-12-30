@@ -76,3 +76,9 @@ a literal reading of a rule.
   marquee strip, horizontal featured/flash rows, scroll progress bar,
   sticky shop toolbar. No global smooth scroll; route change goes
   instant to top (scroll-jump bug must not return). Reduced-motion off.
+- Decrypt-to-Open icons (2026-12-30, Fayzur approved from bike reference):
+  app listings are bare large floating icons — no card, price or discount
+  badge; monospace name under icon, tiny green dot only for Flash Sale,
+  out-of-stock dimmed with `out_of_stock`. Click = coin-flip decrypt
+  (scan ring, binary particles, ACCESS GRANTED_) then morph into detail
+  hero icon. Detail top is a large floating icon hero; price only there.

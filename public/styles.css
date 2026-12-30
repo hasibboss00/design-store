@@ -1669,3 +1669,109 @@ body.keyboard-open .bottom-nav,body.keyboard-open .sticky-buy{visibility:hidden}
   .bottom-nav .nav-item{font-size:10.5px}
   .bottom-nav .nav-search{width:54px;height:54px;margin-top:-23px}
 }
+
+/* ===== Decrypt-to-Open app icons (2026-12-30) =====
+   Bare floating icons: no card, no price, no badge in listings. */
+.grid{gap:34px 14px;padding-bottom:34px}
+.hrow{gap:18px;padding:14px 2px 40px;align-items:flex-start}
+.hrow>.app-tile{flex:0 0 46%;scroll-snap-align:start}
+@media(min-width:641px){.hrow>.app-tile{flex-basis:23%}}
+.app-tile{position:relative;text-align:center;background:none;border:0;box-shadow:none;padding:6px 2px 0}
+.grid>.app-tile:nth-child(even){transform:translateY(30px)}
+.hrow>.app-tile:nth-child(even){transform:translateY(26px)}
+.app-icon-link{display:flex;flex-direction:column;align-items:center;gap:14px;text-decoration:none;color:inherit;
+  -webkit-tap-highlight-color:transparent;border-radius:24px}
+.app-icon-link:focus-visible{outline:2px solid #39ff14;outline-offset:4px}
+.app-icon-wrap{position:relative;display:block;width:clamp(110px,32vw,128px);aspect-ratio:1}
+.app-icon{display:block;width:100%;height:100%;border-radius:27%;overflow:hidden;position:relative;z-index:2;
+  box-shadow:0 18px 38px rgba(0,0,0,.65),0 0 0 1px rgba(125,255,87,.22),0 0 34px rgba(57,255,20,.20);
+  animation:appFloat 4.6s ease-in-out infinite;animation-delay:var(--float-d,0s);will-change:transform}
+.app-icon svg,.app-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.app-icon-wrap::after{content:"";position:absolute;left:12%;right:12%;bottom:-20px;height:18px;border-radius:50%;z-index:1;
+  background:radial-gradient(ellipse at center,rgba(57,255,20,.34),rgba(57,255,20,0) 68%);filter:blur(5px);
+  animation:appShadow 4.6s ease-in-out infinite;animation-delay:var(--float-d,0s)}
+@keyframes appFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes appShadow{0%,100%{transform:scaleX(1);opacity:.85}50%{transform:scaleX(.82);opacity:.55}}
+.app-mono-name{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;color:#c9ffd0;
+  letter-spacing:.2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-out-label{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;color:#ff7b7b;margin-top:-8px}
+.app-tile.is-out .app-icon{filter:grayscale(.75) brightness(.62)}
+.app-tile.is-out .app-mono-name{color:#8aa58e}
+.unlock-dot{position:absolute;top:-4px;right:-4px;width:15px;height:15px;border-radius:50%;z-index:4;
+  background:#39ff14;box-shadow:0 0 0 3px #020604,0 0 14px rgba(57,255,20,.95)}
+.app-heart,.app-quick{position:absolute;top:0;width:44px;height:44px;min-width:44px;min-height:44px;z-index:5;
+  display:grid;place-items:center;border-radius:50%;border:1px solid rgba(125,255,87,.18);
+  background:rgba(2,10,4,.38);color:#b8ffc0;opacity:.55;backdrop-filter:blur(6px);transition:opacity .25s,transform .25s}
+.app-heart{left:0}.app-quick{right:0}
+.app-tile:hover .app-heart,.app-tile:hover .app-quick,
+.app-heart:focus-visible,.app-quick:focus-visible,.app-heart.on{opacity:1}
+.app-heart.on{color:#39ff14;border-color:rgba(57,255,20,.55)}
+/* decrypt click animation (~700ms total with FLIP morph) */
+.scan-ring{position:absolute;inset:-13px;border-radius:50%;z-index:3;opacity:0;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 62%,#39ff14 82%,#d8ffd0 92%,transparent 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}
+.decrypt-flash{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%);z-index:6;white-space:nowrap;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:700;color:#39ff14;
+  text-shadow:0 0 12px rgba(57,255,20,.9);opacity:0;pointer-events:none}
+.binary-particles{position:absolute;inset:0;z-index:5;pointer-events:none}
+.binary-particles i{position:absolute;left:50%;top:50%;font-style:normal;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;font-weight:700;color:#7dff57;opacity:0}
+.app-tile.decrypting{z-index:20}
+.app-tile.decrypting .app-icon{animation:coinFlip .62s cubic-bezier(.22,.9,.28,1) both}
+.app-tile.decrypting .scan-ring{opacity:1;animation:scanSpin .62s linear both}
+.app-tile.decrypting .decrypt-flash{animation:accessFlash .62s ease-out both}
+.app-tile.decrypting .binary-particles i{animation:binaryBurst .62s ease-out both;animation-delay:var(--d,0ms)}
+@keyframes coinFlip{0%{transform:scale(1) rotateY(0)}35%{transform:scale(1.14) rotateY(180deg)}
+  70%{transform:scale(1.1) rotateY(320deg)}100%{transform:scale(1.06) rotateY(360deg)}}
+@keyframes scanSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes accessFlash{0%,35%{opacity:0;transform:translateX(-50%) translateY(4px)}
+  55%,100%{opacity:1;transform:translateX(-50%) translateY(0)}}
+@keyframes binaryBurst{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(0)}
+  30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-84px)}}
+.flip-clone{border-radius:27%}
+.flip-clone{transition:left .34s cubic-bezier(.22,.9,.28,1),top .34s cubic-bezier(.22,.9,.28,1),
+  width .34s cubic-bezier(.22,.9,.28,1),height .34s cubic-bezier(.22,.9,.28,1),opacity .18s ease,border-radius .34s ease}
+/* icon skeleton */
+.skel-tile{display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:6px}
+.skel-icon{width:clamp(110px,32vw,128px);aspect-ratio:1;border-radius:27%}
+.skel-tile .skel-line{width:70px;height:12px;border-radius:6px}
+/* detail hero: large floating icon */
+.detail-hero{position:relative;margin-top:14px;min-height:min(46svh,430px);border-radius:24px;overflow:hidden;
+  display:grid;place-items:center;padding:44px 20px 52px;background:#020604;
+  box-shadow:0 0 0 1px rgba(57,255,20,.28),0 24px 60px rgba(0,0,0,.6)}
+.detail-hero .bg-layer{position:absolute;inset:0;opacity:.55}
+.detail-hero-glow{position:absolute;width:340px;height:340px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(57,255,20,.30),rgba(57,255,20,0) 66%);filter:blur(6px)}
+.detail-hero-icon{position:relative;z-index:2;width:clamp(168px,48vw,196px);aspect-ratio:1;border-radius:27%;overflow:hidden;
+  box-shadow:0 30px 60px rgba(0,0,0,.7),0 0 0 1px rgba(125,255,87,.3),0 0 54px rgba(57,255,20,.30);
+  animation:appFloat 5.2s ease-in-out infinite}
+.detail-hero-icon svg,.detail-hero-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.detail-hero-icon.flip-target-hidden{opacity:0}
+.detail-heart{position:absolute;top:14px;right:14px;z-index:3;width:46px;height:46px}
+.detail-cat-label{font-family:"JetBrains Mono",ui-monospace,monospace;color:#7dff57;font-size:13px;margin:20px 0 4px}
+@media(max-width:380px){
+  .app-icon-wrap{width:clamp(104px,31vw,118px)}
+  .grid{gap:28px 10px}
+  .detail-hero{min-height:340px}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-icon,.app-icon-wrap::after,.detail-hero-icon{animation:none!important}
+  .app-tile.decrypting .app-icon,.app-tile.decrypting .scan-ring,
+  .app-tile.decrypting .decrypt-flash,.app-tile.decrypting .binary-particles i{animation:none!important}
+  .grid>.app-tile:nth-child(even),.hrow>.app-tile:nth-child(even){transform:none}
+}
+/* decrypt icons polish: stagger via margin (rise animation overrides transform),
+   heart/quick bare glyphs so they don't box the icon corners */
+.grid>.app-tile:nth-child(even){transform:none;margin-top:30px}
+.hrow>.app-tile:nth-child(even){transform:none;margin-top:26px}
+.app-heart,.app-quick{background:none;border:0;backdrop-filter:none;box-shadow:none;opacity:.5;
+  filter:drop-shadow(0 2px 6px rgba(0,0,0,.8))}
+.app-heart{left:-2px;top:-4px}.app-quick{right:-2px;top:-4px}
+.unlock-dot{top:-5px;right:34px}
+@media(prefers-reduced-motion:reduce){
+  .grid>.app-tile:nth-child(even),.hrow>.app-tile:nth-child(even){margin-top:0}
+}
+.unlock-dot{top:-5px;right:-5px}
+.app-quick{top:36px;right:-8px}
+.decrypt-flash{bottom:auto;top:-30px}

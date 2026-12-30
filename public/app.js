@@ -140,6 +140,41 @@ function productArt(p) {
     '<text x="160" y="184" text-anchor="middle" font-family="Nunito,sans-serif" font-size="21" font-weight="900" fill="#fff">Premium App</text>');
 }
 
+
+/* ---------- bare floating app icon art (Decrypt-to-Open) ---------- */
+function monoName(p) {
+  return String(p.name || 'app').replace(/^Sample:\s*/i, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'app';
+}
+function appIconArt(p) {
+  if (p.image) return '<img src="' + p.image + '" alt="" loading="lazy">';
+  const id = 'ag' + (++artSeq);
+  const clean = String(p.name || 'App').replace(/^Sample:\s*/i, '');
+  const letter = esc((clean.match(/[A-Za-z0-9]/) || ['A'])[0].toUpperCase());
+  const styles = {
+    capcut: ['#0b1220', '#1e3a5f', '✂', '#ffffff'],
+    netflix: ['#1a0205', '#5c060d', 'N', '#ff2e3e'],
+    chatgpt: ['#04231c', '#0b5c46', '◎', '#7dffd4'],
+    spotify: ['#03170a', '#0d5c26', '♫', '#39ff6a'],
+    canva: ['#1b0b3d', '#5b2ee5', 'C', '#a8e6ff'],
+    vpn: ['#04182e', '#0b4a7a', '⛰', '#8fd0ff'],
+    youtube: ['#3d0505', '#8f0d18', '▶', '#ffffff'],
+    facebook: ['#0b5cff', '#041f57', 'f', '#ffffff'],
+    instagram: ['#d62976', '#4f5bd5', '◎', '#ffffff'],
+    bundle: ['#0b5cff', '#c2189e', '✦', '#ffffff'],
+    logo: ['#041007', '#0b3d16', '◆', '#7dff57'],
+    eid: ['#4a0e6e', '#24043d', '☾', '#ffd54f'],
+  };
+  const st = styles[p.art] || ['#041007', '#0b3d16', letter, '#7dff57'];
+  return '<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(clean) + '">' +
+    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="' + st[0] + '"/><stop offset="1" stop-color="' + st[1] + '"/></linearGradient></defs>' +
+    '<rect width="200" height="200" fill="url(#' + id + ')"/>' +
+    '<circle cx="176" cy="18" r="58" fill="#39ff14" opacity=".16"/><circle cx="14" cy="190" r="46" fill="#fff" opacity=".08"/>' +
+    '<rect x="14" y="14" width="172" height="172" rx="42" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="2"/>' +
+    '<text x="100" y="132" text-anchor="middle" font-family="Nunito,sans-serif" font-size="92" font-weight="900" fill="' + st[3] + '">' + st[2] + '</text></svg>';
+}
+
 /* ---------- state ---------- */
 const $ = (sel, el) => (el || document).querySelector(sel);
 const $$ = (sel, el) => [...(el || document).querySelectorAll(sel)];
@@ -276,8 +311,7 @@ async function copyWithMorph(btn, text, toastMsg) {
 /* Skeleton handoff */
 function skeletonGridHtml(n) {
   return '<div class="grid skeleton-grid" aria-hidden="true">' + Array.from({ length: n || 6 }, () =>
-    '<div class="skel-card"><div class="skel skel-media"></div><div class="skel-body">' +
-    '<div class="skel skel-line short"></div><div class="skel skel-line"></div><div class="skel skel-line price"></div></div></div>').join('') + '</div>';
+    '<div class="skel-tile"><div class="skel skel-icon"></div><div class="skel skel-line short"></div></div>').join('') + '</div>';
 }
 /* Hacker terminal boot loader (first load / reload) */
 function bootLoaderHtml() {
@@ -466,9 +500,9 @@ function captureFlip(mediaEl, productId) {
 function runFlip() {
   if (!pendingFlip) return;
   const flip = pendingFlip; pendingFlip = null;
-  let target = $('.detail-media');
+  let target = $('.detail-hero-icon');
   if (!target) {
-    const card = $('[data-card-id="' + flip.id + '"] .card-media');
+    const card = $('[data-card-id="' + flip.id + '"] .app-icon');
     target = card || null;
   }
   if (!target) return;
@@ -486,8 +520,8 @@ function runFlip() {
     clone.style.width = end.width + 'px'; clone.style.height = end.height + 'px';
     clone.style.borderRadius = getComputedStyle(target).borderRadius;
   }));
-  setTimeout(() => { clone.classList.add('flip-clone-out'); target.classList.remove('flip-target-hidden'); }, 430);
-  setTimeout(() => clone.remove(), 620);
+  setTimeout(() => { clone.classList.add('flip-clone-out'); target.classList.remove('flip-target-hidden'); }, 340);
+  setTimeout(() => clone.remove(), 500);
 }
 /* Origin-aware quick-actions menu */
 function closeQuickMenu() { const m = $('#quick-menu'); if (m) m.remove(); const s = $('#quick-scrim'); if (s) s.remove(); }
@@ -763,24 +797,24 @@ function pageShell(active, inner, backHref) {
 
 /* ---------- product cards ---------- */
 function cardHtml(p, idx) {
-  const pct = discountPct(p);
-  const inCart = state.cart.includes(p.id);
   const wished = state.wishlist.includes(p.id);
-  const cat = categoryById(p.categoryId);
-  return '<article class="card rise" data-card-id="' + p.id + '" style="--i:' + Math.min(idx || 0, 11) + '">' +
-    '<a class="card-media" href="#/product/' + p.id + '">' + productArt(p) +
-    (pct ? '<span class="badge-off">-' + pct + '%</span>' : '') + '</a>' +
-    '<button class="heart-btn' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist"><span class="heart-liquid"></span>' + icon('heart', 19) + '</button>' +
-    '<button class="quick-btn" data-quick="' + p.id + '" aria-label="Quick actions">' + icon('more-vertical', 19) + '</button>' +
-    '<div class="card-body">' +
-    (cat ? '<div class="card-cat">' + esc(cat.name) + '</div>' : '') +
-    '<a class="card-name" href="#/product/' + p.id + '">' + esc(p.name) + '</a>' +
-    (p.stock
-      ? '<div class="price-row"><span class="price">' + taka(p.price) + '</span>' +
-        (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
-        '<button class="cart-btn' + (inCart ? ' in' : '') + '" data-add-cart="' + p.id + '" aria-label="Add to cart">' + icon(inCart ? 'check' : 'cart', 21) + '</button></div>'
-      : '<div class="price-row"><span class="price">' + taka(p.price) + '</span><span class="stock-out" style="margin-left:auto">Out of stock</span></div>') +
-    '</div></article>';
+  const flash = !!(p.stock && discountPct(p) > 0);
+  const particles = ['0','1','0','1','1','0'].map((b, i) =>
+    '<i style="--a:' + (i * 60) + 'deg;--d:' + (i * 35) + 'ms">' + b + '</i>').join('');
+  return '<article class="app-tile rise' + (p.stock ? '' : ' is-out') + '" data-card-id="' + p.id +
+    '" style="--i:' + Math.min(idx || 0, 11) + ';--float-d:' + ((idx || 0) % 5) * 0.55 + 's">' +
+    '<a class="app-icon-link" href="#/product/' + p.id + '" aria-label="' + esc(p.name) + '">' +
+    '<span class="app-icon-wrap"><span class="scan-ring" aria-hidden="true"></span>' +
+    '<span class="app-icon">' + appIconArt(p) + '</span>' +
+    (flash ? '<span class="unlock-dot" title="Flash Sale" aria-hidden="true"></span>' : '') +
+    '<span class="binary-particles" aria-hidden="true">' + particles + '</span>' +
+    '<span class="decrypt-flash" aria-hidden="true">ACCESS GRANTED_</span></span>' +
+    '<span class="app-mono-name">' + esc(monoName(p)) + '</span>' +
+    (p.stock ? '' : '<span class="app-out-label">out_of_stock</span>') +
+    '</a>' +
+    '<button class="heart-btn app-heart' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist"><span class="heart-liquid"></span>' + icon('heart', 17) + '</button>' +
+    '<button class="quick-btn app-quick" data-quick="' + p.id + '" aria-label="Quick actions">' + icon('more-vertical', 17) + '</button>' +
+    '</article>';
 }
 function bindCards(root) {
   $$('[data-add-cart]', root).forEach((b) => b.onclick = (e) => {
@@ -801,11 +835,19 @@ function bindCards(root) {
     const p = productById(b.getAttribute('data-quick'));
     if (p) openQuickMenu(b, p, e);
   });
-  $$('.card', root).forEach((card) => {
-    const media = $('.card-media', card);
-    const id = card.getAttribute('data-card-id');
-    $$('a.card-media, a.card-name', card).forEach((link) =>
-      link.addEventListener('click', () => captureFlip(media, id)));
+  $$('.app-tile', root).forEach((tile) => {
+    const link = $('.app-icon-link', tile);
+    const iconEl = $('.app-icon', tile);
+    const id = tile.getAttribute('data-card-id');
+    if (!link) return;
+    link.addEventListener('click', (e) => {
+      if (REDUCED_MOTION) return; // plain navigation, fade only
+      e.preventDefault();
+      if (tile.classList.contains('decrypting')) return;
+      tile.classList.add('decrypting');
+      captureFlip(iconEl, id);
+      setTimeout(() => { location.hash = '#/product/' + id; }, 420);
+    });
   });
 }
 function sortProducts(list, sort) {
@@ -851,9 +893,9 @@ function homeHtml() {
     const angle = (-90 + i * (360 / Math.max(flashPicks.length, 1))) * Math.PI / 180;
     const radius = 76;
     const x = Math.round(Math.cos(angle) * radius), y = Math.round(Math.sin(angle) * radius);
-    return '<a class="emblem-app" data-emblem-app="' + p.id + '" href="#/product/' + p.id + '" aria-label="' + esc(p.name) + ', ' + taka(p.price) + '" style="--x:' + x + 'px;--y:' + y + 'px;--d:' + (i * 70) + 'ms">' +
+    return '<a class="emblem-app" data-emblem-app="' + p.id + '" href="#/product/' + p.id + '" aria-label="' + esc(p.name) + '" style="--x:' + x + 'px;--y:' + y + 'px;--d:' + (i * 70) + 'ms">' +
       '<span class="emblem-app-media">' + productArt(p) + '</span>' +
-      '<span class="emblem-app-price">' + taka(p.price) + '</span></a>';
+      '</a>';
   }).join('');
   const hero = '<section class="home-hero hero hacker-hero">' + bgLayerHtml() +
     '<div class="hacker-stage" aria-hidden="false">' +
@@ -1171,8 +1213,13 @@ function detailHtml(p) {
   const wished = state.wishlist.includes(p.id);
   const related = state.products.filter((x) => x.id !== p.id && x.categoryId === p.categoryId).slice(0, 4);
   const fallbackRelated = related.length ? related : state.products.filter((x) => x.id !== p.id).slice(0, 4);
-  let html = '<div class="detail-media rise" style="margin-top:16px">' + productArt(p) +
-    '<button class="heart-btn' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist" style="width:46px;height:46px"><span class="heart-liquid"></span>' + icon('heart', 21) + '</button></div>' +
+  const cat = categoryById(p.categoryId);
+  const catSlug = cat ? cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') : 'premium_apps';
+  let html = '<section class="detail-hero rise">' + bgLayerHtml() +
+    '<div class="detail-hero-glow" aria-hidden="true"></div>' +
+    '<div class="detail-hero-icon">' + appIconArt(p) + '</div>' +
+    '<button class="heart-btn detail-heart' + (wished ? ' on' : '') + '" data-wish="' + p.id + '" aria-label="Wishlist"><span class="heart-liquid"></span>' + icon('heart', 21) + '</button></section>' +
+    '<p class="detail-cat-label">~/' + esc(catSlug) + '</p>' +
     '<h1 class="detail-name">' + esc(p.name) + '</h1>' +
     '<div class="detail-price"><span class="price">' + taka(p.price) + '</span>' +
     (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
@@ -2156,7 +2203,7 @@ async function init() {
   window.addEventListener('hashchange', () => {
     const next = parseRoute();
     if (state.route.name === 'detail' && next.name !== 'detail' && !pendingFlip) {
-      captureFlip($('.detail-media'), state.route.params.id);
+      captureFlip($('.detail-hero-icon'), state.route.params.id);
     }
     render();
   });
