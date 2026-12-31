@@ -830,3 +830,17 @@ a literal reading of a rule.
   real big hero icon always stays in place — adding to cart
   no longer re-renders the detail page (that replayed the
   hero fade and left empty space where the icon was).
+
+## v83 (2026-12-31, local only — not live)
+- Fix: choosing a checkout payment method (clearest on
+  Rocket) slid the whole checkout form sideways, so the
+  green selected state sat offset from its row. Payment
+  selection no longer triggers the directional page slide;
+  bKash/Nagad/Rocket green stays exactly on its own row.
+  Paste button sits inside the Transaction ID field on the
+  right (v67 copy-chip rule had made it position:relative,
+  dropping it outside); typed text never runs under it.
+  Support "How buying works" text darkened (was pale
+  dark-era grey on white); page cannot widen sideways
+  during slide animations.
+  Assets v83.

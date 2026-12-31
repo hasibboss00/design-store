@@ -2681,9 +2681,8 @@ function checkoutHtml() {
 function bindCheckout() {
   bindChrome();
   $$('[data-pay-method]').forEach((b) => b.onclick = () => {
-    const methods = $$('[data-pay-method]');
-    pendingTabDirection = methods.indexOf(b) >=
-      methods.findIndex((x) => x.classList.contains('selected')) ? 1 : -1;
+    /* v83: no directional page slide here — sliding the whole
+       checkout form offset the green selected state sideways */
     state.checkoutMethod = b.getAttribute('data-pay-method');
     const keep = {
       name: $('#co-name').value, phone: $('#co-phone').value,
@@ -3343,7 +3342,7 @@ async function render() {
     initGliders();
     if (!REDUCED_MOTION && pendingTabDirection) {
       const target = $('#products-grid', app) || $('.admin-main', app) ||
-        $('.checkout-form', app) || $('.wrap', app);
+        $('.wrap', app);
       if (target) target.classList.add(
         pendingTabDirection > 0 ? 'slide-from-right' : 'slide-from-left');
       pendingTabDirection = 0;
