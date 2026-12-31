@@ -727,3 +727,16 @@ a literal reading of a rule.
   back up when leaving cart. Direct landing on cart starts
   hidden with no flash; detail <-> cart keeps it hidden.
   Assets v77.
+
+## v78 (2026-12-31, Jan: hold-to-checkout lock + key)
+- Cart "Proceed to Checkout" is now "Hold to Checkout":
+  a plain click does nothing. Holding flies every cart
+  app icon in an arc into the gold lock at the button's
+  left (green badge counts them in), the lock slides to
+  the key waiting in the middle, the key turns and the
+  shackle opens, then the lock slides right unlocked
+  ("Unlocked") and checkout opens. Releasing early
+  rewinds the whole sequence and stays on cart; a short
+  tap shows "Press and hold to checkout". Keyboard hold
+  (Space/Enter) works the same; reduced motion keeps the
+  hold with a short fill and no flying icons. Assets v78.
