@@ -17,7 +17,7 @@ const EXPECTED = [
 test('v80 seed is exactly the 29 apps in order with plan prices and logos', () => {
   const db = store.seed();
   assert.deepEqual(db.products.map((p) => p.name), EXPECTED);
-  assert.equal(db.settings.catalogVersion, 80);
+  assert.equal(db.settings.catalogVersion, 81);
   assert.equal(db.settings.bundle5Price, 100);
   assert.equal(db.settings.bundle15Price, 300);
   for (const p of db.products) {
@@ -47,7 +47,7 @@ test('v80 migration replaces old samples and keeps real admin data', () => {
   old.orders = [{ code: 'KEEP1' }];
   const db = store.normalizeDb(old);
   assert.deepEqual(db.products.map((p) => p.name), EXPECTED);
-  assert.equal(db.settings.catalogVersion, 80);
+  assert.equal(db.settings.catalogVersion, 81);
   assert.equal(db.settings.bkash, '01');
   assert.deepEqual(db.orders, [{ code: 'KEEP1' }]);
   const capcut = db.products[0];
