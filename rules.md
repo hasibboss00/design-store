@@ -815,3 +815,18 @@ a literal reading of a rule.
   orders, payment settings, Drive link, stock, featured,
   admin logo and any admin-set Lifetime price.
   Assets v81.
+
+
+## v82 (2026-12-31, local only — not live)
+- Product detail header: cart icon button sits beside the
+  Share button and opens the cart page. Add to Cart clones
+  the real app icon, lifts it from the detail hero and arcs
+  it smoothly into that cart button, shrinking as it is
+  absorbed; the cart badge counts up and pops only when it
+  lands. If the hero is scrolled out of view the icon starts
+  from above the buy bar instead. Reduced motion: no flight,
+  badge updates at once. Buy Now is unchanged. Assets v82.
+  Human NOT PASS fix: the flying icon is only a clone and the
+  real big hero icon always stays in place — adding to cart
+  no longer re-renders the detail page (that replayed the
+  hero fade and left empty space where the icon was).
