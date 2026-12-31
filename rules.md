@@ -757,3 +757,49 @@ a literal reading of a rule.
   Place Order follows the same insert-pause-turn-open
   sequence; "Order Placed" still shows only after the
   real order API succeeds. Assets v79.
+
+## v80 (2026-12-31, local only — not live)
+- Plans: every app 1 Year ৳100 / Lifetime ৳300; bundle any
+  5 apps ৳100 or any 15 apps ৳300 on the 1 Year plan
+  (best bundle total auto-applies, e.g. 6 yearly = bundle
+  5 + 1). Detail plan picker, cart/checkout plan labels,
+  bundle saving line. Ordering stays paused with an honest
+  notice until Jan sets each app's real Drive link in
+  admin; Drive link still opens only after payment
+  confirmation and closes again on reject/revoke.
+- Admin slimmed to only what is needed: Dashboard (sales /
+  orders / pending + waiting confirmations), Apps
+  (add/edit/delete, category, 1 Year + Lifetime price,
+  logo upload, details, Drive link, featured, stock),
+  Orders (confirm/revoke/reject, WhatsApp), Settings
+  (General: store name, tagline, support WhatsApp, bundle
+  prices; Payment: bKash/Nagad/Rocket). Removed from the
+  panel: Customers page, Categories page, sales chart,
+  Landing/Notifications/Appearance/Free-services tabs,
+  Duplicate, Preview Style, Old Price and Includes fields.
+  Category is still chosen per app in the app form.
+- Admin text alignment fixed at 390px: nav is a 3-column
+  grid (nothing cut off), app list is aligned rows instead
+  of an overflowing table, settings tabs are two equal
+  tabs, bundle/price fields sit side by side, stat rows
+  align icon-label-value, order filters fit one row.
+  Overflow 0 at 390px on every admin screen.
+- Catalog: exactly the 29 verified apps in order — CapCut
+  Pro, InShot, Wink, KineMaster Pro, Filmora Premium,
+  Alight Motion Pro, VN Video Editor, PowerDirector,
+  PixLab, PicsArt Pro, Adobe Lightroom Premium, Remini
+  Pro, Hypic Premium, EPIK, Photoroom, DramaBox,
+  ReelShort, DramaWave, GoodShort, NetShort, ShortMax,
+  Netflix, MX Player, CamScanner, PDF Editor, Truecaller,
+  WPS Office Pro, Eyecon Premium, TeraBox Premium.
+  Categories/counts: Video Editing 8, Photo Editing 7,
+  Short Drama 6, Streaming 2, Utilities 6. Every app is
+  1 Year ৳100 / Lifetime ৳300; the 5/15 bundles use the
+  same list. All SAMPLE labels and old sample products are
+  removed; migration replaces the old catalog while keeping
+  orders, payment settings, and any real Drive link, stock,
+  featured flag or admin-uploaded logo for the same app.
+  Each app has a clear 512px real logo in public/logos/
+  (Pinterest-sourced where a pin image was available;
+  otherwise the clearest large real app icon found), Wink
+  included and visually checked with all 29. Assets v80.
