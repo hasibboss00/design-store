@@ -57,10 +57,10 @@ function icon(name, size) {
 }
 function displayName(p) {
   const raw = typeof p === 'string' ? p : (p && p.name) || 'App';
-  return String(raw).replace(/^Sample:\s*/i, '').trim() || 'App';
+  return String(raw).trim() || 'App';
 }
 function cleanDetails(text) {
-  return String(text || '').replace(/\s*Sample app — replace[^.]*\./i, '').trim();
+  return String(text || '').trim();
 }
 function chipLabel(name) {
   return String(name || '').replace(/\s+Apps$/i, '').trim();
@@ -145,7 +145,7 @@ function brandInner(key, id, letter) {
     '<circle cx="146" cy="142" r="10" fill="#178a50"/>';
 }
 function appIconArt(p) {
-  if (p.image) return '<img src="' + p.image + '" alt="" loading="lazy" decoding="async">';
+  if (p.image) return '<img src="' + p.image + '" alt="" loading="eager" decoding="async">';
   const clean = displayName(p);
   const letter = esc((clean.match(/[A-Za-z0-9]/) || ['A'])[0].toUpperCase());
   const id = 'bg' + (++artSeq);
@@ -154,7 +154,7 @@ function appIconArt(p) {
 }
 /* Wide preview (admin thumbs): same brand tile, centred. */
 function productArt(p) {
-  if (p.image) return '<img src="' + p.image + '" alt="' + esc(displayName(p)) + '" loading="lazy" decoding="async">';
+  if (p.image) return '<img src="' + p.image + '" alt="' + esc(displayName(p)) + '" loading="eager" decoding="async">';
   const clean = displayName(p);
   const letter = esc((clean.match(/[A-Za-z0-9]/) || ['A'])[0].toUpperCase());
   const id = 'bg' + (++artSeq);
@@ -178,15 +178,67 @@ function saveLocal(key, v) { try { localStorage.setItem(key, JSON.stringify(v));
 
 const state = {
   settings: null, categories: [], products: [], admin: false,
-  cart: loadLocal('ds_cart', []),
+  cart: loadLocal('ds_cart', []).map((x) => typeof x === 'string' ? { id: x, plan: 'year' } : x).filter((x) => x && x.id),
   wishlist: loadLocal('ds_wishlist', []),
   myOrders: loadLocal('ds_my_orders', []), // [{code, phone}]
   profile: loadLocal('ds_profile', { name: '', phone: '' }),
   route: { name: 'home', params: {}, query: {} },
-  adminData: null, adminView: 'dashboard', settingsTab: 'general', chartDays: 30,
+  adminData: null, adminView: 'dashboard', settingsTab: 'general',
   orderFilter: 'all', checkoutMethod: 'bkash', lastOrder: null,
 };
 function productById(id) { return state.products.find((p) => p.id === id); }
+function planLabel(plan) { return plan === 'lifetime' ? 'Lifetime' : '1 Year'; }
+function planPrice(prod, plan) {
+  return plan === 'lifetime' ? (Number(prod.lifetimePrice) || prod.price) : prod.price;
+}
+function addToCart(id, plan) {
+  const entry = state.cart.find((x) => x.id === id);
+  if (entry) entry.plan = plan === 'lifetime' ? 'lifetime' : 'year';
+  else state.cart.push({ id, plan: plan === 'lifetime' ? 'lifetime' : 'year' });
+  saveLocal('ds_cart', state.cart);
+}
+/* v80 bundle pricing (mirrors server): 1 Year apps only,
+   any 5 for bundle5Price, any 15 for bundle15Price, dearest
+   yearly apps bundled first. Sets chargedPrice/bundle. */
+function priceCartLines(lines) {
+  const st = state.settings || {};
+  const b5 = Number(st.bundle5Price) || 100;
+  const b15 = Number(st.bundle15Price) || 300;
+  lines.forEach((l) => { l.chargedPrice = l.unitPrice; l.bundle = false; });
+  const yearly = lines.filter((l) => l.plan !== 'lifetime')
+    .sort((a, b) => b.unitPrice - a.unitPrice);
+  const n = yearly.length;
+  let best = null;
+  for (let a = 0; a * 15 <= n; a++) {
+    for (let b = 0; a * 15 + b * 5 <= n; b++) {
+      const bundled = a * 15 + b * 5;
+      const total = a * b15 + b * b5 +
+        yearly.slice(bundled).reduce((sum, l) => sum + l.unitPrice, 0);
+      if (!best || total < best.total) best = { a, b, bundled, total };
+    }
+  }
+  if (best && best.bundled) {
+    let at = 0;
+    const groups = [];
+    for (let k = 0; k < best.a; k++) { groups.push([yearly.slice(at, at + 15), b15]); at += 15; }
+    for (let k = 0; k < best.b; k++) { groups.push([yearly.slice(at, at + 5), b5]); at += 5; }
+    for (const [list, price] of groups) {
+      const each = Math.floor(price / list.length);
+      let rem = price - each * list.length;
+      for (const l of list) {
+        l.chargedPrice = each + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem--;
+        l.bundle = true;
+      }
+    }
+  }
+  return lines;
+}
+function bundleNoteHtml() {
+  const st = state.settings || {};
+  return 'Bundle offer: any 5 apps ' + taka(Number(st.bundle5Price) || 100) +
+    ' · any 15 apps ' + taka(Number(st.bundle15Price) || 300) + ' (1 Year plan)';
+}
 function categoryById(id) { return state.categories.find((c) => c.id === id); }
 
 async function api(path, options) {
@@ -1222,7 +1274,7 @@ function cardHtml(p, idx, variant) {
       '<span class="app-cat">' + (cat ? esc(chipLabel(cat.name)) + ' · ' : '') +
       (p.stock ? '<span class="app-stock">In Stock</span>' : '<span class="app-out-label">Out of Stock</span>') +
       '</span></span>' +
-      '<span class="app-row-price"><span class="app-price">' + taka(p.price) + '</span>' +
+      '<span class="app-row-price"><span class="app-price">' + taka(p.price) + '<small class="per-year">/year</small></span>' +
       (p.oldPrice > p.price
         ? '<span class="app-row-old"><span class="old-price">' + taka(p.oldPrice) + '</span>' +
           (pct ? '<span class="app-off">-' + pct + '%</span>' : '') + '</span>'
@@ -1236,7 +1288,7 @@ function cardHtml(p, idx, variant) {
     '</span></span>' +
     '<span class="app-name">' + esc(displayName(p)) + '</span>' +
     (cat ? '<span class="app-cat">' + esc(chipLabel(cat.name)) + '</span>' : '') +
-    '<span class="app-price-row"><span class="app-price">' + taka(p.price) + '</span>' +
+    '<span class="app-price-row"><span class="app-price">' + taka(p.price) + '<small class="per-year">/year</small></span>' +
     (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
     (pct ? '<span class="app-off">-' + pct + '%</span>' : '') + '</span>' +
     (p.stock
@@ -1248,8 +1300,8 @@ function bindCards(root) {
   $$('[data-add-cart]', root).forEach((b) => b.onclick = (e) => {
     e.preventDefault();
     const id = b.getAttribute('data-add-cart');
-    if (state.cart.includes(id)) { location.hash = '#/cart'; return; }
-    state.cart.push(id); saveLocal('ds_cart', state.cart);
+    if (state.cart.some((x) => x.id === id)) { location.hash = '#/cart'; return; }
+    addToCart(id, 'year');
     playSfx('cart'); flyCartPlus(b);
     const done = morphButton(b);
     setTimeout(() => { done(true); toast('Added to cart'); }, REDUCED_MOTION ? 0 : 260);
@@ -1412,8 +1464,10 @@ function lightHeroHtml(flash, featured) {
 
 function categoryIcon(name) {
   const n = String(name || '').toLowerCase();
-  if (/edit|design|photo|video/.test(n)) return 'pen-tool';
-  if (/stream|movie|music|play/.test(n)) return 'play';
+  if (/photo/.test(n)) return 'image';
+  if (/edit|design|video/.test(n)) return 'pen-tool';
+  if (/util|tool|office/.test(n)) return 'settings';
+  if (/stream|movie|music|play|drama|short/.test(n)) return 'play';
   if (/vpn|shield|secur/.test(n)) return 'shield';
   if (/ai|smart|bot/.test(n)) return 'zap';
   if (/bundle|pack|gift/.test(n)) return 'gift';
@@ -1465,6 +1519,7 @@ function homeHtml() {
   html += '<section class="section light-section" id="all-apps" data-reveal>' +
     '<div class="lux-head"><h2>All Apps</h2>' +
     (list.length ? '<p class="section-sub">' + 'Showing ' + list.length + (list.length === 1 ? ' app' : ' apps') + '</p>' : '') + '</div>' +
+    '<p class="bundle-note">' + icon('gift', 16) + '<span>' + bundleNoteHtml() + '</span></p>' +
     (list.length
       ? /* v71 (Jan): Play Store-style slide rows — columns of
            three app rows slide sideways, the next column
@@ -1496,6 +1551,7 @@ function homeHtml() {
       '<li><span class="how-num">' + (i + 1) + '</span><div><h3>' + t + '</h3><p>' + d + '</p></div></li>').join('') +
     '</ol></section>';
   const faqs = [
+    ['How much is one app?', 'Open any app to see its 1 Year and Lifetime price. ' + bundleNoteHtml() + '.'],
     ['When do I get access after payment?', 'As soon as payment verification is complete. Until then, your order stays in verification and the Drive button stays hidden.'],
     ['How do I pay?', 'Send Money with bKash, Nagad or Rocket to the number shown at checkout, then enter the sender number and TrxID.'],
     ['How do I find my order from another phone?', 'Go to My Orders and enter your order code and the phone number used for the order.'],
@@ -1627,15 +1683,19 @@ function initHeroCarousel() {
     angle += velocity * dt;
     const e = easeExpansion(expansion);
     const wide = host.clientWidth > 560;
-    /* more apps than 16: ring widens and cards shrink a little
-       so the cylinder stays clean at any count */
+    /* more apps than 16: ring radius AND perspective grow by
+       the same crowd factor, card scale unchanged — the
+       projected card size, spacing and curve stay exactly as
+       at 16 apps however many apps ride the ring (v80 fix:
+       widening the ring alone shrank the settled cards and
+       left a big empty gap under them at 29 apps) */
     const crowd = Math.max(1, cards.length / 16);
     const scene = {
-      radius: lerp(wide ? 210 : 150, (wide ? 520 : 380) * Math.sqrt(crowd), e),
-      scale: lerp(0.55, (wide ? 1.55 : 1.85) / Math.sqrt(crowd), e),
+      radius: lerp(wide ? 210 : 150, (wide ? 520 : 380) * crowd, e),
+      scale: lerp(0.55, wide ? 1.55 : 1.85, e),
     };
     const tilt = lerp(-26, -5, e), roll = lerp(-14, 0, e);
-    const perspective = lerp(900, wide ? 340 : 280, e);
+    const perspective = lerp(900, (wide ? 340 : 280) * crowd, e);
     sceneEl.style.perspective = perspective.toFixed(0) + 'px';
     ring.style.transform = 'rotateZ(' + roll.toFixed(2) + 'deg) rotateX(' +
       tilt.toFixed(2) + 'deg)';
@@ -2034,10 +2094,17 @@ function detailHtml(p) {
     '<div class="detail-hero-icon">' + appIconArt(p) + '</div></section>' +
      '<h1 class="detail-name">' + esc(displayName(p)) + '</h1>' +
     (cat ? '<p class="detail-cat-pill"><span class="name-dot"></span>' + esc(chipLabel(cat.name)) + '</p>' : '') +
-    '<div class="detail-price"><span class="price">' + taka(p.price) + '</span>' +
-    (p.oldPrice > p.price ? '<span class="old-price">' + taka(p.oldPrice) + '</span>' : '') +
-    (pct ? '<span class="pill-off">' + pct + '% OFF</span>' : '') +
+    '<div class="detail-price"><span class="price" id="detail-price-now">' + taka(p.price) + '</span>' +
+    '<span class="detail-plan-word" id="detail-plan-word">1 Year</span>' +
     (p.stock ? '' : '<span class="stock-out">Out of Stock</span>') + '</div>' +
+    '<div class="plan-picker" role="group" aria-label="Choose plan">' +
+    '<button type="button" class="plan-option selected" data-plan="year" aria-pressed="true">' +
+    '<b>1 Year</b><span>' + taka(p.price) + '</span></button>' +
+    '<button type="button" class="plan-option" data-plan="lifetime" aria-pressed="false">' +
+    '<b>Lifetime</b><span>' + taka(planPrice(p, 'lifetime')) + '</span></button></div>' +
+    '<p class="bundle-note detail-bundle">' + icon('gift', 16) + '<span>' + bundleNoteHtml() + '</span></p>' +
+    (p.driveReady ? '' : '<p class="paused-note">' + icon('clock', 16) +
+      '<span>Ordering is paused for now. Drive access is being set up.</span></p>') +
     '<p class="detail-pay-note">Pay once · Drive access opens after confirmation</p>' +
     '<button class="detail-save' + (wished ? ' on' : '') + '" data-wish="' + p.id + '">' +
     icon('heart', 16) + (wished ? 'Saved' : 'Save for Later') + '</button>';
@@ -2118,17 +2185,33 @@ function bindDetail(p) {
     };
   };
   $$('[data-wish]').forEach((b) => b.onclick = () => toggleWish(b.getAttribute('data-wish'), b));
+  let chosenPlan = (state.cart.find((x) => x.id === p.id) || {}).plan || 'year';
+  const paintPlan = () => {
+    $$('[data-plan]').forEach((b) => {
+      const on = b.getAttribute('data-plan') === chosenPlan;
+      b.classList.toggle('selected', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const now = $('#detail-price-now'), word = $('#detail-plan-word');
+    if (now) now.textContent = taka(planPrice(p, chosenPlan));
+    if (word) word.textContent = planLabel(chosenPlan);
+  };
+  $$('[data-plan]').forEach((b) => b.onclick = () => {
+    chosenPlan = b.getAttribute('data-plan');
+    playSfx('select'); paintPlan();
+  });
+  paintPlan();
   const add = $('#detail-add'), buy = $('#detail-buy');
   if (add) add.onclick = () => {
     playSfx('cart'); flyCartPlus(add);
-    if (!state.cart.includes(p.id)) { state.cart.push(p.id); saveLocal('ds_cart', state.cart); }
+    addToCart(p.id, chosenPlan);
     const done = morphButton(add, 'Added');
     setTimeout(() => { done(true); toast('Added to cart'); }, REDUCED_MOTION ? 0 : 300);
     setTimeout(render, REDUCED_MOTION ? 80 : 1050);
   };
   if (buy) buy.onclick = () => {
     flyCartPlus(buy);
-    if (!state.cart.includes(p.id)) { state.cart.push(p.id); saveLocal('ds_cart', state.cart); }
+    addToCart(p.id, chosenPlan);
     const done = morphButton(buy);
     setTimeout(() => { done(true); location.hash = '#/checkout'; }, REDUCED_MOTION ? 0 : 280);
   };
@@ -2329,12 +2412,18 @@ function bindHoldCheckout() {
 
 /* ---------- cart ---------- */
 function cartItems() {
-  return state.cart.map(productById).filter(Boolean);
+  const lines = state.cart.map((entry) => {
+    const prod = productById(entry.id);
+    if (!prod) return null;
+    const plan = entry.plan === 'lifetime' ? 'lifetime' : 'year';
+    return { ...prod, key: entry.id, plan, unitPrice: planPrice(prod, plan) };
+  }).filter(Boolean);
+  return priceCartLines(lines);
 }
 function cartTotals() {
   const items = cartItems();
-  const subtotal = items.reduce((s, p) => s + (p.oldPrice || p.price), 0);
-  const total = items.reduce((s, p) => s + p.price, 0);
+  const subtotal = items.reduce((s, p) => s + p.unitPrice, 0);
+  const total = items.reduce((s, p) => s + p.chargedPrice, 0);
   return { items, subtotal, total, discount: subtotal - total };
 }
 function cartHtml() {
@@ -2349,13 +2438,22 @@ function cartHtml() {
   html += '<div class="cart-list">' + items.map((prod) =>
     '<div class="cart-item"><a class="cart-thumb" href="#/product/' + prod.id + '">' + appIconArt(prod) + '</a>' +
     '<div class="cart-item-main"><div class="cart-item-name">' + esc(displayName(prod)) + '</div>' +
-    '<div class="cart-item-price"><span class="price">' + taka(prod.price) + '</span> ' +
-    (prod.oldPrice > prod.price ? '<span class="old-price">' + taka(prod.oldPrice) + '</span>' : '') + '</div></div>' +
+    '<div class="cart-item-plan">' + planLabel(prod.plan) + (prod.bundle ? ' · Bundle' : '') + '</div>' +
+    '<div class="cart-item-price"><span class="price">' + taka(prod.chargedPrice) + '</span> ' +
+    (prod.unitPrice > prod.chargedPrice ? '<span class="old-price">' + taka(prod.unitPrice) + '</span>' : '') + '</div></div>' +
     '<button class="trash-btn" data-remove-cart="' + prod.id + '" aria-label="Remove ' + esc(displayName(prod)) + '">' + icon('trash', 20) + '</button></div>'
   ).join('') + '</div>';
+  const yearlyCount = items.filter((x) => x.plan !== 'lifetime').length;
+  const bundleHint = discount > 0
+    ? 'Bundle offer applied — you saved ' + taka(discount) + '.'
+    : (yearlyCount > 0 && yearlyCount < 5
+      ? 'Add ' + (5 - yearlyCount) + ' more 1 Year app' + (5 - yearlyCount === 1 ? '' : 's') +
+        ' to get any 5 for ' + taka(Number(state.settings.bundle5Price) || 100) + '.'
+      : bundleNoteHtml() + '.');
   html += '<div class="summary-box">' +
+    '<p class="bundle-note cart-bundle">' + icon('gift', 16) + '<span>' + esc(bundleHint) + '</span></p>' +
     '<div class="summary-row"><span>Subtotal</span><span>' + taka(subtotal) + '</span></div>' +
-    (discount > 0 ? '<div class="summary-row"><span>Discount</span><span class="neg">-' + taka(discount) + '</span></div>' : '') +
+    (discount > 0 ? '<div class="summary-row"><span>Bundle saving</span><span class="neg">-' + taka(discount) + '</span></div>' : '') +
     '<div class="summary-row total"><span>Total</span><span>' + taka(total) + '</span></div>' +
     holdCheckoutBtnHtml() +
     '<a class="btn btn-ghost btn-block" href="#/products">Continue Shopping</a></div>';
@@ -2366,15 +2464,16 @@ function bindCart() {
   bindHoldCheckout();
   $$('[data-remove-cart]').forEach((b) => b.onclick = () => {
     const id = b.getAttribute('data-remove-cart');
-    const idx = state.cart.indexOf(id);
+    const idx = state.cart.findIndex((x) => x.id === id);
+    const removedEntry = state.cart[idx];
     const row = b.closest('.cart-item');
     if (!REDUCED_MOTION) b.classList.add('deleting');
     const doRemove = () => {
-    state.cart = state.cart.filter((x) => x !== id);
+    state.cart = state.cart.filter((x) => x.id !== id);
     saveLocal('ds_cart', state.cart);
     render();
     undoToast('Removed from cart', () => {
-      state.cart.splice(Math.min(Math.max(idx, 0), state.cart.length), 0, id);
+      state.cart.splice(Math.min(Math.max(idx, 0), state.cart.length), 0, removedEntry);
       saveLocal('ds_cart', state.cart);
       render();
     });
@@ -2423,16 +2522,18 @@ function checkoutHtml() {
   const payNumber = validNum(st[method.key]);
   const anyNumber = validNum(st.bkash) || validNum(st.nagad) || validNum(st.rocket);
   const pct = subtotal > total ? Math.round((1 - total / subtotal) * 100) : 0;
+  const orderingPaused = items.some((x) => !x.driveReady);
 
   let html = '<div class="order-summary">' + items.map((prod) =>
     '<div class="order-line"><span class="order-thumb">' + appIconArt(prod) + '</span>' +
     '<span class="order-line-main"><b>' + esc(displayName(prod)) + '</b>' +
-    '<small>Drive access after confirmation</small></span>' +
-    '<span class="order-line-price"><b>' + taka(prod.price) + '</b>' +
-    (prod.oldPrice > prod.price ? '<small>' + taka(prod.oldPrice) + '</small>' : '') + '</span></div>'
+    '<small>' + planLabel(prod.plan) + (prod.bundle ? ' · Bundle' : '') +
+    ' · Drive access after confirmation</small></span>' +
+    '<span class="order-line-price"><b>' + taka(prod.chargedPrice) + '</b>' +
+    (prod.unitPrice > prod.chargedPrice ? '<small>' + taka(prod.unitPrice) + '</small>' : '') + '</span></div>'
   ).join('') +
     (discount > 0 ? '<div class="summary-row"><span>Subtotal</span><span>' + taka(subtotal) + '</span></div>' +
-      '<div class="summary-row"><span>Discount' + (pct ? ' <span class="off-pill">' + pct + '% OFF</span>' : '') +
+      '<div class="summary-row"><span>Bundle saving' + (pct ? ' <span class="off-pill">' + pct + '% OFF</span>' : '') +
       '</span><span class="neg">-' + taka(discount) + '</span></div>' : '') +
     '<div class="summary-row total"><span>Total to Pay</span><span>' + taka(total) + '</span></div></div>';
 
@@ -2447,7 +2548,10 @@ function checkoutHtml() {
       '<span class="radio-dot"></span></button>'
     ).join('') + '</div>';
 
-  if (!anyNumber) {
+  if (orderingPaused) {
+    html += '<div class="warn-box">' + icon('clock', 20) +
+      '<span>Ordering is paused for now. Drive access is being set up by the store owner. Please check back soon.</span></div>';
+  } else if (!anyNumber) {
     html += '<div class="warn-box">' + icon('clock', 20) +
       '<span>Payment number coming soon. Ordering is paused until the store owner adds a payment number.</span></div>';
   } else if (payNumber) {
@@ -2475,8 +2579,8 @@ function checkoutHtml() {
     '<li><b>1</b><span>Pay</span></li>' +
     '<li><b>2</b><span>We verify</span></li>' +
     '<li><b>3</b><span>Drive access opens</span></li></ol>' +
-     '<button class="btn btn-primary btn-block place-order" id="pay-now"' + (payNumber?'':' disabled aria-disabled="true"') + '>' +
-    '<span>' + (payNumber?'Place order':'Payment coming soon') + '</span>' + icon('arrow-right', 18) + '</button>' +
+     '<button class="btn btn-primary btn-block place-order" id="pay-now"' + ((payNumber && !orderingPaused)?'':' disabled aria-disabled="true"') + '>' +
+    '<span>' + (orderingPaused ? 'Ordering Paused' : (payNumber?'Place order':'Payment coming soon')) + '</span>' + icon('arrow-right', 18) + '</button>' +
     '<p class="checkout-note">After you submit, your order will stay <b>in verification</b>. Drive access opens here after payment confirmation.</p>' +
     '</form>';
   return checkoutTopHtml() + '<main class="wrap checkout-wrap">' + html + footerHtml() + '</main>' + bottomNavHtml('cart');
@@ -2527,7 +2631,8 @@ function bindCheckout() {
         body: {
           name: $('#co-name').value, phone: $('#co-phone').value,
           method: state.checkoutMethod, sender: $('#co-sender').value,
-          trxId: $('#co-trx').value, productIds: state.cart,
+          trxId: $('#co-trx').value,
+          items: state.cart.map((x) => ({ productId: x.id, plan: x.plan })),
           idempotencyKey: state.checkoutKey || (state.checkoutKey = 'ck-' + Date.now() + '-' + Math.random().toString(36).slice(2)),
         },
       });
@@ -2591,7 +2696,8 @@ function orderCardHtml(o) {
     o.items.map((it) =>
       '<div style="display:flex;align-items:center;gap:11px"><span class="cart-thumb" style="width:56px;height:42px">' +
       appIconArt({ image: it.image, art: it.art, name: it.name }) + '</span>' +
-      '<span style="font-weight:800;color:var(--navy);font-size:14px;flex:1">' + esc(displayName(it.name)) + '</span>' +
+      '<span style="font-weight:800;color:var(--navy);font-size:14px;flex:1">' + esc(displayName(it.name)) +
+      '<small style="display:block;color:var(--muted);font-weight:700">' + esc(it.planLabel || '1 Year') + '</small></span>' +
       '<span style="font-weight:800;color:var(--muted)">' + taka(it.price) + '</span></div>'
     ).join('') + '</div>';
   if (o.status === 'confirmed') {
@@ -2776,8 +2882,6 @@ function adminShellHtml(inner) {
     ['dashboard', 'layout-dashboard', 'Dashboard'],
     ['products', 'shopping-bag', 'Apps'],
     ['orders', 'package', 'Orders'],
-    ['customers', 'users', 'Customers'],
-    ['categories', 'grid', 'Categories'],
     ['settings', 'settings', 'Settings'],
   ];
   return '<div class="admin-shell"><aside class="admin-side">' + logoHtml() +
@@ -2804,44 +2908,18 @@ function bindAdminShell() {
     location.hash = '#/';
   };
 }
-function salesChartSvg(series, days) {
-  const data = series.slice(-days);
-  const max = Math.max(100, ...data.map((d) => d.sales));
-  const w = 720, h = 210, pad = 34;
-  const x = (i) => pad + (i / Math.max(1, data.length - 1)) * (w - pad * 2);
-  const y = (v) => h - 28 - (v / max) * (h - 58);
-  const points = data.map((d, i) => x(i).toFixed(1) + ',' + y(d.sales).toFixed(1)).join(' ');
-  const area = pad + ',' + (h - 28) + ' ' + points + ' ' + x(data.length - 1).toFixed(1) + ',' + (h - 28);
-  const labelIdx = [0, Math.floor(data.length / 2), data.length - 1];
-  return '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;height:auto" role="img" aria-label="Sales chart">' +
-    '<defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#39ff14" stop-opacity=".28"/><stop offset="1" stop-color="#39ff14" stop-opacity="0"/></linearGradient></defs>' +
-    [0.25, 0.55, 0.85].map((f) => '<line x1="' + pad + '" x2="' + (w - pad) + '" y1="' + (h - 28 - f * (h - 58)) + '" y2="' + (h - 28 - f * (h - 58)) + '" stroke="#e3ebf7" stroke-width="1.5"/>').join('') +
-    '<polygon points="' + area + '" fill="url(#chartFill)"/>' +
-    '<polyline points="' + points + '" fill="none" stroke="#39ff14" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-    data.map((d, i) => d.sales > 0 ? '<circle cx="' + x(i) + '" cy="' + y(d.sales) + '" r="4.5" fill="#fff" stroke="#39ff14" stroke-width="3"><title>' + d.date + ': ' + taka(d.sales) + '</title></circle>' : '').join('') +
-    labelIdx.map((i) => '<text x="' + x(i) + '" y="' + (h - 6) + '" text-anchor="middle" font-family="Nunito,sans-serif" font-size="13" font-weight="700" fill="#7fae88">' +
-      new Date(data[i].date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + '</text>').join('') +
-    '<text x="' + pad + '" y="18" font-family="Nunito,sans-serif" font-size="13" font-weight="800" fill="#7fae88">Max ' + taka(max) + ' / day</text></svg>';
-}
 function adminDashboardHtml() {
   const d = state.adminData, st = d.stats;
   const cards = [
     ['wallet', 'Total Sales', taka(st.totalSales)],
     ['package', 'Total Orders', st.totalOrders],
     ['clock', 'Pending Orders', st.pendingOrders],
-    ['users', 'Customers', st.customers],
   ];
   let html = '<h1>Dashboard</h1><p class="sub">Welcome back, Admin!</p>' +
     '<div class="stat-grid">' + cards.map(([ic, label, value]) =>
       '<div class="stat-card"><div class="stat-icon">' + icon(ic, 23) + '</div>' +
       '<div class="stat-label">' + label + '</div><div class="stat-value">' + value + '</div></div>').join('') + '</div>' +
-    '<div class="panel chart-card"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">' +
-    '<h3 style="margin:0;color:var(--navy)">Sales Overview</h3><div style="flex:1"></div>' +
-    '<span class="range-toggle">' + [7, 30, 90].map((n) =>
-      '<button data-chart-days="' + n + '" class="' + (state.chartDays === n ? 'active' : '') + '">' + n + 'd</button>').join('') + '</span></div>' +
-    salesChartSvg(st.series, state.chartDays) +
-    (st.totalSales === 0 ? '<p style="color:var(--muted);font-weight:600;margin:10px 0 0">No confirmed sales yet — the chart will fill in as orders are confirmed.</p>' : '') +
-    '</div>';
+    '';
   const pending = d.orders.filter((o) => o.status === 'pending');
   if (pending.length) {
     html += '<h2 style="color:var(--navy);margin:26px 0 12px;font-size:20px">Waiting for Payment Confirmation (' + pending.length + ')</h2>' +
@@ -2906,46 +2984,42 @@ function adminOrdersHtml() {
 }
 function adminProductsHtml() {
   const d = state.adminData;
-  let html = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>Apps Management</h1>' +
-    '<p class="sub" style="margin-bottom:0">' + d.products.length + ' products</p></div><div style="flex:1"></div>' +
-    '<button class="btn btn-primary" id="add-product-btn">' + icon('plus', 18) + 'Add Product</button></div>' +
-    '<div class="table-wrap" style="margin-top:20px"><table><thead><tr>' +
-    '<th>Image</th><th>Name</th><th>Price</th><th>Status</th><th>Action</th></tr></thead><tbody>' +
+  let html = '<div class="admin-head"><div><h1>Apps</h1>' +
+    '<p class="sub">' + d.products.length + ' apps</p></div>' +
+    '<button class="btn btn-primary" id="add-product-btn">' + icon('plus', 18) + 'Add App</button></div>' +
+    '<div class="admin-app-list">' +
     d.products.map((p) => {
       const cat = d.categories.find((c) => c.id === p.categoryId);
-      return '<tr><td><span class="td-thumb">' + productArt(p) + '</span></td>' +
-        '<td><b style="color:var(--navy)">' + esc(displayName(p)) + '</b><div style="color:var(--muted);font-size:12.5px">' + esc(cat ? cat.name : '') + (p.featured ? ' • Featured' : '') + '</div></td>' +
-        '<td>' + taka(p.price) + (p.oldPrice > p.price ? '<div style="color:var(--muted);font-size:12.5px;text-decoration:line-through">' + taka(p.oldPrice) + '</div>' : '') + '</td>' +
-        '<td>' + (p.stock ? '<span class="active-pill">Active</span>' : '<span class="inactive-pill">Out of stock</span>') + '</td>' +
-        '<td><div class="row-actions">' +
+      return '<div class="admin-app-row"><span class="admin-app-logo">' + productArt(p) + '</span>' +
+        '<div class="admin-app-text"><b>' + esc(displayName(p)) + '</b>' +
+        '<span>' + esc(cat ? cat.name : '') + (p.featured ? ' • Featured' : '') + '</span>' +
+        '<span>' + taka(p.price) + ' / year • ' + taka(p.lifetimePrice || 0) + ' lifetime</span>' +
+        '<span>' + (p.stock ? 'Active' : 'Out of stock') + ' • ' +
+        (p.driveLink ? 'Drive link set' : 'Drive link not set') + '</span></div>' +
+        '<div class="admin-app-actions">' +
         '<button class="small-btn blue" data-edit-product="' + p.id + '">' + icon('pencil', 15) + 'Edit</button>' +
-        '<button class="small-btn grey" data-dup-product="' + p.id + '">Duplicate</button>' +
-        '<button class="small-btn red" data-del-product="' + p.id + '">' + icon('trash', 15) + '</button>' +
-        '</div></td></tr>';
-    }).join('') + '</tbody></table></div>';
+        '<button class="small-btn red" data-del-product="' + p.id + '" aria-label="Delete ' + esc(displayName(p)) + '">' + icon('trash', 15) + 'Delete</button>' +
+        '</div></div>';
+    }).join('') + '</div>';
   return adminShellHtml(html);
 }
 function productFormHtml(p) {
   const d = state.adminData;
   const isNew = !p;
-  p = p || { name: '', categoryId: d.categories[0] ? d.categories[0].id : '', price: '', oldPrice: '', details: '', includes: ['Premium App Access', 'Drive Access After Payment Confirmation'], driveLink: '', stock: true, featured: false, art: 'generic', image: '' };
+  p = p || { name: '', categoryId: d.categories[0] ? d.categories[0].id : '', price: 100, lifetimePrice: 300, oldPrice: '', details: '', includes: ['Premium App Access', 'Drive Access After Payment Confirmation'], driveLink: '', stock: true, featured: false, art: 'generic', image: '' };
   return '<h3>' + (isNew ? 'Add App' : 'Edit App') + '</h3>' +
     '<form id="product-form"><div id="product-error"></div>' +
     '<div class="field"><label>App Name</label><input id="pf-name" value="' + esc(displayName(p)) + '" placeholder="e.g. CapCut Pro"></div>' +
-    '<div class="form-grid">' +
     '<div class="field"><label>Category</label><select id="pf-category">' +
     d.categories.map((c) => '<option value="' + c.id + '"' + (p.categoryId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></div>' +
-    '<div class="field"><label>Preview Style (if no image)</label><select id="pf-art">' +
-    [['generic', 'Generic App'], ['capcut', 'CapCut'], ['netflix', 'Netflix'], ['chatgpt', 'ChatGPT'], ['spotify', 'Spotify'], ['canva', 'Canva'], ['vpn', 'VPN'], ['bundle', 'Bundle'], ['youtube', 'YouTube'], ['facebook', 'Facebook'], ['instagram', 'Instagram']]
-      .map(([v, l]) => '<option value="' + v + '"' + (p.art === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></div>' +
-    '<div class="field"><label>Price (৳)</label><input id="pf-price" type="number" min="0" inputmode="numeric" value="' + esc(p.price) + '"></div>' +
-    '<div class="field"><label>Old Price (৳, for discount)</label><input id="pf-old-price" type="number" min="0" inputmode="numeric" value="' + esc(p.oldPrice || '') + '"></div>' +
+    '<div class="form-grid">' +
+    '<div class="field"><label>1 Year Price (৳)</label><input id="pf-price" type="number" min="0" inputmode="numeric" value="' + esc(p.price) + '"></div>' +
+    '<div class="field"><label>Lifetime Price (৳)</label><input id="pf-lifetime-price" type="number" min="0" inputmode="numeric" value="' + esc(p.lifetimePrice || '') + '"></div>' +
     '</div>' +
     '<div class="field"><label>Real app icon / logo (upload PNG, JPG or WebP)</label><p class="field-hint">Upload the real icon here. It replaces the generic preview everywhere. Square image works best.</p>' +
     '<input id="pf-image-file" type="file" accept="image/png,image/jpeg,image/webp">' +
     (p.image ? '<div style="margin-top:10px" class="cart-thumb">' + productArt(p) + '</div>' : '') + '</div>' +
     '<div class="field"><label>Details</label><textarea id="pf-details" rows="3" placeholder="What the customer gets...">' + esc(cleanDetails(p.details || '')) + '</textarea></div>' +
-    '<div class="field"><label>App Includes (one per line)</label><textarea id="pf-includes" rows="3">' + esc((p.includes || []).join('\n')) + '</textarea></div>' +
     '<div class="field"><label>Google Drive Link (hidden until payment confirmation)</label>' +
     '<input id="pf-drive" value="' + esc(p.driveLink || '') + '" placeholder="https://drive.google.com/..."></div>' +
     '<div class="switch-row"><span>Featured on home (max 5 shown)</span>' +
@@ -2964,44 +3038,24 @@ function bindProductForm(existing) {
   const stockBtn = $('#pf-stock');
   stockBtn.onclick = () => { stock = !stock; stockBtn.classList.toggle('on', stock); };
   $('#pf-cancel').onclick = closeModal;
-  $('#pf-image-file').onchange = async (e) => {
+  $('#pf-image-file').onchange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    const readLocal = () => {
-      if (file.size > 1800000) { toast('Image is too large — please use one under 1.8 MB'); return; }
-      const reader = new FileReader();
-      reader.onload = () => { imageData = reader.result; toast('Image ready'); };
-      reader.readAsDataURL(file);
-    };
-    const cfg = state.adminData && state.adminData.settings;
-    if (cfg && cfg.cloudinaryCloudName && cfg.cloudinaryUploadPreset) {
-      try {
-        toast('Uploading image…');
-        const form = new FormData();
-        form.append('file', file);
-        form.append('upload_preset', cfg.cloudinaryUploadPreset);
-        const res = await fetch('https://api.cloudinary.com/v1_1/' +
-          encodeURIComponent(cfg.cloudinaryCloudName) + '/image/upload', { method: 'POST', body: form });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.secure_url) throw new Error('upload failed');
-        imageData = data.secure_url;
-        toast('Image uploaded');
-        return;
-      } catch (err) {
-        toast('Cloudinary upload failed — using local image');
-      }
-    }
-    readLocal();
+    if (file.size > 1800000) { toast('Image is too large — please use one under 1.8 MB'); return; }
+    const reader = new FileReader();
+    reader.onload = () => { imageData = reader.result; toast('Image ready'); };
+    reader.readAsDataURL(file);
   };
   $('#product-form').onsubmit = async (e) => {
     e.preventDefault();
     const btn = $('#pf-save');
     btn.disabled = true; btn.textContent = 'Saving…';
     const body = {
-      name: $('#pf-name').value, categoryId: $('#pf-category').value, art: $('#pf-art').value,
-      price: Number($('#pf-price').value), oldPrice: Number($('#pf-old-price').value) || 0,
+      name: $('#pf-name').value, categoryId: $('#pf-category').value, art: existing ? (existing.art || 'generic') : 'generic',
+      price: Number($('#pf-price').value), lifetimePrice: Number($('#pf-lifetime-price').value) || 0,
+      oldPrice: existing ? (Number(existing.oldPrice) || 0) : 0,
       details: $('#pf-details').value,
-      includes: $('#pf-includes').value.split('\n').map((x) => x.trim()).filter(Boolean),
+      includes: existing && existing.includes ? existing.includes : ['Premium App Access', 'Drive Access After Payment Confirmation'],
       driveLink: $('#pf-drive').value, image: imageData, stock, featured,
     };
     try {
@@ -3023,11 +3077,6 @@ function bindAdminProducts() {
     const p = state.adminData.products.find((x) => x.id === b.getAttribute('data-edit-product'));
     openModal(productFormHtml(p)); bindProductForm(p);
   });
-  $$('[data-dup-product]').forEach((b) => b.onclick = async () => {
-    await api('/api/admin/products/' + b.getAttribute('data-dup-product') + '/duplicate', { method: 'POST' });
-    toast('App duplicated');
-    await loadAdminData(); render();
-  });
   $$('[data-del-product]').forEach((b) => b.onclick = () => {
     const p = state.adminData.products.find((x) => x.id === b.getAttribute('data-del-product'));
     confirmModal('Delete app?', '"' + p.name + '" will be removed from the store.', 'Delete', async () => {
@@ -3037,147 +3086,24 @@ function bindAdminProducts() {
     });
   });
 }
-function adminCategoriesHtml() {
-  const d = state.adminData;
-  let html = '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div><h1>Categories</h1>' +
-    '<p class="sub" style="margin-bottom:0">Organise your apps</p></div><div style="flex:1"></div>' +
-    '<button class="btn btn-primary" id="add-category-btn">' + icon('plus', 18) + 'Add Category</button></div>' +
-    '<div class="table-wrap" style="margin-top:20px"><table><thead><tr><th>Category</th><th>Apps</th><th>Action</th></tr></thead><tbody>' +
-    d.categories.map((c) => '<tr><td><span style="display:inline-flex;align-items:center;gap:11px"><span class="cat-icon" style="width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#eaf3ff,#dbeaff);color:var(--navy2)">' +
-      icon(c.icon || 'grid', 21) + '</span><b style="color:var(--navy)">' + esc(c.name) + '</b></span></td>' +
-      '<td>' + d.products.filter((p) => p.categoryId === c.id).length + '</td>' +
-      '<td><div class="row-actions"><button class="small-btn blue" data-edit-category="' + c.id + '">' + icon('pencil', 15) + 'Edit</button>' +
-      '<button class="small-btn red" data-del-category="' + c.id + '">' + icon('trash', 15) + '</button></div></td></tr>').join('') +
-    '</tbody></table></div>';
-  return adminShellHtml(html);
-}
-function categoryFormHtml(c) {
-  const icons = ['crown', 'pen-tool', 'play', 'shield', 'zap', 'gift', 'star', 'grid', 'shopping-bag', 'instagram', 'image'];
-  return '<h3>' + (c ? 'Edit Category' : 'Add Category') + '</h3><form id="category-form"><div id="category-error"></div>' +
-    '<div class="field"><label>Category Name</label><input id="cf-name" value="' + esc(c ? c.name : '') + '" placeholder="e.g. Editing Apps"></div>' +
-    '<div class="field"><label>Icon</label><select id="cf-icon">' +
-    icons.map((i) => '<option value="' + i + '"' + (c && c.icon === i ? ' selected' : '') + '>' + i + '</option>').join('') + '</select></div>' +
-    '<div style="display:flex;gap:10px;margin-top:6px"><button type="button" class="btn btn-ghost" id="cf-cancel" style="flex:1">Cancel</button>' +
-    '<button class="btn btn-primary" style="flex:1">Save</button></div></form>';
-}
-function bindAdminCategories() {
-  const open = (c) => {
-    openModal(categoryFormHtml(c));
-    $('#cf-cancel').onclick = closeModal;
-    $('#category-form').onsubmit = async (e) => {
-      e.preventDefault();
-      try {
-        const body = { name: $('#cf-name').value, icon: $('#cf-icon').value };
-        if (c) await api('/api/admin/categories/' + c.id, { method: 'PUT', body });
-        else await api('/api/admin/categories', { method: 'POST', body });
-        closeModal(); toast('Category saved');
-        await loadAdminData(); render();
-      } catch (err) { $('#category-error').innerHTML = '<div class="error-box">' + esc(err.message) + '</div>'; }
-    };
-  };
-  $('#add-category-btn').onclick = () => open(null);
-  $$('[data-edit-category]').forEach((b) => b.onclick = () =>
-    open(state.adminData.categories.find((c) => c.id === b.getAttribute('data-edit-category'))));
-  $$('[data-del-category]').forEach((b) => b.onclick = () => {
-    const c = state.adminData.categories.find((x) => x.id === b.getAttribute('data-del-category'));
-    confirmModal('Delete category?', '"' + c.name + '" will be removed.', 'Delete', async () => {
-      try {
-        await api('/api/admin/categories/' + c.id, { method: 'DELETE' });
-        toast('Category deleted');
-        await loadAdminData(); render();
-      } catch (err) { toast(err.message); }
-    });
-  });
-}
-function adminCustomersHtml() {
-  const d = state.adminData;
-  let html = '<h1>Customers</h1><p class="sub">Everyone who has ordered from your store</p>';
-  if (!d.customers.length) {
-    html += '<div class="panel empty"><div class="empty-icon">' + icon('users', 32) + '</div><h3>No customers yet</h3><p>Customers will appear here after their first order.</p></div>';
-  } else {
-    html += '<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Orders</th><th>Total Spent</th><th>Last Order</th><th></th></tr></thead><tbody>' +
-      d.customers.map((c) => '<tr><td><b style="color:var(--navy)">' + esc(c.name) + '</b></td><td>' + esc(c.phone) + '</td>' +
-        '<td>' + c.orders + '</td><td>' + taka(c.spent) + '</td><td>' + fmtDate(c.lastAt) + '</td>' +
-        '<td><a class="small-btn blue" target="_blank" rel="noopener" href="https://wa.me/' + esc(c.phone.replace(/\D/g, '').replace(/^0/, '880')) + '">' +
-        icon('message-circle', 15) + 'WhatsApp</a></td></tr>').join('') + '</tbody></table></div>';
-  }
-  return adminShellHtml(html);
-}
 function adminSettingsHtml() {
   const s = state.adminData.settings;
   const tab = state.settingsTab;
-  const tabs = [['general', 'General'], ['landing', 'Landing'], ['payment', 'Payment'], ['notifications', 'Notifications'], ['appearance', 'Appearance'], ['free', 'Free services']];
+  const tabs = [['general', 'General'], ['payment', 'Payment']];
   let body = '';
   if (tab === 'general') {
     body = '<div class="field"><label>Store Name</label><input id="set-storeName" value="' + esc(s.storeName) + '"></div>' +
       '<div class="field"><label>Tagline</label><input id="set-tagline" value="' + esc(s.tagline) + '"></div>' +
-      '<div class="field"><label>Support WhatsApp Number</label><input id="set-supportWhatsApp" value="' + esc(s.supportWhatsApp) + '" placeholder="8801XXXXXXXXX"></div>';
-  } else if (tab === 'landing') {
-    const faqText = (Array.isArray(s.faqItems) ? s.faqItems : []).map((f) => f.q + ' :: ' + f.a).join('\n');
-    body = '<p style="color:var(--muted);font-weight:600;margin-top:0">Words on the home landing page. Hero title fields are under Appearance.</p>' +
-      '<div class="switch-row"><span>Unlock Journey scroll story<br><small style="color:var(--muted);font-weight:600">Off shows the compact hero for everyone</small></span>' +
-      '<button type="button" class="switch' + (s.storyEnabled !== false ? ' on' : '') + '" id="set-storyEnabled" aria-label="Unlock Journey scroll story"></button></div>' +
+      '<div class="field"><label>Support WhatsApp Number</label><input id="set-supportWhatsApp" value="' + esc(s.supportWhatsApp) + '" placeholder="8801XXXXXXXXX"></div>' +
       '<div class="form-grid">' +
-      '<div class="field"><label>Hero Button 1</label><input id="set-heroCtaPrimary" value="' + esc(s.heroCtaPrimary || '') + '"></div>' +
-      '<div class="field"><label>Hero Button 2</label><input id="set-heroCtaSecondary" value="' + esc(s.heroCtaSecondary || '') + '"></div>' +
-      '<div class="field"><label>Featured Heading</label><input id="set-featuredHeading" value="' + esc(s.featuredHeading || '') + '"></div>' +
-      '<div class="field"><label>Categories Heading</label><input id="set-categoriesHeading" value="' + esc(s.categoriesHeading || '') + '"></div>' +
-      '<div class="field"><label>Why Buy Heading</label><input id="set-whyHeading" value="' + esc(s.whyHeading || '') + '"></div>' +
-      '<div class="field"><label>How It Works Heading</label><input id="set-howHeading" value="' + esc(s.howHeading || '') + '"></div>' +
-      '<div class="field"><label>Flash Sale Heading</label><input id="set-flashHeading" value="' + esc(s.flashHeading || '') + '"></div>' +
-      '<div class="field"><label>Shop Heading</label><input id="set-shopHeading" value="' + esc(s.shopHeading || '') + '"></div>' +
-      '<div class="field"><label>FAQ Heading</label><input id="set-faqHeading" value="' + esc(s.faqHeading || '') + '"></div>' +
-      '<div class="field"><label>Final Call Heading</label><input id="set-finalCtaHeading" value="' + esc(s.finalCtaHeading || '') + '"></div>' +
-      '<div class="field full"><label>Final Call Text</label><textarea id="set-finalCtaText" rows="3">' + esc(s.finalCtaText || '') + '</textarea></div>' +
-      '<div class="field full"><label>FAQ Items (one per line: Question :: Answer)</label>' +
-      '<textarea id="set-faqItems" rows="7">' + esc(faqText) + '</textarea></div></div>';
+      '<div class="field"><label>Bundle: any 5 apps (৳)</label><input id="set-bundle5Price" type="number" min="0" inputmode="numeric" value="' + esc(s.bundle5Price == null ? 100 : s.bundle5Price) + '"></div>' +
+      '<div class="field"><label>Bundle: any 15 apps (৳)</label><input id="set-bundle15Price" type="number" min="0" inputmode="numeric" value="' + esc(s.bundle15Price == null ? 300 : s.bundle15Price) + '"></div></div>' +
+      '<p style="color:var(--muted);font-weight:600">Bundle prices apply to the 1 Year plan.</p>';
   } else if (tab === 'payment') {
     body = '<p style="color:var(--muted);font-weight:600;margin-top:0">Customers send money to these numbers at checkout. Leave a number empty to hide that method\'s number.</p>' +
       '<div class="field"><label>bKash Number (Send Money)</label><input id="set-bkash" value="' + esc(s.bkash) + '" placeholder="01XXXXXXXXX"></div>' +
       '<div class="field"><label>Nagad Number (Send Money)</label><input id="set-nagad" value="' + esc(s.nagad) + '" placeholder="01XXXXXXXXX"></div>' +
       '<div class="field"><label>Rocket Number (Send Money)</label><input id="set-rocket" value="' + esc(s.rocket) + '" placeholder="01XXXXXXXXX"></div>';
-  } else if (tab === 'notifications') {
-    body = '<div class="switch-row"><span>Notify me about new orders<br><small style="color:var(--muted);font-weight:600">Shown as a badge on Orders in this panel</small></span>' +
-      '<button type="button" class="switch' + (s.notifyNewOrder ? ' on' : '') + '" id="set-notify" aria-label="New order notifications"></button></div>';
-  } else if (tab === 'free') {
-    const status = state.adminData.freeServices || [];
-    const help = {
-      database: 'Supabase or Neon free database keeps data after redeploys. Set SUPABASE_URL + SUPABASE_SERVICE_KEY (or DATABASE_URL) in Render env — steps in README.',
-      ga4: 'analytics.google.com — create a GA4 property, copy the Measurement ID (G-…).',
-      plausible: 'plausible.io — add your domain, paste the domain here.',
-      sentry: 'sentry.io — create a JavaScript project, copy its DSN.',
-      resend: 'resend.com — create an API key. From must be a verified domain/sender; To is your email for order alerts.',
-      cloudinary: 'cloudinary.com — Settings → Upload → add an unsigned upload preset. Product images then upload there instead of inside the database.',
-      cloudflare: 'cloudflare.com — point your custom domain DNS there for free CDN, SSL and protection.',
-      uptimerobot: 'uptimerobot.com — add an HTTP monitor for your /health URL; it also keeps free hosting awake.',
-    };
-    body = '<p style="color:var(--muted);font-weight:600;margin-top:0">Free services from the free-for-dev list. Everything stays off until you add its key or ID. Secrets are masked and never shown to customers.</p>' +
-      '<div class="free-list">' + status.map((x) =>
-        '<div class="free-row"><span class="free-dot' + (x.configured ? ' on' : '') + '"></span><div><b>' + esc(x.name) + '</b>' +
-        '<small>' + esc(x.detail) + '</small><small>' + esc(help[x.key] || '') + '</small></div>' +
-        '<span class="free-state">' + (x.configured ? 'On' : 'Off') + '</span></div>').join('') + '</div>' +
-      '<div class="form-grid">' +
-      '<div class="field"><label>Site URL (for SEO / sitemap)</label><input id="set-siteUrl" value="' + esc(s.siteUrl || '') + '" placeholder="https://your-store.onrender.com"></div>' +
-      '<div class="field"><label>Google Analytics 4 ID</label><input id="set-ga4Id" value="' + esc(s.ga4Id || '') + '" placeholder="G-XXXXXXXXXX"></div>' +
-      '<div class="field"><label>Plausible Domain</label><input id="set-plausibleDomain" value="' + esc(s.plausibleDomain || '') + '" placeholder="your-store.onrender.com"></div>' +
-      '<div class="field"><label>Sentry DSN</label><input id="set-sentryDsn" value="' + esc(s.sentryDsn || '') + '" placeholder="https://…@…sentry.io/…"></div>' +
-      '<div class="field"><label>Resend API Key (secret)</label><input id="set-resendApiKey" type="password" autocomplete="off" value="' + esc(s.resendApiKey || '') + '" placeholder="re_… (leave masked to keep)"></div>' +
-      '<div class="field"><label>Email From</label><input id="set-emailFrom" value="' + esc(s.emailFrom || '') + '" placeholder="App Store &lt;orders@yourdomain.com&gt;"></div>' +
-      '<div class="field"><label>Email To (order alerts)</label><input id="set-emailTo" value="' + esc(s.emailTo || '') + '" placeholder="you@gmail.com"></div>' +
-      '<div class="field"><label>Cloudinary Cloud Name</label><input id="set-cloudinaryCloudName" value="' + esc(s.cloudinaryCloudName || '') + '"></div>' +
-      '<div class="field"><label>Cloudinary Upload Preset (unsigned)</label><input id="set-cloudinaryUploadPreset" value="' + esc(s.cloudinaryUploadPreset || '') + '"></div>' +
-      '</div>';
-  } else {
-    const selectedBg = state.pendingBgEffect || s.bgEffect || 'code-rain';
-    body = '<div class="field"><label>Hero Title</label><input id="set-heroTitle" value="' + esc(s.heroTitle) + '"></div>' +
-      '<div class="field"><label>Hero Highlighted Text</label><input id="set-heroAccent" value="' + esc(s.heroAccent) + '"></div>' +
-      '<div class="field"><label>Hero Subtitle</label><input id="set-heroSub" value="' + esc(s.heroSub) + '"></div>' +
-      '<div class="field"><label>Background Effect (hero)</label>' +
-      '<p style="color:var(--muted);font-weight:600;margin:0 0 4px;font-size:13.5px">Pick one, then Save Changes. It applies to the storefront hero right away.</p>' +
-      '<div class="bg-picker">' + BG_EFFECTS.map(([key, label]) =>
-        '<button type="button" class="bg-pick' + (selectedBg === key ? ' selected' : '') + '" data-bg-pick="' + key + '" aria-pressed="' + (selectedBg === key) + '">' +
-        (key === 'none' ? '<span class="bg-layer bg-none-preview"></span>' : bgLayerHtml(key)) +
-        '<span class="bg-pick-label">' + label + '</span></button>').join('') + '</div></div>';
   }
   const html = '<h1>Settings</h1><p class="sub">Manage your store settings</p>' +
     '<div class="panel"><div class="tabs">' + tabs.map(([key, label]) =>
@@ -3188,44 +3114,19 @@ function adminSettingsHtml() {
 }
 function bindAdminSettings() {
   $$('[data-settings-tab]').forEach((b) => b.onclick = () => { state.settingsTab = b.getAttribute('data-settings-tab'); render(); });
-  $$('[data-bg-pick]').forEach((b) => b.onclick = () => {
-    state.pendingBgEffect = b.getAttribute('data-bg-pick');
-    $$('[data-bg-pick]').forEach((x) => {
-      const on = x === b;
-      x.classList.toggle('selected', on);
-      x.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    toast('Background: ' + (BG_EFFECTS.find(([k]) => k === state.pendingBgEffect) || [])[1] + ' — tap Save Changes');
-  });
-  let notify = state.adminData.settings.notifyNewOrder;
-  let storyEnabled = state.adminData.settings.storyEnabled !== false;
-  const storyBtn = $('#set-storyEnabled');
-  if (storyBtn) storyBtn.onclick = () => { storyEnabled = !storyEnabled; storyBtn.classList.toggle('on', storyEnabled); };
-  const notifyBtn = $('#set-notify');
-  if (notifyBtn) notifyBtn.onclick = () => { notify = !notify; notifyBtn.classList.toggle('on', notify); };
   $('#settings-form').onsubmit = async (e) => {
     e.preventDefault();
     const btn = $('#settings-save');
     const done = morphButton(btn, 'Saved');
-    const body = { notifyNewOrder: notify, storyEnabled, bgEffect: state.pendingBgEffect || state.adminData.settings.bgEffect || 'code-rain' };
-    ['storeName', 'tagline', 'supportWhatsApp', 'bkash', 'nagad', 'rocket', 'heroTitle', 'heroAccent', 'heroSub',
-     'heroCtaPrimary', 'heroCtaSecondary', 'featuredHeading', 'categoriesHeading', 'whyHeading', 'howHeading',
-     'flashHeading', 'shopHeading', 'faqHeading', 'finalCtaHeading', 'finalCtaText',
-     'siteUrl', 'ga4Id', 'plausibleDomain', 'sentryDsn', 'resendApiKey', 'emailFrom', 'emailTo',
-     'cloudinaryCloudName', 'cloudinaryUploadPreset']
+    const body = {};
+    ['bundle5Price', 'bundle15Price'].forEach((k) => {
+      const el = $('#set-' + k); if (el) body[k] = Number(el.value);
+    });
+    ['storeName', 'tagline', 'supportWhatsApp', 'bkash', 'nagad', 'rocket']
       .forEach((k) => { const el = $('#set-' + k); if (el) body[k] = el.value; });
-    const faqEl = $('#set-faqItems');
-    if (faqEl) {
-      body.faqItems = faqEl.value.split('\n').map((line) => {
-        const i = line.indexOf('::');
-        return i < 0 ? null : { q: line.slice(0, i).trim(), a: line.slice(i + 2).trim() };
-      }).filter((f) => f && f.q && f.a);
-    }
     try {
       const data = await api('/api/admin/settings', { method: 'PUT', body });
-      const { resendApiKey, emailFrom, emailTo, ...publicSaved } = data.settings || {};
-      state.settings = { ...state.settings, ...publicSaved };
-      state.pendingBgEffect = null;
+      state.settings = { ...state.settings, ...(data.settings || {}) };
       done(true); toast('Settings saved');
       await loadAdminData();
       setTimeout(render, REDUCED_MOTION ? 60 : 650);
@@ -3240,8 +3141,6 @@ async function adminPageHtml() {
   if (!state.adminData) await loadAdminData();
   if (state.adminView === 'products') return adminProductsHtml();
   if (state.adminView === 'orders') return adminOrdersHtml();
-  if (state.adminView === 'customers') return adminCustomersHtml();
-  if (state.adminView === 'categories') return adminCategoriesHtml();
   if (state.adminView === 'settings') return adminSettingsHtml();
   return adminDashboardHtml();
 }
@@ -3251,9 +3150,7 @@ function bindAdminPage() {
   bindAdminShell();
   bindAdminOrders();
   if (state.adminView === 'products') bindAdminProducts();
-  if (state.adminView === 'categories') bindAdminCategories();
   if (state.adminView === 'settings') bindAdminSettings();
-  $$('[data-chart-days]').forEach((b) => b.onclick = () => { state.chartDays = Number(b.getAttribute('data-chart-days')); render(); });
   $$('[data-order-filter]').forEach((b) => b.onclick = () => { state.orderFilter = b.getAttribute('data-order-filter'); render(); });
 }
 
@@ -3436,7 +3333,7 @@ async function refreshStore() {
   state.products = data.products;
   state.admin = data.admin;
   // prune cart/wishlist entries for deleted products
-  state.cart = state.cart.filter((id) => productById(id));
+  state.cart = state.cart.filter((x) => productById(x.id));
   state.wishlist = state.wishlist.filter((id) => productById(id));
 }
 /* Keep fixed bottom bars inside the *visual* viewport. On Android Chrome
