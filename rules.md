@@ -803,3 +803,15 @@ a literal reading of a rule.
   (Pinterest-sourced where a pin image was available;
   otherwise the clearest large real app icon found), Wink
   included and visually checked with all 29. Assets v80.
+
+## v81 (2026-12-31, local only — not live)
+- Fix: live v80 detail showed Lifetime ৳100 because the
+  deployed server.js predated plans and its publicProduct
+  did not expose lifetimePrice (frontend fell back to the
+  yearly price). server.js MUST be included in the v81
+  deploy. Data repair (catalogVersion 81) also fills a
+  missing/non-positive lifetimePrice with ৳300 on the 29
+  catalog apps in already-saved v80 data, preserving
+  orders, payment settings, Drive link, stock, featured,
+  admin logo and any admin-set Lifetime price.
+  Assets v81.

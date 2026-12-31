@@ -149,10 +149,13 @@ function noteLoginFailure(ip) {
 function publicProduct(p) {
   return {
     id: p.id, name: p.name, categoryId: p.categoryId,
-    price: p.price, oldPrice: p.oldPrice || 0, stock: !!p.stock,
+    price: p.price, lifetimePrice: p.lifetimePrice || 0,
+    oldPrice: p.oldPrice || 0, stock: !!p.stock,
     art: p.art || 'generic', image: p.image || '',
     details: p.details || '', includes: Array.isArray(p.includes) ? p.includes : [],
-    sample: !!p.sample, featured: !!p.featured, createdAt: p.createdAt || 0,
+    featured: !!p.featured, createdAt: p.createdAt || 0,
+    // Only whether access is ready — never the link itself.
+    driveReady: !!(p.driveLink && p.driveLink !== 'https://drive.google.com/'),
   };
 }
 function publicSettings(s) {
@@ -168,6 +171,8 @@ function publicSettings(s) {
     faqHeading: s.faqHeading, finalCtaHeading: s.finalCtaHeading, finalCtaText: s.finalCtaText,
     faqItems: Array.isArray(s.faqItems) ? s.faqItems : [],
     storyEnabled: s.storyEnabled !== false,
+    bundle5Price: Number(s.bundle5Price) || 100,
+    bundle15Price: Number(s.bundle15Price) || 300,
     accent: s.accent,
     bgEffect: s.bgEffect || 'code-rain',
     ...services.publicIntegrations(s),
@@ -184,12 +189,54 @@ function publicOrder(order, db) {
     createdAt: order.createdAt, confirmedAt: order.confirmedAt || null,
     items: order.items.map((it) => {
       const product = db.products.find((p) => p.id === it.productId);
-      const out = { productId: it.productId, name: it.name, price: it.price, oldPrice: it.oldPrice || 0, art: product ? product.art : 'generic', image: product ? (product.image || '') : '' };
+      const out = { productId: it.productId, name: it.name, plan: it.plan || 'year', planLabel: it.planLabel || '1 Year', price: it.price, oldPrice: it.oldPrice || 0, art: product ? product.art : 'generic', image: product ? (product.image || '') : '' };
       // Drive access is attached ONLY after admin payment confirmation.
       if (confirmed && product && product.driveLink) out.driveLink = product.driveLink;
       return out;
     }),
   };
+}
+
+
+/* v80 pricing: each app 1 Year (price) or Lifetime
+   (lifetimePrice). Bundle on 1 Year apps only: any 5 for
+   bundle5Price, any 15 for bundle15Price — the dearest
+   yearly apps are bundled first, the rest pay full price.
+   Returns charged price per item index. */
+function priceOrderItems(items, settings) {
+  const b5 = Number(settings && settings.bundle5Price) || 100;
+  const b15 = Number(settings && settings.bundle15Price) || 300;
+  const yearly = items.map((it, i) => ({ i, price: it.unitPrice }))
+    .filter((x, idx) => items[idx].plan !== 'lifetime')
+    .sort((a, b) => b.price - a.price);
+  const n = yearly.length;
+  let best = null;
+  for (let a = 0; a * 15 <= n; a++) {
+    for (let b = 0; a * 15 + b * 5 <= n; b++) {
+      const bundled = a * 15 + b * 5;
+      const rest = yearly.slice(bundled).reduce((sum, x) => sum + x.price, 0);
+      const total = a * b15 + b * b5 + rest;
+      if (!best || total < best.total) best = { a, b, bundled, total };
+    }
+  }
+  const charged = items.map((it) => it.unitPrice);
+  if (best && best.bundled) {
+    const groups = [];
+    let at = 0;
+    for (let k = 0; k < best.a; k++) { groups.push({ list: yearly.slice(at, at + 15), price: b15 }); at += 15; }
+    for (let k = 0; k < best.b; k++) { groups.push({ list: yearly.slice(at, at + 5), price: b5 }); at += 5; }
+    for (const g of groups) {
+      const each = Math.floor(g.price / g.list.length);
+      let rem = g.price - each * g.list.length;
+      for (const x of g.list) {
+        charged[x.i] = each + (rem > 0 ? 1 : 0);
+        if (rem > 0) rem--;
+        items[x.i].bundle = true;
+      }
+    }
+  }
+  items.forEach((it, i) => { it.price = charged[i]; });
+  return items;
 }
 
 /* ---------------- API ---------------- */
@@ -217,7 +264,11 @@ async function api(req, res, url) {
     const payMethod = cleanStr(body.method, 20).toLowerCase();
     const sender = cleanPhone(body.sender);
     const trxId = cleanStr(body.trxId, 40).toUpperCase();
-    const ids = Array.isArray(body.productIds) ? [...new Set(body.productIds.map(String))] : [];
+    const rawItems = Array.isArray(body.items) && body.items.length
+      ? body.items.map((it) => ({ id: String((it && (it.productId || it.id)) || ''), plan: it && it.plan === 'lifetime' ? 'lifetime' : 'year' }))
+      : (Array.isArray(body.productIds) ? body.productIds.map((id) => ({ id: String(id), plan: 'year' })) : []);
+    const seenIds = new Set();
+    const ids = rawItems.filter((it) => it.id && !seenIds.has(it.id) && seenIds.add(it.id));
     if (!name) return sendJson(req, res, 400, { error: 'Please enter your name.' });
     if (phone.replace(/\D/g, '').length < 10) return sendJson(req, res, 400, { error: 'Please enter a valid phone / WhatsApp number.' });
     if (!['bkash', 'nagad', 'rocket'].includes(payMethod)) return sendJson(req, res, 400, { error: 'Please choose a payment method.' });
@@ -241,13 +292,23 @@ async function api(req, res, url) {
 
     // Server-side price validation — client prices are never trusted.
     const items = [];
-    for (const id of ids) {
-      const p = db.products.find((x) => x.id === id);
+    for (const entry of ids) {
+      const p = db.products.find((x) => x.id === entry.id);
       if (!p) return sendJson(req, res, 400, { error: 'One product in your cart is no longer available.' });
       if (!p.stock) return sendJson(req, res, 400, { error: '"' + p.name + '" is out of stock right now.' });
-      items.push({ productId: p.id, name: p.name, price: p.price, oldPrice: p.oldPrice || p.price });
+      if (!p.driveLink || p.driveLink === 'https://drive.google.com/') {
+        return sendJson(req, res, 400, { error: 'Ordering is paused for now. Drive access is being set up by the store owner. Please check back soon.' });
+      }
+      const lifetime = entry.plan === 'lifetime';
+      const unitPrice = lifetime ? (Number(p.lifetimePrice) || p.price) : p.price;
+      items.push({
+        productId: p.id, name: p.name, plan: lifetime ? 'lifetime' : 'year',
+        planLabel: lifetime ? 'Lifetime' : '1 Year',
+        unitPrice, price: unitPrice, oldPrice: unitPrice,
+      });
     }
-    const subtotal = items.reduce((s, i) => s + i.oldPrice, 0);
+    priceOrderItems(items, db.settings);
+    const subtotal = items.reduce((s, i) => s + i.unitPrice, 0);
     const total = items.reduce((s, i) => s + i.price, 0);
     let code = orderCode();
     while (db.orders.some((o) => o.code === code)) code = orderCode();
@@ -307,38 +368,15 @@ async function api(req, res, url) {
 
     if (route === '/api/admin/state' && method === 'GET') {
       const confirmed = db.orders.filter((o) => o.status === 'confirmed');
-      const customersMap = new Map();
-      for (const o of db.orders) {
-        const key = cleanPhone(o.customer.phone);
-        const c = customersMap.get(key) || { name: o.customer.name, phone: o.customer.phone, orders: 0, spent: 0, lastAt: 0 };
-        c.orders += 1; c.name = o.customer.name;
-        if (o.status === 'confirmed') c.spent += o.total;
-        c.lastAt = Math.max(c.lastAt, o.createdAt);
-        customersMap.set(key, c);
-      }
-      const dayMs = 24 * 60 * 60 * 1000;
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      const series = [];
-      for (let i = 89; i >= 0; i--) {
-        const start = today.getTime() - i * dayMs;
-        const sales = confirmed
-          .filter((o) => (o.confirmedAt || o.createdAt) >= start && (o.confirmedAt || o.createdAt) < start + dayMs)
-          .reduce((s, o) => s + o.total, 0);
-        series.push({ date: new Date(start).toISOString().slice(0, 10), sales });
-      }
       return sendJson(req, res, 200, {
         products: db.products, // admin sees driveLink
         categories: [...db.categories].sort((a, b) => (a.sort || 0) - (b.sort || 0)),
         orders: db.orders.map((o) => ({ ...publicOrder(o, db), id: o.id })),
-        customers: [...customersMap.values()].sort((a, b) => b.lastAt - a.lastAt),
         settings: services.adminSettings(db.settings),
-        freeServices: services.serviceStatus(db.settings, store.info()),
         stats: {
           totalSales: confirmed.reduce((s, o) => s + o.total, 0),
           totalOrders: db.orders.length,
           pendingOrders: db.orders.filter((o) => o.status === 'pending').length,
-          customers: customersMap.size,
-          series,
         },
       });
     }
@@ -347,7 +385,7 @@ async function api(req, res, url) {
       const body = await readBody(req);
       const p = sanitizeProduct(body, null);
       if (p.error) return sendJson(req, res, 400, { error: p.error });
-      p.id = store.uid('p-'); p.createdAt = Date.now(); p.sample = false;
+      p.id = store.uid('p-'); p.createdAt = Date.now();
       db.products.unshift(p); store.saveSoon();
       return sendJson(req, res, 201, { ok: true, product: p });
     }
@@ -440,6 +478,10 @@ async function api(req, res, url) {
           .filter((it) => it.q && it.a)
           .slice(0, 8);
       }
+      for (const k of ['bundle5Price', 'bundle15Price']) {
+        const v = Math.round(Number(body[k]));
+        if (Number.isFinite(v) && v >= 0) s[k] = v;
+      }
       if (typeof body.notifyNewOrder === 'boolean') s.notifyNewOrder = body.notifyNewOrder;
       if (typeof body.storyEnabled === 'boolean') s.storyEnabled = body.storyEnabled;
       // Free services: public IDs + email routing + masked secret handling.
@@ -465,7 +507,7 @@ async function api(req, res, url) {
       const BG_EFFECTS = ['none','conic-spin','lava-lamp','starfield-warp','retro-grid','dot-matrix','flowing-lines','diagonal-stripes','radial-pulse','hue-mesh','light-rays','bokeh-float','glow-border','plasma','constellation','halftone-wave','fluted-glass','code-rain','sunset-stripes','topographic','floating-shapes'];
       if (typeof body.bgEffect === 'string' && BG_EFFECTS.includes(body.bgEffect)) s.bgEffect = body.bgEffect;
       store.saveSoon();
-      return sendJson(req, res, 200, { ok: true, settings: services.adminSettings(s), freeServices: services.serviceStatus(s, store.info()) });
+      return sendJson(req, res, 200, { ok: true, settings: services.adminSettings(s) });
     }
   }
 
@@ -479,10 +521,12 @@ function sanitizeProduct(body, existing) {
   if (!Number.isFinite(price) || price < 0) return { error: 'Enter a valid price.' };
   let oldPrice = Math.round(Number(body.oldPrice) || 0);
   if (oldPrice < price) oldPrice = price;
+  const lifetimePrice = Math.round(Number(body.lifetimePrice) || 0);
+  if (!Number.isFinite(lifetimePrice) || lifetimePrice < 0) return { error: 'Enter a valid lifetime price.' };
   const driveLink = cleanStr(body.driveLink, 600);
   if (driveLink && !/^https:\/\//i.test(driveLink)) return { error: 'Drive link must start with https://' };
   let image = typeof body.image === 'string' ? body.image : (existing ? existing.image : '');
-  if (image && !/^data:image\/(png|jpeg|jpg|webp);base64,/.test(image) && !/^https:\/\//i.test(image)) image = '';
+  if (image && !/^data:image\/(png|jpeg|jpg|webp);base64,/.test(image) && !/^https:\/\//i.test(image) && !/^\/[a-z0-9/_.-]+$/i.test(image)) image = '';
   if (image.length > 2_500_000) return { error: 'Image is too large. Please use a smaller image.' };
   const includes = Array.isArray(body.includes)
     ? body.includes.map((x) => cleanStr(String(x), 120)).filter(Boolean).slice(0, 10)
@@ -490,14 +534,13 @@ function sanitizeProduct(body, existing) {
   return {
     name,
     categoryId: cleanStr(body.categoryId, 60) || (existing ? existing.categoryId : ''),
-    price, oldPrice,
+    price, lifetimePrice, oldPrice,
     stock: body.stock !== false,
     art: cleanStr(body.art, 30) || (existing ? existing.art : 'generic'),
     image,
     details: cleanStr(body.details, 3000),
     includes,
     driveLink,
-    sample: existing ? !!existing.sample : false,
     featured: !!body.featured,
   };
 }
