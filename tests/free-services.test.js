@@ -26,7 +26,7 @@ test('supabase load seeds then save upserts (mock fetch)', async () => {
   assert.equal(calls[0].headers.Authorization, 'Bearer secret-key');
   await store.saveSupabase(cfg, db, fetchMock);
   assert.equal(calls[2].method, 'POST');
-  assert.match(calls[2].body, /app_store_state|Sample/);
+  assert.match(calls[2].body, /app_store_state|CapCut Pro/);
 });
 
 test('supabase load returns stored state', async () => {
