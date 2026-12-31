@@ -4949,3 +4949,20 @@ html:has(.home-wrap){scroll-snap-type:none}
   100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){
   .detail-hero-icon.detail-hero-lift{animation:none!important}}
+
+/* v83 (Jan): Paste sits inside the Transaction ID field,
+   on its right side — the v67 copy-chip rule had flipped it
+   to position:relative, dropping it outside/below the field.
+   Input text keeps clear of the button. */
+.input-with-btn{position:relative}
+.input-with-btn input{padding-right:104px!important}
+.input-with-btn .paste-btn{position:absolute;right:8px;top:50%;
+  transform:translateY(-50%);z-index:2}
+.input-with-btn .paste-btn:active{transform:translateY(-50%) scale(.97)}
+
+/* v83 bug check: Support "How buying works" list kept the
+   dark-era pale text on the light panel — unreadable.
+   Page never widens sideways during slide animations. */
+.includes li{color:#3d3d38}
+.includes li svg{color:var(--green)}
+html,body{overflow-x:clip}
