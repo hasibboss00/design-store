@@ -2063,6 +2063,182 @@ function bindDetail(p) {
   };
 }
 
+
+/* v78 (Jan): Proceed to Checkout is hold-to-confirm, never
+   a plain click. While held: every cart app icon flies in
+   an arc into the gold lock at the button's left (badge
+   counts them in), the lock then slides to the key waiting
+   in the middle, the key turns and the shackle opens, and
+   the lock slides right unlocked before checkout opens.
+   Releasing early rewinds the whole sequence smoothly and
+   nothing navigates. Keyboard: hold Space/Enter the same. */
+function holdCheckoutBtnHtml() {
+  return '<button type="button" class="btn btn-block hold-checkout" id="hold-checkout" ' +
+    'aria-label="Hold to proceed to checkout">' +
+    '<span class="hc-fill" aria-hidden="true"></span>' +
+    '<span class="hc-lock" aria-hidden="true"><svg viewBox="0 0 48 56" width="30" height="35">' +
+      '<defs><linearGradient id="hc-gold" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffd968"/><stop offset=".55" stop-color="#f5a623"/>' +
+      '<stop offset="1" stop-color="#d9820b"/></linearGradient>' +
+      '<linearGradient id="hc-steel" x1="0" y1="0" x2="1" y2="0">' +
+      '<stop offset="0" stop-color="#e8ecf1"/><stop offset=".5" stop-color="#aeb8c4"/>' +
+      '<stop offset="1" stop-color="#eef1f5"/></linearGradient></defs>' +
+      '<path class="hc-shackle" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" ' +
+      'stroke="url(#hc-steel)" stroke-width="6" stroke-linecap="round"/>' +
+      '<rect x="7" y="25" width="34" height="27" rx="7" fill="url(#hc-gold)"/>' +
+      '<rect x="7" y="25" width="34" height="9" rx="4.5" fill="#fff" opacity=".28"/>' +
+      '<circle cx="24" cy="36" r="4.4" fill="#5b3a05"/>' +
+      '<rect x="22.2" y="36" width="3.6" height="8" rx="1.8" fill="#5b3a05"/>' +
+    '</svg><span class="hc-badge" aria-hidden="true">0</span></span>' +
+    '<span class="hc-key" aria-hidden="true"><svg viewBox="0 0 64 28" width="52" height="23">' +
+      '<circle cx="13" cy="14" r="8.5" fill="none" stroke="#ffd968" stroke-width="5"/>' +
+      '<path d="M20 14 H56 M46 14 v8 M55 14 v10" fill="none" stroke="#f5a623" ' +
+      'stroke-width="5" stroke-linecap="round"/></svg></span>' +
+    '<span class="hc-label">Hold to Checkout</span>' +
+    '<span class="hc-done">' + icon('check', 19) + '<span>Unlocked</span></span>' +
+    '</button>';
+}
+function bindHoldCheckout() {
+  const btn = $('#hold-checkout');
+  if (!btn) return;
+  const fill = $('.hc-fill', btn), lock = $('.hc-lock', btn),
+    key = $('.hc-key', btn), label = $('.hc-label', btn),
+    done = $('.hc-done', btn), badge = $('.hc-badge', btn),
+    shackle = $('.hc-shackle', btn);
+  const HOLD_MS = REDUCED_MOTION ? 700 : 2350;
+  const clamp01 = (v) => Math.min(1, Math.max(0, v));
+  const seg = (p, a, b) => clamp01((p - a) / (b - a));
+  const eio = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const eo = (t) => 1 - Math.pow(1 - t, 3);
+  let p = 0, dir = 0, raf = 0, last = 0, clones = [], landed = 0,
+    unlocked = false, finished = false, hinted = false;
+
+  function makeClones() {
+    const br = btn.getBoundingClientRect();
+    const tx = br.left + 38, ty = br.top + br.height / 2;
+    const thumbs = $$('.cart-thumb');
+    const gap = thumbs.length > 1 ? Math.min(.075, .3 / (thumbs.length - 1)) : 0;
+    clones = thumbs.map((th, i) => {
+      const r = th.getBoundingClientRect();
+      const el = document.createElement('div');
+      el.className = 'hc-fly'; el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = th.innerHTML;
+      el.style.left = r.left + 'px'; el.style.top = r.top + 'px';
+      el.style.width = r.width + 'px'; el.style.height = r.height + 'px';
+      document.body.appendChild(el);
+      th.classList.add('hc-source');
+      return { el, th, sx: r.left + r.width / 2, sy: r.top + r.height / 2,
+        w: r.width, h: r.height, tx, ty, start: i * gap, dur: .36 };
+    });
+  }
+  function dropClones() {
+    clones.forEach((c) => { c.el.remove(); c.th.classList.remove('hc-source'); });
+    clones = [];
+  }
+  function render() {
+    const w = btn.clientWidth;
+    fill.style.transform = 'scaleX(' + p + ')';
+    const lo = seg(p, 0, .09);
+    label.style.opacity = String(1 - lo);
+    label.style.transform = 'translateY(' + (lo * 8) + 'px)';
+    /* key waits in the middle, fades in as holding starts */
+    const ka = REDUCED_MOTION ? seg(p, .4, .55) : eo(seg(p, .06, .2));
+    const turn = eio(seg(p, .7, .85));
+    key.style.opacity = String(ka * (1 - seg(p, .88, .97)));
+    key.style.transform = 'translate(calc(-50% + ' + (turn * -14) + 'px),-50%) scale(' +
+      (0.72 + ka * 0.28) + ') rotate(' + (turn * 38 - (1 - ka) * 14) + 'deg)';
+    /* lock: left -> middle (to the key) -> right, unlocked */
+    const toMid = eio(seg(p, .48, .68)), toRight = eio(seg(p, .86, 1));
+    const x = 38 + (w / 2 - 38) * toMid + (w - 38 - w / 2) * toRight;
+    lock.style.left = x + 'px';
+    shackle.style.transform = 'rotate(' + (-38 * eio(seg(p, .74, .86))) + 'deg)';
+    const dn = seg(p, .9, 1);
+    done.style.opacity = String(dn);
+    done.style.transform = 'translateY(' + ((1 - dn) * 12) + 'px)';
+    badge.style.opacity = landed > 0 && p < .8 ? '1' : '0';
+    /* cart icons fly in an arc into the lock */
+    let nowLanded = 0;
+    clones.forEach((c) => {
+      const t = REDUCED_MOTION ? 1 : clamp01((p - c.start) / c.dur);
+      if (t >= 1) nowLanded++;
+      const e = eio(t);
+      const cx = c.sx + (c.tx - c.sx) * e;
+      const cy = c.sy + (c.ty - c.sy) * e - Math.sin(Math.PI * t) * 52;
+      const sc = 1 - e * .68;
+      c.el.style.transform = 'translate(' + (cx - c.sx) + 'px,' + (cy - c.sy) +
+        'px) scale(' + sc + ') rotate(' + (t * -8) + 'deg)';
+      c.el.style.opacity = t <= 0 ? '0' : String(1 - seg(t, .88, 1));
+      c.th.style.opacity = t > 0 ? '.35' : '';
+    });
+    if (nowLanded !== landed) {
+      const grew = nowLanded > landed;
+      landed = nowLanded;
+      badge.textContent = String(landed);
+      if (grew && dir > 0) {
+        playSfx('cart');
+        lock.classList.remove('hc-pop'); void lock.offsetWidth;
+        lock.classList.add('hc-pop');
+      }
+    }
+    if (dir > 0 && !unlocked && p >= .85) { unlocked = true; playSfx('unlock'); }
+    if (p < .8) unlocked = false;
+  }
+  function frame(now) {
+    if (!dir) return;
+    const dt = Math.min(50, now - last); last = now;
+    p = clamp01(p + dir * dt / (dir > 0 ? HOLD_MS : Math.max(300, HOLD_MS * .34)));
+    render();
+    if (dir > 0 && p >= 1) return finish();
+    if (dir < 0 && p <= 0) return reset();
+    raf = requestAnimationFrame(frame);
+  }
+  function start(e) {
+    if (finished || dir > 0) return;
+    if (e && e.type === 'pointerdown' && e.button > 0) return;
+    if (e) e.preventDefault();
+    if (!clones.length && !REDUCED_MOTION) makeClones();
+    btn.classList.add('hc-holding');
+    btn.setAttribute('aria-busy', 'true');
+    dir = 1; last = performance.now();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+  }
+  function release() {
+    if (finished || dir <= 0) return;
+    if (p < .12 && !hinted) { hinted = true; toast('Press and hold to checkout'); }
+    dir = -1; last = performance.now();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+  }
+  function reset() {
+    dir = 0; p = 0; landed = 0; unlocked = false;
+    dropClones(); render();
+    btn.classList.remove('hc-holding');
+    btn.removeAttribute('aria-busy');
+  }
+  function finish() {
+    dir = 0; finished = true; p = 1; render();
+    btn.classList.add('hc-done-state');
+    playSfx('success');
+    setTimeout(() => { dropClones(); location.hash = '#/checkout'; },
+      REDUCED_MOTION ? 60 : 340);
+  }
+  btn.addEventListener('pointerdown', (e) => {
+    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    start(e);
+  });
+  ['pointerup', 'pointercancel'].forEach((t) =>
+    btn.addEventListener(t, release));
+  btn.addEventListener('click', (e) => e.preventDefault());
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  btn.addEventListener('keydown', (e) => {
+    if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) start(e);
+  });
+  btn.addEventListener('keyup', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') release();
+  });
+  btn.addEventListener('blur', release);
+  render();
+}
+
 /* ---------- cart ---------- */
 function cartItems() {
   return state.cart.map(productById).filter(Boolean);
@@ -2093,12 +2269,13 @@ function cartHtml() {
     '<div class="summary-row"><span>Subtotal</span><span>' + taka(subtotal) + '</span></div>' +
     (discount > 0 ? '<div class="summary-row"><span>Discount</span><span class="neg">-' + taka(discount) + '</span></div>' : '') +
     '<div class="summary-row total"><span>Total</span><span>' + taka(total) + '</span></div>' +
-    '<a class="btn btn-primary btn-block" href="#/checkout">Proceed to Checkout ' + icon('arrow-right', 18) + '</a>' +
+    holdCheckoutBtnHtml() +
     '<a class="btn btn-ghost btn-block" href="#/products">Continue Shopping</a></div>';
   return pageShell('cart', html);
 }
 function bindCart() {
   bindChrome();
+  bindHoldCheckout();
   $$('[data-remove-cart]').forEach((b) => b.onclick = () => {
     const id = b.getAttribute('data-remove-cart');
     const idx = state.cart.indexOf(id);
