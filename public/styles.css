@@ -4284,18 +4284,18 @@ html:has(.home-wrap){scroll-behavior:auto}
    bottom edge, and Search slides back up on other pages.
    All website text is English. */
 .bottom-nav.nav-search-forever.nav-detail-hidden{
-  transform:translate(-50%,160%)!important;opacity:0;
+  transform:translateX(-50%)!important;translate:0 160%;opacity:0;
   pointer-events:none;visibility:hidden}
 .bottom-nav.nav-search-forever.nav-slide-down{
-  animation:navSlideDown .45s cubic-bezier(.5,.05,.25,1) both}
+  animation:navSlideDown .45s cubic-bezier(.5,.05,.25,1) both!important}
 .bottom-nav.nav-search-forever.nav-slide-up{
-  animation:navSlideUp .45s cubic-bezier(.22,.9,.26,1) both}
+  animation:navSlideUp .45s cubic-bezier(.22,.9,.26,1) both!important}
 @keyframes navSlideDown{
-  from{transform:translate(-50%,0);opacity:1;visibility:visible}
-  to{transform:translate(-50%,160%);opacity:0;visibility:hidden}}
+  from{translate:0 0;opacity:1;visibility:visible}
+  to{translate:0 160%;opacity:0;visibility:hidden}}
 @keyframes navSlideUp{
-  from{transform:translate(-50%,160%);opacity:0}
-  to{transform:translate(-50%,0);opacity:1}}
+  from{translate:0 160%;opacity:0}
+  to{translate:0 0;opacity:1}}
 .detail-wrap{min-height:calc(100svh - 76px);
   padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))!important}
 .sticky-buy{bottom:calc(14px + var(--vv-offset,0px) +

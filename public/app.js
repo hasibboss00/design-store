@@ -3044,19 +3044,25 @@ async function render() {
     if (seq !== renderSeq) return;
     app.innerHTML = html;
     document.body.classList.remove('no-scroll');
-    /* v65 (Jan): on product detail the floating Search slides
-       down out of the way (full-screen detail + Buy bar);
-       leaving detail it slides back up. Direct landing on a
-       detail page starts hidden, no flash. */
+    /* v65/v77 (Jan): on product detail and cart the floating
+       Search slides down out of the way; leaving either page
+       it slides back up. Direct landing on detail/cart starts
+       hidden, no flash. Moving between detail and cart keeps
+       it hidden with no up/down bounce. */
     const bottomNavEl = $('.bottom-nav', app);
     if (bottomNavEl) {
-      if (r.name === 'detail') {
+      const searchHiddenRoute = r.name === 'detail' || r.name === 'cart';
+      const lastSearchHiddenRoute =
+        lastRouteName === 'detail' || lastRouteName === 'cart';
+      if (searchHiddenRoute) {
         bottomNavEl.classList.add('nav-detail-hidden');
-        if (lastRouteName && lastRouteName !== 'detail') bottomNavEl.classList.add('nav-slide-down');
+        if (lastRouteName && !lastSearchHiddenRoute) {
+          bottomNavEl.classList.add('nav-slide-down');
+        }
         bottomNavEl.setAttribute('aria-hidden', 'true');
         const navLink = $('.nav-item-search', bottomNavEl);
         if (navLink) navLink.setAttribute('tabindex', '-1');
-      } else if (lastRouteName === 'detail') {
+      } else if (lastSearchHiddenRoute) {
         bottomNavEl.classList.add('nav-slide-up');
       }
     }
