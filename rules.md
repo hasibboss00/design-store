@@ -740,3 +740,20 @@ a literal reading of a rule.
   tap shows "Press and hold to checkout". Keyboard hold
   (Space/Enter) works the same; reduced motion keeps the
   hold with a short fill and no flying icons. Assets v78.
+
+## v79 (2026-12-31, Jan: realistic lock + key)
+- Hold to Checkout and Place Order share one big glossy
+  3D-style brass padlock (bevelled body, steel shackle,
+  deep keyhole, rivets, shadow) and a matching gold key,
+  not a small flat emoji key. Cart: items fly into the
+  lock, the lock moves right, the key comes in from the
+  right, its tip meets the exact centre of the keyhole
+  and pauses without wrapping over the lock body, then
+  inserts (shaft shortens, teeth vanish inside), turns
+  90 degrees, and the shackle clicks open with a soft
+  green glow before "Unlocked" and checkout. Releasing
+  early rewinds the whole sequence. The count badge sits
+  clear above the lock and never covers its body.
+  Place Order follows the same insert-pause-turn-open
+  sequence; "Order Placed" still shows only after the
+  real order API succeeds. Assets v79.
