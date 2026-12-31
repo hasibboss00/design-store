@@ -720,3 +720,10 @@ a literal reading of a rule.
   plus translate, a double lift) is removed for the
   Buy bar only. It stays fixed 14px from the bottom
   (24px desktop) in both scroll directions. Assets v76.
+
+## v77 (2026-12-31, Jan: hide Search on cart)
+- The floating round Search button slides down and hides
+  on the cart page, same as product detail, and slides
+  back up when leaving cart. Direct landing on cart starts
+  hidden with no flash; detail <-> cart keeps it hidden.
+  Assets v77.
