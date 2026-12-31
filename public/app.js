@@ -611,10 +611,98 @@ function glidePill(container, activeEl, pillClass) {
     pill.classList.add('ready');
   });
 }
+/* v82 (Jan): detail header keeps Share and gains the cart
+   button beside it. Add to Cart clones the real app icon,
+   lifts it off the hero and arcs it smoothly into that cart,
+   shrinking as it is absorbed; only then does the badge
+   count up and pop. Buy Now keeps its previous behaviour. */
+function paintCartBadge(cart) {
+  if (!cart) return;
+  const n = state.cart.length;
+  let badge = $('.top-cart-badge', cart);
+  if (!n) { if (badge) badge.remove(); return; }
+  if (!badge) {
+    badge = document.createElement('span');
+    badge.className = 'top-cart-badge';
+    cart.appendChild(badge);
+  }
+  badge.textContent = String(n);
+  cart.setAttribute('aria-label', 'Cart, ' + n + (n === 1 ? ' app' : ' apps'));
+}
+function absorbIntoCart(cart) {
+  if (!cart) return;
+  paintCartBadge(cart);
+  if (REDUCED_MOTION) return;
+  cart.classList.remove('cart-absorb'); void cart.offsetWidth;
+  cart.classList.add('cart-absorb');
+  setTimeout(() => cart.classList.remove('cart-absorb'), 560);
+}
+function flyAppToCart(product, sourceBtn) {
+  const cart = $('.detail-cart') || $('.top-cart');
+  if (!cart) return 0;
+  if (REDUCED_MOTION) { absorbIntoCart(cart); return 0; }
+  const hero = $('.detail-hero-icon');
+  const heroRect = hero && hero.getBoundingClientRect();
+  const heroVisible = heroRect && heroRect.bottom > 72 &&
+    heroRect.top < innerHeight - 90 && heroRect.width > 40;
+  const sourceRect = heroVisible ? heroRect : sourceBtn.getBoundingClientRect();
+  const startSize = heroVisible ? Math.min(sourceRect.width, 132) : 58;
+  const sx = sourceRect.left + sourceRect.width / 2;
+  const sy = heroVisible ? sourceRect.top + sourceRect.height / 2 : sourceRect.top - 34;
+  const target = cart.getBoundingClientRect();
+  const tx = target.left + target.width / 2;
+  const ty = target.top + target.height / 2;
+  /* one calm quadratic arc: lift first, travel right/up,
+     then settle into the cart centre without a jump */
+  const cx = sx + (tx - sx) * .42;
+  const cy = ty + Math.max(52, Math.abs(sy - ty) * .54);
+  const clone = document.createElement('div');
+  clone.className = 'detail-fly-icon';
+  clone.setAttribute('aria-hidden', 'true');
+  clone.innerHTML = hero && hero.innerHTML ? hero.innerHTML : appIconArt(product);
+  clone.style.left = (sx - startSize / 2) + 'px';
+  clone.style.top = (sy - startSize / 2) + 'px';
+  clone.style.width = startSize + 'px';
+  clone.style.height = startSize + 'px';
+  document.body.appendChild(clone);
+  if (heroVisible && hero) {
+    hero.classList.remove('detail-hero-lift'); void hero.offsetWidth;
+    hero.classList.add('detail-hero-lift');
+    setTimeout(() => hero.classList.remove('detail-hero-lift'), 620);
+  }
+  const endScale = 19 / startSize;
+  const frames = [0, .16, .34, .52, .7, .84, .93, 1].map((t) => {
+    const u = 1 - t;
+    const x = u * u * sx + 2 * u * t * cx + t * t * tx;
+    const y = u * u * sy + 2 * u * t * cy + t * t * ty;
+    const lift = t === 0 ? 1 : 1 + Math.sin(Math.min(1, t / .34) * Math.PI) * .045;
+    const scale = (1 + (endScale - 1) * Math.pow(t, 1.45)) * lift;
+    return {
+      transform: 'translate3d(' + (x - sx).toFixed(1) + 'px,' +
+        (y - sy).toFixed(1) + 'px,0) scale(' + scale.toFixed(3) +
+        ') rotate(' + (-5 * Math.sin(t * Math.PI)).toFixed(2) + 'deg)',
+      opacity: t < .9 ? 1 : String(1 - (t - .9) / .1 * .92),
+      offset: t,
+    };
+  });
+  const duration = 920;
+  let landed = false;
+  const land = () => {
+    if (landed) return;
+    landed = true;
+    clone.remove();
+    absorbIntoCart(cart);
+  };
+  const anim = clone.animate(frames, {
+    duration, easing: 'cubic-bezier(.42,.08,.24,1)', fill: 'both',
+  });
+  anim.onfinish = land;
+  setTimeout(land, duration + 40);
+  return duration;
+}
 /* ChatGPT-card absorb + smoked-glass cart +1: a chip emerges
    from the Add button, floats up and is absorbed into the
-   header cart (badge pops with a green glow); on detail,
-   where the header shows Share, it rises from the buy bar. */
+   header cart (badge pops with a green glow). */
 function flyCartPlus(sourceBtn) {
   if (REDUCED_MOTION || !sourceBtn) return;
   const r = sourceBtn.getBoundingClientRect();
@@ -638,11 +726,7 @@ function flyCartPlus(sourceBtn) {
   ], { duration: 820, easing: 'cubic-bezier(.22,.9,.26,1)', fill: 'both' });
   const done = () => {
     chip.remove();
-    if (cart) {
-      cart.classList.remove('cart-absorb'); void cart.offsetWidth;
-      cart.classList.add('cart-absorb');
-      setTimeout(() => cart.classList.remove('cart-absorb'), 560);
-    }
+    absorbIntoCart(cart);
   };
   anim.onfinish = done; setTimeout(done, 820);
 }
@@ -1094,9 +1178,11 @@ function logoHtml() {
     '<span class="logo-name">' + esc(name) + '<span class="logo-dot">.</span></span></a>';
 }
 
-function cartBtnHtml() {
+function cartBtnHtml(extraClass) {
   const n = state.cart.length;
-  return '<a class="top-avatar top-cart" href="#/cart" aria-label="Cart">' + icon('cart', 22) +
+  return '<a class="top-avatar top-cart' + (extraClass ? ' ' + extraClass : '') +
+    '" href="#/cart" aria-label="Cart' +
+    (n ? ', ' + n + (n === 1 ? ' app' : ' apps') : '') + '">' + icon('cart', 22) +
     (n ? '<span class="top-cart-badge">' + n + '</span>' : '') + '</a>';
 }
 function profileBtnHtml() {
@@ -1133,7 +1219,8 @@ function headerHtml(backHref, opts) {
     (state.admin ? '<a class="admin-pill" href="#/admin">' + icon('shield', 16) + 'Admin</a>' : '') +
     (o.share
       ? '<button class="icon-btn circle-btn" id="detail-share" aria-label="Share app">' +
-        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg></button>'
+        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8.5 7.5M12 4l3.5 3.5"/><path d="M5 13v6a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6"/></svg></button>' +
+        cartBtnHtml('detail-cart')
       : cartBtnHtml() + profileBtnHtml()) +
     '</div></header>';
 }
@@ -2203,11 +2290,17 @@ function bindDetail(p) {
   paintPlan();
   const add = $('#detail-add'), buy = $('#detail-buy');
   if (add) add.onclick = () => {
-    playSfx('cart'); flyCartPlus(add);
+    playSfx('cart');
     addToCart(p.id, chosenPlan);
+    const flightMs = flyAppToCart(p, add);
     const done = morphButton(add, 'Added');
-    setTimeout(() => { done(true); toast('Added to cart'); }, REDUCED_MOTION ? 0 : 300);
-    setTimeout(render, REDUCED_MOTION ? 80 : 1050);
+    setTimeout(() => { done(true); toast('Added to cart'); },
+      REDUCED_MOTION ? 0 : Math.max(300, flightMs - 120));
+    /* v82 fix (Human): no full re-render after adding — it
+       replayed the hero rise fade and the big icon vanished
+       into empty space. The flying icon is only a clone; the
+       real hero icon stays put, and the badge is painted on
+       landing, so nothing else needs repainting. */
   };
   if (buy) buy.onclick = () => {
     flyCartPlus(buy);
