@@ -352,6 +352,89 @@ function morphButton(btn, doneLabel) {
     setTimeout(() => { btn.disabled = false; btn.classList.remove('btn-morphing', 'btn-morph-done'); btn.innerHTML = original; }, 950);
   };
 }
+
+/* v79 (Jan): one realistic metallic lock + key for both
+   Hold to Checkout and Place Order. Big glossy 3D-style
+   padlock (bevelled brass body, steel shackle, deep
+   keyhole) and a matching gold key whose tip enters the
+   exact centre of the keyhole, pauses, inserts, turns
+   90 degrees, and the shackle clicks open. */
+function realisticLockSvg(prefix, shackleClass) {
+  return '<svg class="lk-lock-svg" viewBox="0 0 64 76" width="46" height="55" aria-hidden="true">' +
+    '<defs>' +
+    '<linearGradient id="' + prefix + '-body" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#fff0b3"/><stop offset=".26" stop-color="#f7c948"/>' +
+    '<stop offset=".55" stop-color="#dd9417"/><stop offset=".8" stop-color="#9a5608"/>' +
+    '<stop offset="1" stop-color="#f2b33d"/></linearGradient>' +
+    '<linearGradient id="' + prefix + '-side" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#8a4d08"/><stop offset="1" stop-color="#4d2702"/></linearGradient>' +
+    '<linearGradient id="' + prefix + '-steel" x1="0" y1="0" x2="1" y2="0">' +
+    '<stop offset="0" stop-color="#f8fafc"/><stop offset=".28" stop-color="#cbd5e1"/>' +
+    '<stop offset=".52" stop-color="#64748b"/><stop offset=".74" stop-color="#e2e8f0"/>' +
+    '<stop offset="1" stop-color="#475569"/></linearGradient>' +
+    '<radialGradient id="' + prefix + '-hole" cx=".38" cy=".3" r=".85">' +
+    '<stop offset="0" stop-color="#4a2c07"/><stop offset=".62" stop-color="#170c02"/>' +
+    '<stop offset="1" stop-color="#000"/></radialGradient>' +
+    '<linearGradient id="' + prefix + '-esc" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#ffe9a8"/><stop offset=".5" stop-color="#c47c10"/>' +
+    '<stop offset="1" stop-color="#7c4305"/></linearGradient></defs>' +
+    '<ellipse cx="32" cy="71.5" rx="21" ry="3.4" fill="#000" opacity=".3"/>' +
+    '<g class="' + shackleClass + ' lk-shackle">' +
+    '<path d="M20 37 V24 a12 12 0 0 1 24 0 V37" fill="none" stroke="url(#' + prefix + '-steel)" stroke-width="8" stroke-linecap="round"/>' +
+    '<path d="M17.6 35 V24.5 a12.4 12.4 0 0 1 9-11.7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".7"/>' +
+    '<path d="M22.6 35 V25 a9.4 9.4 0 0 1 6.5-8.8" fill="none" stroke="#334155" stroke-width="1.3" stroke-linecap="round" opacity=".35"/>' +
+    '</g>' +
+    '<rect x="15.5" y="32" width="9" height="8" rx="2" fill="url(#' + prefix + '-steel)" stroke="#475569" stroke-width=".7"/>' +
+    '<rect x="39.5" y="32" width="9" height="8" rx="2" fill="url(#' + prefix + '-steel)" stroke="#475569" stroke-width=".7"/>' +
+    '<rect x="14" y="36" width="42" height="34" rx="9" fill="url(#' + prefix + '-side)"/>' +
+    '<rect x="11" y="33" width="42" height="34" rx="9" fill="url(#' + prefix + '-body)" stroke="#6e3f04" stroke-width="1"/>' +
+    '<rect x="11" y="33" width="42" height="10" rx="5" fill="#fff" opacity=".24"/>' +
+    '<polygon points="17,35 28,35 20,65 13.5,65" fill="#fff" opacity=".16"/>' +
+    '<rect x="14.5" y="36.5" width="35" height="27" rx="6.5" fill="none" stroke="#fff3c4" stroke-width="1" opacity=".55"/>' +
+    '<rect x="15.5" y="37.5" width="33" height="25" rx="6" fill="none" stroke="#7c4305" stroke-width=".8" opacity=".35"/>' +
+    '<path d="M19 40 V61 M24 40 V61 M40 40 V61 M45 40 V61" stroke="#7c4305" stroke-width=".8" opacity=".13"/>' +
+    '<path d="M20.2 40 V61 M41.2 40 V61" stroke="#fff" stroke-width=".7" opacity=".22"/>' +
+    '<circle cx="17" cy="39.5" r="1.8" fill="url(#' + prefix + '-esc)" stroke="#6e3f04" stroke-width=".6"/>' +
+    '<circle cx="47" cy="39.5" r="1.8" fill="url(#' + prefix + '-esc)" stroke="#6e3f04" stroke-width=".6"/>' +
+    '<circle cx="17" cy="61" r="1.8" fill="url(#' + prefix + '-esc)" stroke="#6e3f04" stroke-width=".6"/>' +
+    '<circle cx="47" cy="61" r="1.8" fill="url(#' + prefix + '-esc)" stroke="#6e3f04" stroke-width=".6"/>' +
+    '<circle cx="32" cy="49" r="8.2" fill="url(#' + prefix + '-esc)" stroke="#6e3f04" stroke-width=".9"/>' +
+    '<circle cx="32" cy="49" r="6.4" fill="none" stroke="#ffe9a8" stroke-width="1" opacity=".65"/>' +
+    '<path d="M26.8 44.8 a7.4 7.4 0 0 1 5-3.4" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>' +
+    '<circle cx="32" cy="47" r="3.8" fill="url(#' + prefix + '-hole)"/>' +
+    '<path d="M30.1 49.4 h3.8 l1.1 7.4 a3 3 0 0 1 -6 0 z" fill="#120800"/>' +
+    '<path d="M15 64.8 H49" stroke="#5f3203" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>' +
+    '</svg><span class="lk-glow" aria-hidden="true"></span><span class="lk-glint" aria-hidden="true"></span>';
+}
+function realisticKeySvg(prefix) {
+  return '<svg class="lk-key-svg" viewBox="0 0 84 36" width="76" height="33" aria-hidden="true">' +
+    '<defs><linearGradient id="' + prefix + '-brass" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#fff0b3"/><stop offset=".34" stop-color="#f6c453"/>' +
+    '<stop offset=".72" stop-color="#b96f0d"/><stop offset="1" stop-color="#7c4305"/></linearGradient>' +
+    '<linearGradient id="' + prefix + '-brassx" x1="0" y1="0" x2="1" y2="0">' +
+    '<stop offset="0" stop-color="#8a4d08"/><stop offset=".45" stop-color="#f7c948"/>' +
+    '<stop offset="1" stop-color="#9a5608"/></linearGradient></defs>' +
+    '<g class="lk-key-shaft">' +
+    '<g class="lk-key-teeth">' +
+    '<path d="M13 19 h6.5 v7.5 h-4.2 v-3.2 H13 z M24 19 h6.5 v9.5 h-4.2 v-4.2 H24 z" fill="url(#' + prefix + '-brass)" stroke="#6e3f04" stroke-width=".9" stroke-linejoin="round"/>' +
+    '<path d="M14.5 20.5 v4.5 M25.5 20.5 v6" stroke="#fff" stroke-width="1" opacity=".55" stroke-linecap="round"/>' +
+    '</g>' +
+    '<polygon points="8,14.8 2,18 8,21.2" fill="url(#' + prefix + '-brass)" stroke="#6e3f04" stroke-width=".9" stroke-linejoin="round"/>' +
+    '<rect x="7" y="14.8" width="43" height="6.4" rx="3.2" fill="url(#' + prefix + '-brass)" stroke="#6e3f04" stroke-width=".9"/>' +
+    '<rect x="10" y="15.7" width="37" height="1.4" rx=".7" fill="#fff" opacity=".8"/>' +
+    '<rect x="10" y="18.6" width="37" height="1" rx=".5" fill="#7c4305" opacity=".45"/>' +
+    '</g>' +
+    '<rect x="48" y="11.2" width="7.5" height="13.6" rx="2.6" fill="url(#' + prefix + '-brassx)" stroke="#6e3f04" stroke-width=".9"/>' +
+    '<path d="M50.6 12.4 V22.6 M53.2 12.4 V22.6" stroke="#6e3f04" stroke-width=".9" opacity=".45"/>' +
+    '<path d="M49.4 12.4 V22.6" stroke="#fff" stroke-width="1" opacity=".65"/>' +
+    '<g class="lk-key-bow">' +
+    '<circle cx="67" cy="18" r="11.5" fill="none" stroke="url(#' + prefix + '-brass)" stroke-width="6.5"/>' +
+    '<circle cx="67" cy="18" r="11.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="17 56" stroke-dashoffset="-6" opacity=".65" stroke-linecap="round"/>' +
+    '<circle cx="67" cy="18" r="8" fill="none" stroke="#6e3f04" stroke-width="1" opacity=".35"/>' +
+    '<circle cx="67" cy="18" r="14.6" fill="none" stroke="#6e3f04" stroke-width=".8" opacity=".3"/>' +
+    '</g></svg>';
+}
+
 /* v56 order button (Jan reference): click -> lock at left,
    key in middle, lock moves to middle and unlocks with the
    key, lock moves right, "Order Placed" rises. The unlock
@@ -379,38 +462,26 @@ function startOrderAnim(btn) {
   btn.classList.add('order-anim');
   btn.innerHTML =
     '<span class="oa-label">Place order</span>' +
-    '<span class="oa-lock" aria-hidden="true"><svg viewBox="0 0 48 56" width="30" height="35">' +
-      '<defs><linearGradient id="oa-gold" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#ffd968"/><stop offset=".55" stop-color="#f5a623"/>' +
-      '<stop offset="1" stop-color="#d9820b"/></linearGradient>' +
-      '<linearGradient id="oa-steel" x1="0" y1="0" x2="1" y2="0">' +
-      '<stop offset="0" stop-color="#e8ecf1"/><stop offset=".5" stop-color="#aeb8c4"/>' +
-      '<stop offset="1" stop-color="#eef1f5"/></linearGradient></defs>' +
-      '<path class="oa-shackle" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" ' +
-      'stroke="url(#oa-steel)" stroke-width="6" stroke-linecap="round"/>' +
-      '<rect x="7" y="25" width="34" height="27" rx="7" fill="url(#oa-gold)"/>' +
-      '<rect x="7" y="25" width="34" height="9" rx="4.5" fill="#fff" opacity=".28"/>' +
-      '<circle cx="24" cy="36" r="4.4" fill="#5b3a05"/>' +
-      '<rect x="22.2" y="36" width="3.6" height="8" rx="1.8" fill="#5b3a05"/>' +
-    '</svg></span>' +
-    '<span class="oa-key" aria-hidden="true"><svg viewBox="0 0 64 28" width="44" height="20">' +
-      '<circle cx="13" cy="14" r="8.5" fill="none" stroke="#ffd968" stroke-width="5"/>' +
-      '<path d="M20 14 H56 M46 14 v8 M55 14 v10" fill="none" stroke="#f5a623" ' +
-      'stroke-width="5" stroke-linecap="round"/></svg></span>' +
+    '<span class="oa-lock lk-lock" aria-hidden="true">' + realisticLockSvg('oa', 'oa-shackle') + '</span>' +
+    '<span class="oa-key lk-key" aria-hidden="true">' + realisticKeySvg('oa') + '</span>' +
     '<span class="oa-placed">' + icon('check', 19) + '<span>Order Placed</span></span>';
   const t0 = Date.now();
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const timers = [
-    setTimeout(() => btn.classList.add('oa-stage-2'), 480),
-    setTimeout(() => { btn.classList.add('oa-stage-3'); playSfx('unlock'); }, 1020),
+    setTimeout(() => btn.classList.add('oa-stage-2'), 420),
+    setTimeout(() => btn.classList.add('oa-stage-3'), 850),
+    setTimeout(() => btn.classList.add('oa-stage-4'), 1320),
+    setTimeout(() => btn.classList.add('oa-stage-5'), 1760),
+    setTimeout(() => btn.classList.add('oa-stage-6'), 2180),
+    setTimeout(() => playSfx('unlock'), 2360),
   ];
   return {
     succeed: async () => {
       const elapsed = Date.now() - t0;
-      if (elapsed < 1750) await wait(1750 - elapsed);
-      btn.classList.add('oa-stage-4');
+      if (elapsed < 2620) await wait(2620 - elapsed);
+      btn.classList.add('oa-stage-7');
       await wait(560);
-      btn.classList.add('oa-stage-5');
+      btn.classList.add('oa-stage-8');
       playSfx('success');
       btn.removeAttribute('aria-busy');
       await wait(720);
@@ -418,7 +489,7 @@ function startOrderAnim(btn) {
     fail: async () => {
       playSfx('error');
       timers.forEach(clearTimeout);
-      btn.classList.remove('order-anim', 'oa-stage-2', 'oa-stage-3', 'oa-stage-4', 'oa-stage-5');
+      btn.classList.remove('order-anim', 'oa-stage-2', 'oa-stage-3', 'oa-stage-4', 'oa-stage-5', 'oa-stage-6', 'oa-stage-7', 'oa-stage-8');
       btn.removeAttribute('aria-busy');
       btn.disabled = false;
       btn.innerHTML = original;
@@ -2076,24 +2147,9 @@ function holdCheckoutBtnHtml() {
   return '<button type="button" class="btn btn-block hold-checkout" id="hold-checkout" ' +
     'aria-label="Hold to proceed to checkout">' +
     '<span class="hc-fill" aria-hidden="true"></span>' +
-    '<span class="hc-lock" aria-hidden="true"><svg viewBox="0 0 48 56" width="30" height="35">' +
-      '<defs><linearGradient id="hc-gold" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#ffd968"/><stop offset=".55" stop-color="#f5a623"/>' +
-      '<stop offset="1" stop-color="#d9820b"/></linearGradient>' +
-      '<linearGradient id="hc-steel" x1="0" y1="0" x2="1" y2="0">' +
-      '<stop offset="0" stop-color="#e8ecf1"/><stop offset=".5" stop-color="#aeb8c4"/>' +
-      '<stop offset="1" stop-color="#eef1f5"/></linearGradient></defs>' +
-      '<path class="hc-shackle" d="M14 26 V17 a10 10 0 0 1 20 0 V26" fill="none" ' +
-      'stroke="url(#hc-steel)" stroke-width="6" stroke-linecap="round"/>' +
-      '<rect x="7" y="25" width="34" height="27" rx="7" fill="url(#hc-gold)"/>' +
-      '<rect x="7" y="25" width="34" height="9" rx="4.5" fill="#fff" opacity=".28"/>' +
-      '<circle cx="24" cy="36" r="4.4" fill="#5b3a05"/>' +
-      '<rect x="22.2" y="36" width="3.6" height="8" rx="1.8" fill="#5b3a05"/>' +
-    '</svg><span class="hc-badge" aria-hidden="true">0</span></span>' +
-    '<span class="hc-key" aria-hidden="true"><svg viewBox="0 0 64 28" width="52" height="23">' +
-      '<circle cx="13" cy="14" r="8.5" fill="none" stroke="#ffd968" stroke-width="5"/>' +
-      '<path d="M20 14 H56 M46 14 v8 M55 14 v10" fill="none" stroke="#f5a623" ' +
-      'stroke-width="5" stroke-linecap="round"/></svg></span>' +
+    '<span class="hc-lock lk-lock" aria-hidden="true">' + realisticLockSvg('hc', 'hc-shackle') +
+    '<span class="hc-badge" aria-hidden="true">0</span></span>' +
+    '<span class="hc-key lk-key" aria-hidden="true">' + realisticKeySvg('hc') + '</span>' +
     '<span class="hc-label">Hold to Checkout</span>' +
     '<span class="hc-done">' + icon('check', 19) + '<span>Unlocked</span></span>' +
     '</button>';
@@ -2104,8 +2160,10 @@ function bindHoldCheckout() {
   const fill = $('.hc-fill', btn), lock = $('.hc-lock', btn),
     key = $('.hc-key', btn), label = $('.hc-label', btn),
     done = $('.hc-done', btn), badge = $('.hc-badge', btn),
-    shackle = $('.hc-shackle', btn);
-  const HOLD_MS = REDUCED_MOTION ? 700 : 2350;
+    shackle = $('.hc-shackle', btn), shaft = $('.lk-key-shaft', btn),
+    bow = $('.lk-key-bow', btn), teeth = $('.lk-key-teeth', btn),
+    glint = $('.lk-glint', btn), glow = $('.lk-glow', btn);
+  const HOLD_MS = REDUCED_MOTION ? 700 : 2800;
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const seg = (p, a, b) => clamp01((p - a) / (b - a));
   const eio = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -2115,9 +2173,9 @@ function bindHoldCheckout() {
 
   function makeClones() {
     const br = btn.getBoundingClientRect();
-    const tx = br.left + 38, ty = br.top + br.height / 2;
+    const tx = br.left + 42, ty = br.top + br.height / 2;
     const thumbs = $$('.cart-thumb');
-    const gap = thumbs.length > 1 ? Math.min(.075, .3 / (thumbs.length - 1)) : 0;
+    const gap = thumbs.length > 1 ? Math.min(.06, .22 / (thumbs.length - 1)) : 0;
     clones = thumbs.map((th, i) => {
       const r = th.getBoundingClientRect();
       const el = document.createElement('div');
@@ -2128,7 +2186,7 @@ function bindHoldCheckout() {
       document.body.appendChild(el);
       th.classList.add('hc-source');
       return { el, th, sx: r.left + r.width / 2, sy: r.top + r.height / 2,
-        w: r.width, h: r.height, tx, ty, start: i * gap, dur: .36 };
+        w: r.width, h: r.height, tx, ty, start: i * gap, dur: .3 };
     });
   }
   function dropClones() {
@@ -2141,21 +2199,51 @@ function bindHoldCheckout() {
     const lo = seg(p, 0, .09);
     label.style.opacity = String(1 - lo);
     label.style.transform = 'translateY(' + (lo * 8) + 'px)';
-    /* key waits in the middle, fades in as holding starts */
-    const ka = REDUCED_MOTION ? seg(p, .4, .55) : eo(seg(p, .06, .2));
-    const turn = eio(seg(p, .7, .85));
-    key.style.opacity = String(ka * (1 - seg(p, .88, .97)));
-    key.style.transform = 'translate(calc(-50% + ' + (turn * -14) + 'px),-50%) scale(' +
-      (0.72 + ka * 0.28) + ') rotate(' + (turn * 38 - (1 - ka) * 14) + 'deg)';
-    /* lock: left -> middle (to the key) -> right, unlocked */
-    const toMid = eio(seg(p, .48, .68)), toRight = eio(seg(p, .86, 1));
-    const x = 38 + (w / 2 - 38) * toMid + (w - 38 - w / 2) * toRight;
+    /* v79 sequence: items land in the lock, the lock moves
+       right, the key comes in from the right and its tip
+       meets the exact centre of the keyhole, pauses, then
+       inserts (shaft shortens, teeth vanish inside), turns
+       90 degrees, and the shackle clicks open with a soft
+       green glow. Every value is a function of p, so
+       releasing early rewinds the whole sequence. */
+    const backOut = (t) => { const u = t - 1; return 1 + 2.2 * u * u * u + 1.2 * u * u; };
+    const toMid = REDUCED_MOTION ? eio(seg(p, .3, .55)) : eio(seg(p, .34, .5));
+    const toRight = REDUCED_MOTION ? eio(seg(p, .85, 1)) : eio(seg(p, .9, 1));
+    const lockMid = w / 2 - 18;
+    const x = 42 + (lockMid - 42) * toMid + (w - 46 - lockMid) * toRight;
+    const approach = REDUCED_MOTION ? 1 : eio(seg(p, .42, .58));
+    const insert = REDUCED_MOTION ? seg(p, .55, .7) : eio(seg(p, .64, .74));
+    const turn = REDUCED_MOTION ? seg(p, .7, .85) : eio(seg(p, .74, .86));
+    const pop = REDUCED_MOTION ? seg(p, .85, .95) : clamp01(backOut(seg(p, .85, .93)));
+    const withdraw = REDUCED_MOTION ? seg(p, .9, 1) : eio(seg(p, .92, .99));
+    const ka = REDUCED_MOTION ? seg(p, .35, .5) : eo(seg(p, .4, .52));
+    const keyOff = 86 - 48 * approach - 25.6 * insert + 58 * withdraw;
+    key.style.left = (lockMid + keyOff) + 'px';
+    key.style.opacity = String(ka * (1 - seg(p, .92, .97)));
+    key.style.transform = 'translate(-50%,calc(-50% + ' + (8 - withdraw * 7) +
+      'px)) scale(' + (0.86 + ka * 0.14) + ') rotate(' +
+      (-9 * (1 - approach) - 3 * turn + 9 * withdraw) + 'deg)';
+    shaft.style.transform = 'scaleX(' + (1 - .42 * insert + .42 * withdraw) + ')';
+    teeth.style.opacity = String(Math.max(1 - seg(insert, .15, .8), withdraw));
+    bow.style.transform = 'scaleY(' + (1 - .84 * turn + .84 * withdraw) + ')';
+    const strain = turn * (1 - clamp01(pop));
+    const recoil = Math.sin(clamp01(seg(p, .85, .95)) * Math.PI) * 1.6;
     lock.style.left = x + 'px';
-    shackle.style.transform = 'rotate(' + (-38 * eio(seg(p, .74, .86))) + 'deg)';
-    const dn = seg(p, .9, 1);
+    lock.style.transform = 'translate(-50%,calc(-50% + ' + recoil +
+      'px)) rotate(' + (-1.4 * strain) + 'deg)';
+    shackle.style.transform = 'translateY(' + (-3.5 * pop) +
+      'px) rotate(' + (2 * strain - 43 * pop) + 'deg)';
+    const glowP = Math.sin(clamp01(seg(p, .84, .99)) * Math.PI);
+    glow.style.opacity = String(glowP * .85);
+    glow.style.transform = 'translate(-50%,-50%) scale(' + (.55 + glowP * .75) + ')';
+    const glintP = Math.sin(clamp01(seg(p, .85, .96)) * Math.PI);
+    glint.style.opacity = String(glintP * .8);
+    glint.style.transform = 'translate(-50%,-50%) scale(' + (.4 + glintP * .9) +
+      ') rotate(' + (glintP * 35) + 'deg)';
+    const dn = seg(p, .96, 1);
     done.style.opacity = String(dn);
     done.style.transform = 'translateY(' + ((1 - dn) * 12) + 'px)';
-    badge.style.opacity = landed > 0 && p < .8 ? '1' : '0';
+    badge.style.opacity = landed > 0 && p < .58 ? '1' : '0';
     /* cart icons fly in an arc into the lock */
     let nowLanded = 0;
     clones.forEach((c) => {
@@ -2180,7 +2268,7 @@ function bindHoldCheckout() {
         lock.classList.add('hc-pop');
       }
     }
-    if (dir > 0 && !unlocked && p >= .85) { unlocked = true; playSfx('unlock'); }
+    if (dir > 0 && !unlocked && p >= .87) { unlocked = true; playSfx('unlock'); }
     if (p < .8) unlocked = false;
   }
   function frame(now) {

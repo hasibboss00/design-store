@@ -4042,6 +4042,23 @@ body.load-anim .unlock-underline{animation-delay:2.05s}
 @media(max-width:380px){
   .bottom-nav.nav-expanded{left:8px;right:8px}}
 
+
+/* v79 (Jan): realistic metallic lock + key, shared by
+   Hold to Checkout and Place Order. Key tip meets the
+   keyhole centre, pauses, inserts, turns 90 degrees;
+   shackle clicks open with a soft green glow. */
+.lk-lock,.lk-key{filter:drop-shadow(0 6px 10px rgba(0,0,0,.42))}
+.lk-lock-svg,.lk-key-svg{display:block;overflow:visible}
+.lk-shackle{transform-box:view-box;transform-origin:44px 37px}
+.lk-key-shaft{transform-box:view-box;transform-origin:51.5px 18px}
+.lk-key-bow{transform-box:view-box;transform-origin:67px 18px}
+.lk-glow{position:absolute;left:50%;top:58%;width:74px;height:74px;border-radius:50%;
+  pointer-events:none;opacity:0;z-index:-1;
+  background:radial-gradient(circle,rgba(74,222,128,.75) 0%,rgba(34,197,94,.34) 42%,rgba(34,197,94,0) 70%)}
+.lk-glint{position:absolute;left:50%;top:64%;width:16px;height:16px;pointer-events:none;
+  opacity:0;background:radial-gradient(circle,#ecfdf5 0%,#4ade80 34%,rgba(74,222,128,0) 72%);
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+
 /* v56 (Jan reference: order button lock + key): black pill,
    click -> gold lock at left, key in middle, lock slides to
    middle and unlocks with the key (shackle opens, key turns),
@@ -4056,31 +4073,48 @@ body.load-anim .unlock-underline{animation-delay:2.05s}
   justify-content:center;font-weight:800;opacity:1;transform:translateY(0);
   transition:opacity .3s ease,transform .3s ease;pointer-events:none}
 .place-order.order-anim .oa-label{opacity:0;transform:translateY(6px)}
-.oa-lock{position:absolute;top:50%;left:34px;z-index:2;line-height:0;
+.oa-lock{position:absolute;top:50%;left:42px;z-index:3;line-height:0;
   transform:translate(-50%,-50%) scale(.6);opacity:0;
   transition:left .55s cubic-bezier(.22,.61,.21,1),transform .45s cubic-bezier(.22,.61,.21,1),opacity .3s ease}
 .place-order.order-anim .oa-lock{opacity:1;transform:translate(-50%,-50%) scale(1)}
-.oa-shackle{transform-origin:34px 26px;transition:transform .45s cubic-bezier(.22,.61,.21,1)}
-.oa-key{position:absolute;top:50%;left:50%;z-index:1;line-height:0;
-  transform:translate(-118%,-50%) scale(.7) rotate(-14deg);opacity:0;
+.oa-shackle{transition:transform .5s cubic-bezier(.18,1.35,.32,1) .16s}
+.oa-key{position:absolute;top:calc(50% + 8px);left:50%;z-index:4;line-height:0;
+  transform:translate(calc(-50% + 68px),-50%) scale(.86) rotate(-9deg);opacity:0;
   transition:transform .5s cubic-bezier(.22,.61,.21,1),opacity .3s ease}
-.place-order.oa-stage-2 .oa-key{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0deg)}
-.place-order.oa-stage-3 .oa-lock{left:50%}
-.place-order.oa-stage-3 .oa-key{transform:translate(-16%,-50%) scale(.92) rotate(38deg)}
-.place-order.oa-stage-3 .oa-shackle{transform:rotate(-38deg)}
-.place-order.oa-stage-4 .oa-lock{left:calc(100% - 34px)}
-.place-order.oa-stage-4 .oa-key{opacity:0;transform:translate(30%,-50%) scale(.8) rotate(38deg)}
+.oa-key .lk-key-shaft,.oa-key .lk-key-bow{transition:transform .48s cubic-bezier(.22,.61,.21,1)}
+.oa-key .lk-key-teeth{transition:opacity .3s ease}
+.place-order.oa-stage-2 .oa-key{opacity:1;transform:translate(calc(-50% + 68px),-50%) scale(1) rotate(-4deg)}
+.place-order.oa-stage-3 .oa-lock{left:calc(50% - 18px)}
+.place-order.oa-stage-4 .oa-key{transform:translate(calc(-50% + 20px),-50%) scale(1) rotate(0deg)}
+.place-order.oa-stage-5 .oa-key{transform:translate(calc(-50% - 5.6px),-50%) scale(1) rotate(0deg)}
+.place-order.oa-stage-5 .lk-key-shaft{transform:scaleX(.58)}
+.place-order.oa-stage-5 .lk-key-teeth{opacity:0}
+.place-order.oa-stage-6 .oa-key{transform:translate(calc(-50% - 5.6px),-50%) scale(1) rotate(-3deg)}
+.place-order.oa-stage-6 .lk-key-bow{transform:scaleY(.16)}
+.place-order.oa-stage-6 .oa-shackle{transform:translateY(-3.5px) rotate(-43deg)}
+.place-order.oa-stage-6 .lk-glow{opacity:.85;transform:translate(-50%,-50%) scale(1.25);
+  transition:opacity .45s ease,transform .45s ease}
+.place-order.oa-stage-6 .lk-glint{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(35deg);
+  transition:opacity .4s ease .16s,transform .4s ease .16s}
+.place-order.oa-stage-6 .oa-lock{animation:oaRecoil .5s cubic-bezier(.22,.61,.21,1) .16s}
+@keyframes oaRecoil{35%{transform:translate(-50%,calc(-50% + 1.6px)) rotate(-1.2deg)}}
+.place-order.oa-stage-7 .oa-lock{left:calc(100% - 46px)}
+.place-order.oa-stage-7 .oa-key{opacity:0;transform:translate(calc(-50% + 28px),calc(-50% - 7px)) scale(.94) rotate(9deg)}
+.place-order.oa-stage-7 .lk-key-shaft{transform:scaleX(1)}
+.place-order.oa-stage-7 .lk-key-teeth{opacity:1}
+.place-order.oa-stage-7 .lk-key-bow{transform:scaleY(1)}
+.place-order.oa-stage-7 .lk-glow,.place-order.oa-stage-7 .lk-glint{opacity:0}
 .oa-placed{position:absolute;inset:0;display:flex;align-items:center;
   justify-content:center;gap:8px;font-weight:800;color:#fff;
   opacity:0;transform:translateY(14px);pointer-events:none;
   transition:opacity .4s ease,transform .45s cubic-bezier(.22,.61,.21,1)}
-.place-order.oa-stage-5{background:#064e3b!important}
-.place-order.oa-stage-5 .oa-placed{opacity:1;transform:translateY(0)}
-.place-order.oa-stage-5 .oa-lock{opacity:0;transform:translate(-50%,-50%) scale(.8)}
+.place-order.oa-stage-8{background:#064e3b!important}
+.place-order.oa-stage-8 .oa-placed{opacity:1;transform:translateY(0)}
+.place-order.oa-stage-8 .oa-lock{opacity:0;transform:translate(-50%,-50%) scale(.8)}
 @media(prefers-reduced-motion:reduce){
-  .oa-lock,.oa-key,.oa-placed,.oa-label,.oa-shackle{transition:none!important}}
+  .oa-lock,.oa-key,.oa-placed,.oa-label,.oa-shackle,.oa-key .lk-key-shaft,.oa-key .lk-key-bow{transition:none!important}.place-order.oa-stage-6 .oa-lock{animation:none!important}}
 #pay-now.order-anim{opacity:1!important;background:#111!important;color:#fff!important}
-#pay-now.oa-stage-5{background:#064e3b!important}
+#pay-now.oa-stage-8{background:#064e3b!important}
 .place-order .oa-placed span{flex:none}
 
 /* v57 (Human NOT PASS v56): checkout steps readable.
@@ -4770,12 +4804,12 @@ html:has(.home-wrap){scroll-snap-type:none}
    lock slides to the key, key turns, shackle opens, lock
    slides right unlocked. Release early rewinds it all. */
 .hold-checkout{position:relative;overflow:hidden;border:0;cursor:pointer;
-  min-height:62px;border-radius:999px;background:#111;color:#fff;
+  min-height:68px;border-radius:999px;background:#111;color:#fff;
   font:inherit;font-weight:900;font-size:16px;width:100%;
   touch-action:none;user-select:none;-webkit-user-select:none;
   -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
   box-shadow:0 14px 28px rgba(17,17,17,.20)}
-.summary-box .hold-checkout{min-height:62px;border-radius:999px}
+.summary-box .hold-checkout{min-height:68px;border-radius:999px}
 .hold-checkout:focus-visible{outline:3px solid rgba(21,127,73,.55);outline-offset:3px}
 .hold-checkout.hc-done-state{background:#064e3b}
 .hc-fill{position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -4783,19 +4817,16 @@ html:has(.home-wrap){scroll-snap-type:none}
   transform:scaleX(0);transform-origin:left center}
 .hc-label{position:absolute;inset:0;display:flex;align-items:center;
   justify-content:center;pointer-events:none;letter-spacing:.01em}
-.hc-lock{position:absolute;top:50%;left:38px;z-index:3;line-height:0;
-  transform:translate(-50%,-50%);pointer-events:none;
-  filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.hc-lock{position:absolute;top:50%;left:42px;z-index:3;line-height:0;
+  transform:translate(-50%,-50%);pointer-events:none}
 .hc-lock.hc-pop{animation:hcPop .34s cubic-bezier(.22,.9,.26,1)}
 @keyframes hcPop{35%{transform:translate(-50%,-50%) scale(1.22)}}
-.hc-shackle{transform-origin:34px 26px}
-.hc-badge{position:absolute;top:-7px;right:-9px;min-width:20px;height:20px;
+.hc-badge{position:absolute;top:-6px;right:-21px;min-width:20px;height:20px;z-index:4;
   padding:0 5px;border-radius:999px;background:#1d9d5c;color:#fff;
   font-size:11.5px;font-weight:900;line-height:20px;text-align:center;
   opacity:0;transition:opacity .2s ease;box-shadow:0 3px 8px rgba(0,0,0,.3)}
-.hc-key{position:absolute;top:50%;left:50%;z-index:2;line-height:0;opacity:0;
-  transform:translate(-50%,-50%);pointer-events:none;
-  filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.hc-key{position:absolute;top:50%;left:50%;z-index:4;line-height:0;opacity:0;
+  transform:translate(-50%,-50%);pointer-events:none}
 .hc-done{position:absolute;inset:0;display:flex;align-items:center;
   justify-content:center;gap:8px;opacity:0;pointer-events:none;color:#fff}
 .hc-fly{position:fixed;z-index:999;border-radius:16px;overflow:hidden;
