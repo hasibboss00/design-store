@@ -844,3 +844,41 @@ a literal reading of a rule.
   dark-era grey on white); page cannot widen sideways
   during slide animations.
   Assets v83.
+
+## v84 (2027-01-01, Jan: admin data must never be removed by updates)
+- Owner data (Drive links, bKash/Nagad/Rocket numbers, prices,
+  stock, orders, settings) is never deleted/reset by an
+  update; only Jan deleting it himself removes it. Seed is
+  only for completely empty data; migrations touch only
+  untouched seed/sample data (v80 price reset can no longer
+  run over owner data).
+- Empty remote DB (Supabase/Postgres) first imports the
+  existing local JSON state instead of seeding. If the
+  remote DB fails to load, remote saves are blocked for that
+  process and /health reports degraded — fallback/seed can
+  never overwrite real remote data. An unreadable local
+  data file is never overwritten.
+- Admin Settings -> Backup: Download Backup (full state
+  JSON, admin-only) and Restore from file with confirm;
+  an invalid file changes nothing.
+- Live is still JSON mode (ephemeral) until Supabase/Neon
+  env is set. Safe switch order: backup live data FIRST,
+  set env + deploy, restore the backup in admin, verify
+  counts, redeploy once more and verify data survives.
+  Assets v84.
+- Direct download: a stored Drive FILE link is served (only
+  after payment confirmation) as a one-click
+  drive.usercontent.google.com/download?id=...&export=download
+  &confirm=t URL derived at serve time — the stored link is
+  never changed, confirm=t skips Google's large-file scan
+  page where APK downloads stalled. Button reads
+  "Download App". Folder/other links keep "Open Drive
+  Access". Before confirmation neither link nor file ID
+  appears in any customer response.
+- Admin new-order alerts: entering admin asks once per
+  browser session for notification permission (Allow /
+  Not now). While admin is open, /api/admin/notifications
+  is polled every 10s; a new order updates the Orders
+  badge instantly, shows a popup list (View Orders /
+  Later), plays the select SFX, and fires a browser
+  Notification when permission was granted.

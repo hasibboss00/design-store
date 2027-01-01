@@ -4966,3 +4966,20 @@ html:has(.home-wrap){scroll-snap-type:none}
 .includes li{color:#3d3d38}
 .includes li svg{color:var(--green)}
 html,body{overflow-x:clip}
+
+/* v84 (Jan): admin Backup & Restore — data must never be
+   lost on update. Three settings tabs fit one row at 390px. */
+.admin-main .tabs{grid-template-columns:repeat(3,1fr)}
+.backup-box h2{margin:4px 0 8px;font-size:20px;color:#111}
+.backup-box p{color:var(--muted);font-weight:600;line-height:1.55;margin:0 0 16px}
+.backup-btn{display:flex;align-items:center;justify-content:center;gap:9px;
+  min-height:52px;padding:15px;text-decoration:none}
+.backup-btn[disabled]{opacity:.45;pointer-events:none}
+.backup-box .backup-note{margin:14px 0 0;font-size:13.5px}
+
+/* v84 admin new-order notification popup list */
+.notify-list{display:grid;gap:8px;margin-top:12px}
+.notify-row{display:flex;align-items:center;gap:10px;background:#f4f7f4;border:1px solid #e2eae2;border-radius:12px;padding:11px 13px;text-align:left}
+.notify-row b{color:#111;font-size:14px;white-space:nowrap}
+.notify-row span{color:var(--muted);font-weight:600;font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.notify-row strong{color:#157f49;font-size:14px;white-space:nowrap}

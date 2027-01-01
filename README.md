@@ -54,6 +54,14 @@ By default data is a JSON file (`data/db.json`). Render's free
 filesystem is **ephemeral**: data can reset to seed samples on
 redeploy. Before real orders, connect ONE free database:
 
+> **Safe switch order (v84):** 1) Admin → Settings → Backup →
+> Download Backup and keep the file. 2) Set the database env
+> below and deploy. 3) Admin → Settings → Backup → Restore
+> that file. 4) Check apps/Drive links/payment numbers/orders.
+> 5) Redeploy once more and check everything is still there.
+> Never deploy first and back up later — the live JSON can
+> reset on deploy.
+
 ### Option A — Supabase (recommended, free)
 
 1. Create a free project at https://supabase.com (no card needed).
@@ -75,7 +83,8 @@ alter table public.app_store_state enable row level security;
 4. In Render **Environment**, add:
    - `SUPABASE_URL` = the Project URL
    - `SUPABASE_SERVICE_KEY` = the service_role key
-5. Redeploy. Check `/health` — `database.mode` should say `supabase`.
+5. Deploy v84, restore the backup in Admin → Settings → Backup,
+   then check `/health` — `database.mode` should say `supabase`.
    Products, orders and settings now survive redeploys.
 
 ### Option B — Neon Postgres (free)
@@ -83,11 +92,13 @@ alter table public.app_store_state enable row level security;
 1. Create a free project at https://neon.tech and copy its
    connection string.
 2. In Render **Environment**, add `DATABASE_URL` = that string.
-3. Redeploy and check `/health` — `database.mode` should say
+3. Deploy v84, restore the backup in Admin → Settings → Backup,
+   then check `/health` — `database.mode` should say
    `postgres`. The `app_store_state` table is created automatically.
 
 If the database is unreachable the store keeps running from the local
-JSON copy and `/health` reports `database.ok: false`.
+JSON copy, `/health` reports `database.ok: false`, and remote saves
+are blocked so the fallback can never overwrite the real data.
 
 ## Free services (Admin → Settings → Free services)
 

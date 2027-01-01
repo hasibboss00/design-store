@@ -25,6 +25,7 @@ const ICONS = {
   'chevron-left': '<path d="m15 18-6-6 6-6"/>',
   copy: '<rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
   download: '<path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  upload: '<path d="M12 15V3m0 0 4.5 4.5M12 3 7.5 7.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
   package: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
   settings: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/>',
   users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
@@ -36,6 +37,7 @@ const ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   'message-circle': '<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/>',
   instagram: '<rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   'external-link': '<path d="M15 3h6v6M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
   'more-vertical': '<circle cx="12" cy="5" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.7" fill="currentColor" stroke="none"/>',
@@ -2794,8 +2796,9 @@ function orderCardHtml(o) {
     ).join('') + '</div>';
   if (o.status === 'confirmed') {
     html += '<p class="term-label granted">[ ACCESS GRANTED ]</p>' + o.items.filter((it) => it.driveLink).map((it) =>
-      '<a class="btn drive-btn" href="' + esc(it.driveLink) + '" target="_blank" rel="noopener">' +
-      icon('download', 19) + 'Open Drive Access' + (o.items.length > 1 ? ' — ' + esc(displayName(it.name)) : '') + '</a>'
+      '<a class="btn drive-btn" href="' + esc(it.downloadUrl || it.driveLink) + '" target="_blank" rel="noopener">' +
+      icon('download', 19) + (it.directDownload ? 'Download App' : 'Open Drive Access') +
+      (o.items.length > 1 ? ' — ' + esc(displayName(it.name)) : '') + '</a>'
     ).join('');
   } else if (o.status === 'pending') {
     html += '<p style="color:var(--muted);font-weight:600;font-size:13.5px;margin:13px 0 0">Drive access will appear here after payment confirmation.</p>';
@@ -2996,6 +2999,7 @@ function bindAdminShell() {
     e.preventDefault();
     await api('/api/admin/logout', { method: 'POST' });
     state.admin = false; state.adminData = null;
+    clearInterval(adminNotify.timer); adminNotify.started = false; adminNotify.fresh = [];
     toast('Logged out');
     location.hash = '#/';
   };
@@ -3181,7 +3185,7 @@ function bindAdminProducts() {
 function adminSettingsHtml() {
   const s = state.adminData.settings;
   const tab = state.settingsTab;
-  const tabs = [['general', 'General'], ['payment', 'Payment']];
+  const tabs = [['general', 'General'], ['payment', 'Payment'], ['backup', 'Backup']];
   let body = '';
   if (tab === 'general') {
     body = '<div class="field"><label>Store Name</label><input id="set-storeName" value="' + esc(s.storeName) + '"></div>' +
@@ -3197,15 +3201,70 @@ function adminSettingsHtml() {
       '<div class="field"><label>Nagad Number (Send Money)</label><input id="set-nagad" value="' + esc(s.nagad) + '" placeholder="01XXXXXXXXX"></div>' +
       '<div class="field"><label>Rocket Number (Send Money)</label><input id="set-rocket" value="' + esc(s.rocket) + '" placeholder="01XXXXXXXXX"></div>';
   }
+  const tabsHtml = '<div class="tabs">' + tabs.map(([key, label]) =>
+    '<button class="tab' + (tab === key ? ' active' : '') + '" data-settings-tab="' + key + '">' + label + '</button>').join('') + '</div>';
+  if (tab === 'backup') {
+    const backupHtml = '<h1>Settings</h1><p class="sub">Manage your store settings</p>' +
+      '<div class="panel">' + tabsHtml +
+      '<div class="backup-box"><h2>Backup &amp; Restore</h2>' +
+      '<p>Download one file with all apps, Drive links, payment numbers, orders and settings. Keep it safe — it contains your Drive links.</p>' +
+      '<a class="btn btn-primary btn-block backup-btn" id="backup-download" href="/api/admin/backup" download>' +
+      icon('download', 19) + 'Download Backup</a>' +
+      '<div class="field" style="margin-top:22px"><label>Restore from backup file</label>' +
+      '<input id="restore-file" type="file" accept="application/json,.json"></div>' +
+      '<div id="restore-error"></div>' +
+      '<button class="btn btn-ghost btn-block backup-btn" id="restore-btn" disabled>' +
+      icon('upload', 19) + 'Restore Backup</button>' +
+      '<p class="backup-note">Restore replaces the current store data with the file. A wrong file changes nothing.</p>' +
+      '</div></div>';
+    return adminShellHtml(backupHtml);
+  }
   const html = '<h1>Settings</h1><p class="sub">Manage your store settings</p>' +
-    '<div class="panel"><div class="tabs">' + tabs.map(([key, label]) =>
-      '<button class="tab' + (tab === key ? ' active' : '') + '" data-settings-tab="' + key + '">' + label + '</button>').join('') + '</div>' +
+    '<div class="panel">' + tabsHtml +
     '<form id="settings-form"><div id="settings-error"></div>' + body +
     '<button class="btn btn-primary btn-block" id="settings-save" style="margin-top:18px;padding:15px">Save Changes</button></form></div>';
   return adminShellHtml(html);
 }
 function bindAdminSettings() {
   $$('[data-settings-tab]').forEach((b) => b.onclick = () => { state.settingsTab = b.getAttribute('data-settings-tab'); render(); });
+  const restoreFile = $('#restore-file');
+  if (restoreFile) {
+    let restorePayload = null;
+    restoreFile.onchange = () => {
+      const file = restoreFile.files[0];
+      const btn = $('#restore-btn');
+      restorePayload = null; btn.disabled = true;
+      $('#restore-error').innerHTML = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          restorePayload = JSON.parse(reader.result);
+          btn.disabled = false;
+          toast('Backup file ready');
+        } catch (e) {
+          $('#restore-error').innerHTML = '<div class="error-box">This is not a valid backup file. Nothing was changed.</div>';
+        }
+      };
+      reader.readAsText(file);
+    };
+    $('#restore-btn').onclick = () => {
+      if (!restorePayload) return;
+      confirmModal('Restore backup?',
+        'Current apps, orders, payment numbers and settings will be replaced with this backup file.',
+        'Restore', async () => {
+          try {
+            const data = await api('/api/admin/restore', { method: 'POST', body: restorePayload });
+            toast('Backup restored — ' + data.products + ' apps, ' + data.orders + ' orders');
+            await loadAdminData();
+            render();
+          } catch (err) {
+            $('#restore-error').innerHTML = '<div class="error-box">' + esc(err.message) + ' Nothing was changed.</div>';
+          }
+        });
+    };
+    return;
+  }
   $('#settings-form').onsubmit = async (e) => {
     e.preventDefault();
     const btn = $('#settings-save');
@@ -3228,6 +3287,105 @@ function bindAdminSettings() {
     }
   };
 }
+
+/* ---------- v84 admin new-order notifications ----------
+   While the admin panel is open we poll a lightweight endpoint
+   every 10 seconds. A new order updates the Orders badge at
+   once, shows a popup list, plays the select SFX, and — when
+   the owner allowed it — fires a browser Notification. On
+   entering admin we ask for notification permission once per
+   browser session (Allow / Not now). */
+const adminNotify = { timer: null, since: 0, known: new Set(), fresh: [], started: false };
+function adminNotifyPermissionPrompt() {
+  if (!('Notification' in window) || Notification.permission !== 'default') return;
+  try { if (sessionStorage.getItem('ds_notify_prompted')) return; } catch (e) {}
+  setTimeout(() => {
+    if (!state.admin || state.route.name !== 'admin') return;
+    if ($('#modal-root').innerHTML) return;
+    openModal('<h3>' + icon('bell', 20) + ' New Order Alerts</h3>' +
+      '<p>Allow notifications so a new order alerts you instantly, even when this tab is in the background.</p>' +
+      '<div style="display:flex;gap:10px;margin-top:18px">' +
+      '<button class="btn btn-ghost" style="flex:1" id="notify-later">Not now</button>' +
+      '<button class="btn btn-primary" style="flex:1" id="notify-allow">Allow</button></div>');
+    const mark = () => { try { sessionStorage.setItem('ds_notify_prompted', '1'); } catch (e) {} };
+    $('#notify-later').onclick = () => { mark(); closeModal(); };
+    $('#notify-allow').onclick = async () => {
+      mark(); closeModal();
+      try {
+        const result = await Notification.requestPermission();
+        toast(result === 'granted' ? 'Order alerts on' : 'Order alerts stay in this panel');
+      } catch (e) { /* permission API unavailable — in-panel popup still works */ }
+    };
+  }, 700);
+}
+function adminNotifyBadge(pending) {
+  if (state.adminData) state.adminData.stats.pendingOrders = pending;
+  const link = $('[data-admin-view="orders"]');
+  if (!link) return;
+  let badge = $('.admin-badge', link);
+  if (pending > 0) {
+    if (!badge) { badge = document.createElement('span'); badge.className = 'admin-badge'; link.appendChild(badge); }
+    badge.textContent = pending;
+  } else if (badge) badge.remove();
+}
+function adminNotifyPopup() {
+  if (!adminNotify.fresh.length) return;
+  const list = adminNotify.fresh.slice(0, 5).map((o) =>
+    '<div class="notify-row"><b>' + esc(o.code) + '</b><span>' +
+    esc(o.items.map(displayName).join(', ')) + ' • ' + esc(o.customerName) + '</span>' +
+    '<strong>' + taka(o.total) + '</strong></div>').join('');
+  openModal('<h3>' + icon('bell', 20) + ' New Order' + (adminNotify.fresh.length > 1 ? 's (' + adminNotify.fresh.length + ')' : '') + '</h3>' +
+    '<div class="notify-list">' + list + '</div>' +
+    '<div style="display:flex;gap:10px;margin-top:18px">' +
+    '<button class="btn btn-ghost" style="flex:1" id="notify-dismiss">Later</button>' +
+    '<button class="btn btn-primary" style="flex:1" id="notify-view">View Orders</button></div>');
+  $('#notify-dismiss').onclick = closeModal;
+  $('#notify-view').onclick = async () => {
+    adminNotify.fresh = [];
+    closeModal();
+    state.adminView = 'orders';
+    await loadAdminData();
+    render();
+  };
+}
+async function adminNotifyPoll() {
+  if (!state.admin || state.route.name !== 'admin') return;
+  let data;
+  try { data = await api('/api/admin/notifications?since=' + adminNotify.since); }
+  catch (e) { return; }
+  adminNotify.since = data.now || Date.now();
+  adminNotifyBadge(data.pendingOrders);
+  const fresh = (data.orders || []).filter((o) => !adminNotify.known.has(o.code));
+  if (!fresh.length) return;
+  fresh.forEach((o) => adminNotify.known.add(o.code));
+  adminNotify.fresh = fresh.concat(adminNotify.fresh);
+  playSfx('select');
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      const n = new Notification('New order — ' + fresh[0].code, {
+        body: fresh[0].items.map(displayName).join(', ') + ' • ' + taka(fresh[0].total),
+        tag: 'app-store-order-' + fresh[0].code,
+      });
+      n.onclick = () => { window.focus(); state.adminView = 'orders'; loadAdminData().then(render); n.close(); };
+    } catch (e) { /* in-panel popup below still shows */ }
+  }
+  adminNotifyPopup();
+}
+function adminNotifyStart() {
+  if (!state.adminData) return;
+  if (!adminNotify.started) {
+    adminNotify.started = true;
+    adminNotify.since = state.adminData.orders.reduce(
+      (m, o) => Math.max(m, o.createdAt || 0), 0) || Date.now();
+    state.adminData.orders.forEach((o) => adminNotify.known.add(o.code));
+    adminNotify.timer = setInterval(adminNotifyPoll, 10000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) adminNotifyPoll();
+    });
+  }
+  adminNotifyPermissionPrompt();
+}
+
 async function adminPageHtml() {
   if (!state.admin) return adminLoginHtml();
   if (!state.adminData) await loadAdminData();
@@ -3238,6 +3396,7 @@ async function adminPageHtml() {
 }
 function bindAdminPage() {
   if (!state.admin) { bindAdminLogin(); return; }
+  adminNotifyStart();
   bindMicroInteractions(document);
   bindAdminShell();
   bindAdminOrders();

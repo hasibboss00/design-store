@@ -22,6 +22,7 @@ const path = require('path');
 const crypto = require('crypto');
 const store = require('./lib/store');
 const services = require('./lib/services');
+const { directDownloadUrl } = require('./lib/drive-download');
 const zlib = require('zlib');
 
 const PORT = Number(process.env.PORT || 3000);
@@ -74,13 +75,13 @@ function sendJson(req, res, status, obj) {
   if (typeof res === 'number') { obj = status; status = res; res = req; req = { headers: {} }; }
   return sendBody(req, res, status, JSON.stringify(obj), 'application/json; charset=utf-8', 'no-store');
 }
-function readBody(req) {
+function readBody(req, maxBytes) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
     req.on('data', (c) => {
       size += c.length;
-      if (size > 4 * 1024 * 1024) { reject(new Error('Body too large')); req.destroy(); return; }
+      if (size > (maxBytes || 4 * 1024 * 1024)) { reject(new Error('Body too large')); req.destroy(); return; }
       chunks.push(c);
     });
     req.on('end', () => {
@@ -191,7 +192,16 @@ function publicOrder(order, db) {
       const product = db.products.find((p) => p.id === it.productId);
       const out = { productId: it.productId, name: it.name, plan: it.plan || 'year', planLabel: it.planLabel || '1 Year', price: it.price, oldPrice: it.oldPrice || 0, art: product ? product.art : 'generic', image: product ? (product.image || '') : '' };
       // Drive access is attached ONLY after admin payment confirmation.
-      if (confirmed && product && product.driveLink) out.driveLink = product.driveLink;
+      // v84: a Drive FILE link also gets a one-click direct-download
+      // URL derived at serve time (stored link unchanged, confirm=t
+      // skips Google's large-file scan page). Folder/other links
+      // keep the Open Drive Access fallback. Nothing leaks before
+      // confirmation: no link, no file ID.
+      if (confirmed && product && product.driveLink) {
+        out.driveLink = product.driveLink;
+        const direct = directDownloadUrl(product.driveLink);
+        if (direct) { out.downloadUrl = direct; out.directDownload = true; }
+      }
       return out;
     }),
   };
@@ -378,6 +388,52 @@ async function api(req, res, url) {
           totalOrders: db.orders.length,
           pendingOrders: db.orders.filter((o) => o.status === 'pending').length,
         },
+      });
+    }
+
+    // v84: lightweight new-order notifications for the admin
+    // panel (polled every 10s while admin is open).
+    if (route === '/api/admin/notifications' && method === 'GET') {
+      const since = Number(url.searchParams.get('since')) || 0;
+      const fresh = db.orders
+        .filter((o) => o.createdAt > since)
+        .slice(0, 20)
+        .map((o) => ({
+          code: o.code, status: o.status, total: o.total,
+          customerName: o.customer.name, createdAt: o.createdAt,
+          items: o.items.map((it) => it.name),
+        }));
+      return sendJson(req, res, 200, {
+        ok: true, now: Date.now(),
+        pendingOrders: db.orders.filter((o) => o.status === 'pending').length,
+        orders: fresh,
+      });
+    }
+
+    // v84: full-state backup download / restore upload.
+    // Admin-only; the backup contains Drive links and payment
+    // numbers, so it must never be a public route.
+    if (route === '/api/admin/backup' && method === 'GET') {
+      const body = JSON.stringify(store.makeBackup(db), null, 2);
+      res.setHeader('Content-Disposition',
+        'attachment; filename="app-store-backup-' +
+        new Date().toISOString().slice(0, 10) + '.json"');
+      return sendBody(req, res, 200, body, 'application/json; charset=utf-8', 'no-store');
+    }
+    if (route === '/api/admin/restore' && method === 'POST') {
+      const body = await readBody(req, 25 * 1024 * 1024);
+      let restored;
+      try {
+        restored = store.replaceDb(body);
+      } catch (e) {
+        // Bad file: nothing was changed.
+        return sendJson(req, res, 400, { error: e.message });
+      }
+      await store.save();
+      return sendJson(req, res, 200, {
+        ok: true,
+        products: restored.products.length,
+        orders: restored.orders.length,
       });
     }
 
