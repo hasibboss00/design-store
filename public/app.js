@@ -186,7 +186,7 @@ const state = {
   profile: loadLocal('ds_profile', { name: '', phone: '' }),
   route: { name: 'home', params: {}, query: {} },
   adminData: null, adminView: 'dashboard', settingsTab: 'general',
-  orderFilter: 'all', checkoutMethod: 'bkash', lastOrder: null,
+  orderFilter: 'all', adminAppSearch: '', checkoutMethod: 'bkash', lastOrder: null,
 };
 function productById(id) { return state.products.find((p) => p.id === id); }
 function planLabel(plan) { return plan === 'lifetime' ? 'Lifetime' : '1 Year'; }
@@ -3078,25 +3078,49 @@ function adminOrdersHtml() {
     : '<div class="panel empty"><div class="empty-icon">' + icon('package', 32) + '</div><h3>No orders here</h3><p>Orders will appear here after customers check out.</p></div>';
   return adminShellHtml(html);
 }
-function adminProductsHtml() {
+function filterAdminApps(products, query) {
+  const q = String(query || '').trim().toLowerCase();
+  const list = Array.isArray(products) ? products : [];
+  if (!q) return list.slice();
+  return list.filter((p) => String((p && p.name) || '').toLowerCase().includes(q));
+}
+function adminAppRowHtml(p) {
   const d = state.adminData;
+  const cat = d.categories.find((c) => c.id === p.categoryId);
+  return '<div class="admin-app-row"><span class="admin-app-logo">' + productArt(p) + '</span>' +
+    '<div class="admin-app-text"><b>' + esc(displayName(p)) + '</b>' +
+    '<span>' + esc(cat ? cat.name : '') + (p.featured ? ' \u2022 Featured' : '') + '</span>' +
+    '<span>' + taka(p.price) + ' / year \u2022 ' + taka(p.lifetimePrice || 0) + ' lifetime</span>' +
+    '<span>' + (p.stock ? 'Active' : 'Out of stock') + ' \u2022 ' +
+    (p.driveLink ? 'Drive link set' : 'Drive link not set') + '</span></div>' +
+    '<div class="admin-app-actions">' +
+    '<button class="small-btn blue" data-edit-product="' + p.id + '">' + icon('pencil', 15) + 'Edit</button>' +
+    '<button class="small-btn red" data-del-product="' + p.id + '" aria-label="Delete ' + esc(displayName(p)) + '">' + icon('trash', 15) + 'Delete</button>' +
+    '</div></div>';
+}
+function adminAppListHtml() {
+  const d = state.adminData;
+  const list = filterAdminApps(d.products, state.adminAppSearch);
+  if (!list.length) {
+    return '<div class="panel empty admin-no-apps"><div class="empty-icon">' + icon('search', 32) + '</div>' +
+      '<h3>No apps found</h3><p>No app name matches \u201c' + esc(state.adminAppSearch.trim()) + '\u201d. Clear the search to see all apps.</p></div>';
+  }
+  return list.map(adminAppRowHtml).join('');
+}
+function adminAppCountText() {
+  const total = state.adminData.products.length;
+  const shown = filterAdminApps(state.adminData.products, state.adminAppSearch).length;
+  return state.adminAppSearch.trim() ? shown + ' of ' + total + ' apps' : total + ' apps';
+}
+function adminProductsHtml() {
   let html = '<div class="admin-head"><div><h1>Apps</h1>' +
-    '<p class="sub">' + d.products.length + ' apps</p></div>' +
+    '<p class="sub" id="admin-app-count">' + adminAppCountText() + '</p></div>' +
     '<button class="btn btn-primary" id="add-product-btn">' + icon('plus', 18) + 'Add App</button></div>' +
-    '<div class="admin-app-list">' +
-    d.products.map((p) => {
-      const cat = d.categories.find((c) => c.id === p.categoryId);
-      return '<div class="admin-app-row"><span class="admin-app-logo">' + productArt(p) + '</span>' +
-        '<div class="admin-app-text"><b>' + esc(displayName(p)) + '</b>' +
-        '<span>' + esc(cat ? cat.name : '') + (p.featured ? ' • Featured' : '') + '</span>' +
-        '<span>' + taka(p.price) + ' / year • ' + taka(p.lifetimePrice || 0) + ' lifetime</span>' +
-        '<span>' + (p.stock ? 'Active' : 'Out of stock') + ' • ' +
-        (p.driveLink ? 'Drive link set' : 'Drive link not set') + '</span></div>' +
-        '<div class="admin-app-actions">' +
-        '<button class="small-btn blue" data-edit-product="' + p.id + '">' + icon('pencil', 15) + 'Edit</button>' +
-        '<button class="small-btn red" data-del-product="' + p.id + '" aria-label="Delete ' + esc(displayName(p)) + '">' + icon('trash', 15) + 'Delete</button>' +
-        '</div></div>';
-    }).join('') + '</div>';
+    '<div class="admin-app-search search-bar"><span class="search-ic">' + icon('search', 20) + '</span>' +
+    '<input id="admin-app-search" type="text" inputmode="search" autocomplete="off" placeholder="Search apps by name" aria-label="Search apps by name" value="' + esc(state.adminAppSearch) + '">' +
+    '<button type="button" class="admin-search-clear" id="admin-app-search-clear" aria-label="Clear search"' +
+    (state.adminAppSearch ? '' : ' hidden') + '>' + icon('x', 17) + '</button></div>' +
+    '<div class="admin-app-list" id="admin-app-list">' + adminAppListHtml() + '</div>';
   return adminShellHtml(html);
 }
 function productFormHtml(p) {
@@ -3167,8 +3191,7 @@ function bindProductForm(existing) {
     }
   };
 }
-function bindAdminProducts() {
-  $('#add-product-btn').onclick = () => { openModal(productFormHtml(null)); bindProductForm(null); };
+function bindAdminProductActions() {
   $$('[data-edit-product]').forEach((b) => b.onclick = () => {
     const p = state.adminData.products.find((x) => x.id === b.getAttribute('data-edit-product'));
     openModal(productFormHtml(p)); bindProductForm(p);
@@ -3181,6 +3204,28 @@ function bindAdminProducts() {
       await loadAdminData(); render();
     });
   });
+}
+function refreshAdminAppList() {
+  const list = $('#admin-app-list');
+  if (!list) return;
+  list.innerHTML = adminAppListHtml();
+  const count = $('#admin-app-count');
+  if (count) count.textContent = adminAppCountText();
+  const clear = $('#admin-app-search-clear');
+  if (clear) clear.hidden = !state.adminAppSearch;
+  bindAdminProductActions();
+}
+function bindAdminProducts() {
+  $('#add-product-btn').onclick = () => { openModal(productFormHtml(null)); bindProductForm(null); };
+  const search = $('#admin-app-search');
+  if (search) search.oninput = () => { state.adminAppSearch = search.value; refreshAdminAppList(); };
+  const clear = $('#admin-app-search-clear');
+  if (clear) clear.onclick = () => {
+    state.adminAppSearch = '';
+    if (search) { search.value = ''; search.focus(); }
+    refreshAdminAppList();
+  };
+  bindAdminProductActions();
 }
 function adminSettingsHtml() {
   const s = state.adminData.settings;

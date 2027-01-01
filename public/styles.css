@@ -4983,3 +4983,10 @@ html,body{overflow-x:clip}
 .notify-row b{color:#111;font-size:14px;white-space:nowrap}
 .notify-row span{color:var(--muted);font-weight:600;font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .notify-row strong{color:#157f49;font-size:14px;white-space:nowrap}
+
+/* v85: admin Apps live search */
+.admin-app-search{margin-top:16px}
+.admin-app-search input{min-width:0}
+.admin-search-clear{flex:none;width:36px;height:36px;border:0;border-radius:999px;background:#eef3ee;color:#111;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.admin-search-clear[hidden]{display:none}
+.admin-no-apps{text-align:center}
