@@ -882,3 +882,10 @@ a literal reading of a rule.
   badge instantly, shows a popup list (View Orders /
   Later), plays the select SFX, and fires a browser
   Notification when permission was granted.
+- Admin Apps search (v85): typing filters the app list
+  instantly by partial, case-insensitive name match;
+  count shows "N of M apps" while searching, a clear
+  button restores all apps, and no match shows
+  "No apps found". Filtering is display-only — Edit,
+  Delete and Drive-link status are untouched and no
+  data is changed or removed. Assets v85.
